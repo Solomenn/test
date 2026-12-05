@@ -21,7 +21,7 @@ read X Y < /tmp/Alpha-close.txt
 $B/Mouse click $X $Y
 sleep 2
 shot 02-alpha-clicked
-R=$(alive $A); say "1. 没开 CloseToQuit，点 Alpha 的 ×：Alpha 进程$R（应为 还在）$(check $R 还在)"
+R=$(alive $A); say "1. 没开 CloseToQuit，点 Alpha 的 ×：Alpha 进程${R}（应为 还在）$(check $R 还在)"
 kill $A
 
 open $B/CloseToQuit.app
@@ -33,7 +33,7 @@ read X Y < /tmp/Beta-close.txt
 $B/Mouse click $X $Y
 sleep 2
 shot 04-beta-clicked
-R=$(alive $BP); say "2. 开着 CloseToQuit，点 Beta 的 ×：Beta 进程$R（应为 已退出）$(check $R 已退出)"
+R=$(alive $BP); say "2. 开着 CloseToQuit，点 Beta 的 ×：Beta 进程${R}（应为 已退出）$(check $R 已退出)"
 
 $B/TestWin Gamma 200 300 & G=$!
 sleep 3
@@ -43,4 +43,4 @@ $B/Mouse move $((X + 150)) $((Y + 150))
 $B/Mouse up $((X + 150)) $((Y + 150))
 sleep 2
 shot 05-gamma-dragged-away
-R=$(alive $G); say "3. 在 Gamma 的 × 上按下、拖开再松开：Gamma 进程$R（应为 还在）$(check $R 还在)"
+R=$(alive $G); say "3. 在 Gamma 的 × 上按下、拖开再松开：Gamma 进程${R}（应为 还在）$(check $R 还在)"
