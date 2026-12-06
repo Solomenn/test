@@ -44,3 +44,17 @@ $B/Mouse up $((X + 150)) $((Y + 150))
 sleep 2
 shot 05-gamma-dragged-away
 R=$(alive $G); say "3. 在 Gamma 的 × 上按下、拖开再松开：Gamma 进程${R}（应为 还在）$(check $R 还在)"
+
+$B/TestWin Delta 200 300 2 & D=$!
+sleep 3
+shot 06-delta-two-windows
+read X Y < <(sed -n 2p /tmp/Delta-close.txt)
+$B/Mouse click $X $Y
+sleep 2
+shot 07-delta-2-closed
+R=$(alive $D); say "4a. Delta 开着 2 个窗口，点 Delta 2 的 ×：Delta 进程${R}（应为 还在）$(check $R 还在)"
+read X Y < <(sed -n 1p /tmp/Delta-close.txt)
+$B/Mouse click $X $Y
+sleep 2
+shot 08-delta-1-closed
+R=$(alive $D); say "4b. 再点最后一个窗口 Delta 1 的 ×：Delta 进程${R}（应为 已退出）$(check $R 已退出)"

@@ -1,4 +1,4 @@
-// CloseToQuit：点任何应用窗口左上角的红色 ×，就把这个应用整个退出（和按 ⌘Q 一样，没保存的文档照常会问要不要保存）
+// CloseToQuit：点应用最后一个窗口左上角的红色 ×，就把这个应用整个退出（和按 ⌘Q 一样，没保存的文档照常会问要不要保存）
 //
 // 运行过程（按时间顺序）：
 // 1. 启动后在菜单栏放一个 × 图标，菜单里有"启用""开机启动""退出"三项。
@@ -6,8 +6,12 @@
 // 3. 监听全局的鼠标左键按下和松开（只听，不拦，鼠标事件照常传给被点的应用）。
 // 4. 鼠标按下时：问系统"鼠标下面是哪个界面元素"。
 //    这个元素是某个普通窗口自己的关闭按钮吗？
-//    - 是 → 记下这个应用的进程号和关闭按钮在屏幕上的位置，等松开。
 //    - 不是（标签页上的 ×、对话框、浮动面板、别的按钮）→ 什么也不做。
+//    - 是 → 再数这个应用现在开着几个带 × 的普通窗口（最小化到程序坞的也算）：
+//      - 只有 1 个（就是要关的这个）→ 记下这个应用的进程号和关闭按钮在屏幕上的位置，等松开。
+//      - 2 个及以上 → 什么也不做，× 照常只关这一个窗口。
+//      例：Anki 开着主窗口和浏览窗口，点浏览窗口的 × → 只关浏览窗口；再点主窗口的 × → Anki 退出。
+//      例：微信开着主窗口和看图小窗，点看图小窗的 × → 只关看图小窗。
 // 5. 鼠标松开时：松开的位置还在第 4 步记下的关闭按钮上吗？
 //    - 在 → 窗口照常被关掉，0.3 秒后让这个应用退出。
 //    - 不在（按下后把鼠标拖开再松开，系统也不会关窗口）→ 什么也不做。
@@ -136,7 +140,8 @@ final class CloseToQuit: NSObject, NSApplicationDelegate {
         }
     }
 
-    // 第 4 步：鼠标下面的元素如果是某个普通窗口自己的关闭按钮，返回它所属的进程号和它在屏幕上的范围；否则返回 nil
+    // 第 4 步：鼠标下面的元素是某个普通窗口自己的关闭按钮、并且这个窗口是它的应用里唯一一个带 × 的普通窗口时，
+    // 返回这个应用的进程号和关闭按钮在屏幕上的范围；否则返回 nil
     func closeButton(at point: CGPoint) -> (pid: pid_t, frame: CGRect)? {
         var hit: AXUIElement?
         guard AXUIElementCopyElementAtPosition(AXUIElementCreateSystemWide(), Float(point.x), Float(point.y), &hit) == .success,
@@ -151,10 +156,19 @@ final class CloseToQuit: NSObject, NSApplicationDelegate {
         else { return nil }
         var pid: pid_t = 0
         AXUIElementGetPid(button, &pid)
+        guard closableWindowCount(pid) <= 1 else { return nil }
         var origin = CGPoint.zero, size = CGSize.zero
         if let v = attr(button, kAXPositionAttribute) { AXValueGetValue(v as! AXValue, .cgPoint, &origin) }
         if let v = attr(button, kAXSizeAttribute) { AXValueGetValue(v as! AXValue, .cgSize, &size) }
         return (pid, CGRect(origin: origin, size: size))
+    }
+
+    // 数进程号为 pid 的应用开着几个带 × 的普通窗口（最小化到程序坞的也算）
+    func closableWindowCount(_ pid: pid_t) -> Int {
+        guard let windows = attr(AXUIElementCreateApplication(pid), kAXWindowsAttribute) as? [AXUIElement] else { return 0 }
+        return windows.filter {
+            attr($0, kAXSubroleAttribute) as? String == kAXStandardWindowSubrole && attr($0, kAXCloseButtonAttribute) != nil
+        }.count
     }
 
     func attr(_ element: AXUIElement, _ name: String) -> CFTypeRef? {
