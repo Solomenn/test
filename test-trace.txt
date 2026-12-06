@@ -1,0 +1,111 @@
+++ dirname ci/test.sh
++ cd ci/..
++ S=shots
++ mkdir -p shots
++ B=build
++ A=2479
++ sleep 3
++ build/TestWin Alpha 200 300
++ shot 01-alpha
++ screencapture -x shots/01-alpha.png
++ read X Y
++ build/Mouse click 216 192
++ sleep 2
++ shot 02-alpha-clicked
++ screencapture -x shots/02-alpha-clicked.png
+++ alive 2479
+++ kill -0 2479
+++ echo $'�\230�\234�'
++ R=$'�\230�\234�'
+++ check $'�\230�\234�' $'�\230�\234�'
+++ '[' $'�\230�\234�' = $'�\230�\234�' ']'
+++ echo 对
++ say '1. 没开 CloseToQuit，点 Alpha 的 ×：Alpha 进程还在（应为 还在）对'
++ echo '1. 没开 CloseToQuit，点 Alpha 的 ×：Alpha 进程还在（应为 还在）对'
++ tee -a shots/result.txt
+1. 没开 CloseToQuit，点 Alpha 的 ×：Alpha 进程还在（应为 还在）对
++ kill 2479
++ open build/CloseToQuit.app
+ci/test.sh: line 27:  2479 Terminated: 15          $B/TestWin Alpha 200 300
++ sleep 4
++ BP=2674
++ sleep 3
++ build/TestWin Beta 200 300
++ shot 03-beta
++ screencapture -x shots/03-beta.png
++ read X Y
++ build/Mouse click 216 192
++ sleep 2
++ shot 04-beta-clicked
++ screencapture -x shots/04-beta-clicked.png
+++ alive 2674
+++ kill -0 2674
+++ echo $'已�\200\200�\207�'
++ R=$'已�\200\200�\207�'
+++ check $'已�\200\200�\207�' $'已�\200\200�\207�'
+++ '[' $'已�\200\200�\207�' = $'已�\200\200�\207�' ']'
+++ echo 对
++ say '2. 开着 CloseToQuit，点 Beta 的 ×：Beta 进程已退出（应为 已退出）对'
++ echo '2. 开着 CloseToQuit，点 Beta 的 ×：Beta 进程已退出（应为 已退出）对'
++ tee -a shots/result.txt
+2. 开着 CloseToQuit，点 Beta 的 ×：Beta 进程已退出（应为 已退出）对
++ G=2699
++ sleep 3
++ build/TestWin Gamma 200 300
++ read X Y
++ build/Mouse down 216 192
++ build/Mouse move 366 342
++ build/Mouse up 366 342
++ sleep 2
++ shot 05-gamma-dragged-away
++ screencapture -x shots/05-gamma-dragged-away.png
+++ alive 2699
+++ kill -0 2699
+++ echo $'�\230�\234�'
++ R=$'�\230�\234�'
+++ check $'�\230�\234�' $'�\230�\234�'
+++ '[' $'�\230�\234�' = $'�\230�\234�' ']'
+++ echo 对
++ say '3. 在 Gamma 的 × 上按下、拖开再松开：Gamma 进程还在（应为 还在）对'
++ echo '3. 在 Gamma 的 × 上按下、拖开再松开：Gamma 进程还在（应为 还在）对'
++ tee -a shots/result.txt
+3. 在 Gamma 的 × 上按下、拖开再松开：Gamma 进程还在（应为 还在）对
++ D=2882
++ sleep 3
++ build/TestWin Delta 200 300 2
++ shot 06-delta-two-windows
++ screencapture -x shots/06-delta-two-windows.png
++ read X Y
+++ sed -n 2p /tmp/Delta-close.txt
++ build/Mouse click 276 252
++ sleep 2
++ shot 07-delta-2-closed
++ screencapture -x shots/07-delta-2-closed.png
+++ alive 2882
+++ kill -0 2882
+++ echo $'�\230�\234�'
++ R=$'�\230�\234�'
+++ check $'�\230�\234�' $'�\230�\234�'
+++ '[' $'�\230�\234�' = $'�\230�\234�' ']'
+++ echo 对
++ say '4a. Delta 开着 2 个窗口，点 Delta 2 的 ×：Delta 进程还在（应为 还在）对'
++ echo '4a. Delta 开着 2 个窗口，点 Delta 2 的 ×：Delta 进程还在（应为 还在）对'
++ tee -a shots/result.txt
+4a. Delta 开着 2 个窗口，点 Delta 2 的 ×：Delta 进程还在（应为 还在）对
++ read X Y
+++ sed -n 1p /tmp/Delta-close.txt
++ build/Mouse click 216 192
++ sleep 2
++ shot 08-delta-1-closed
++ screencapture -x shots/08-delta-1-closed.png
+++ alive 2882
+++ kill -0 2882
+++ echo $'已�\200\200�\207�'
++ R=$'已�\200\200�\207�'
+++ check $'已�\200\200�\207�' $'已�\200\200�\207�'
+++ '[' $'已�\200\200�\207�' = $'已�\200\200�\207�' ']'
+++ echo 对
++ say '4b. 再点最后一个窗口 Delta 1 的 ×：Delta 进程已退出（应为 已退出）对'
++ echo '4b. 再点最后一个窗口 Delta 1 的 ×：Delta 进程已退出（应为 已退出）对'
++ tee -a shots/result.txt
+4b. 再点最后一个窗口 Delta 1 的 ×：Delta 进程已退出（应为 已退出）对

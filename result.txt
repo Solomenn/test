@@ -1,0 +1,5 @@
+1. 没开 CloseToQuit，点 Alpha 的 ×：Alpha 进程还在（应为 还在）对
+2. 开着 CloseToQuit，点 Beta 的 ×：Beta 进程已退出（应为 已退出）对
+3. 在 Gamma 的 × 上按下、拖开再松开：Gamma 进程还在（应为 还在）对
+4a. Delta 开着 2 个窗口，点 Delta 2 的 ×：Delta 进程还在（应为 还在）对
+4b. 再点最后一个窗口 Delta 1 的 ×：Delta 进程已退出（应为 已退出）对
