@@ -1,0 +1,880 @@
+// 桌面盒子：在桌面上画几个盒子，把 ~/Desktop 里的文件和文件夹分到盒子里显示。
+//
+// 文件本身不动：盒子只是显示方式，文件一直在 ~/Desktop 里，路径不变。
+// 桌面原来的图标用系统设置里的开关藏起来（系统设置 > 桌面与程序坞 > 显示项目 > 在桌面上），退出程序时恢复。
+//
+// 一个文件进哪个盒子？
+//   用户拖进过某个盒子 → 进那个盒子（记在 Saved.assign 里）
+//   没拖过 → 按类型进：文件夹、文档、图片、其他
+//   例：桌面新出现"截图.png"，没拖过 → 进"图片"；用户把"截图.png"拖进"面试" → 以后一直在"面试"
+// "最近使用"盒子不看桌面，它显示整个用户文件夹里 7 天内打开过的文件（向 Spotlight 查询）
+import AppKit
+import Quartz
+import QuickLookThumbnailing
+import ServiceManagement
+import UniformTypeIdentifiers
+
+let titleHeight: CGFloat = 32
+
+// MARK: - 保存的数据
+
+enum Kind: String, Codable { case recent, folder, document, image, other, custom }
+
+// 一个盒子。x、y、w、h 是展开时的位置和大小（屏幕坐标，y 从屏幕底边往上算）
+// collapsed：是否收起成只剩标题；默认 false，双击标题切换
+struct BoxInfo: Codable {
+    var id: String
+    var name: String
+    var kind: Kind
+    var x: Double, y: Double, w: Double, h: Double
+    var collapsed = false
+}
+
+// assign：文件名 → 盒子 id，只记用户拖过的文件
+// inode：文件名 → 文件编号。用户在访达里给文件改名后，编号不变，靠它认出是同一个文件，改名后还在原来的盒子
+struct Saved: Codable {
+    var boxes: [BoxInfo] = []
+    var assign: [String: String] = [:]
+    var inode: [String: UInt64] = [:]
+}
+
+// 盒子里的一项。date 只有"最近使用"用（上次打开的时间）
+struct Entry: Equatable {
+    var url: URL
+    var name: String
+    var kind: Kind
+    var modified: Date
+    var date: Date?
+}
+
+// MARK: - 桌面图标的开关
+
+// 系统设置"在桌面上显示项目"对应的开关：com.apple.WindowManager 的 StandardHideDesktopIcons，true = 藏起来
+// iconsHiddenByUs：图标是不是这个程序藏的。是 → 退出时恢复；不是（用户自己早就藏了）→ 退出时不碰
+enum DesktopIcons {
+    static let domain = "com.apple.WindowManager" as CFString
+    static let key = "StandardHideDesktopIcons" as CFString
+    static var hidden: Bool {
+        CFPreferencesAppSynchronize(domain)
+        return CFPreferencesGetAppBooleanValue(key, domain, nil)
+    }
+    static func set(_ hide: Bool) {
+        CFPreferencesSetAppValue(key, hide as CFBoolean, domain)
+        CFPreferencesAppSynchronize(domain)
+    }
+    static func hide() {
+        if !hidden { UserDefaults.standard.set(true, forKey: "iconsHiddenByUs"); set(true) }
+    }
+    static func restore() {
+        if UserDefaults.standard.bool(forKey: "iconsHiddenByUs") {
+            set(false)
+            UserDefaults.standard.set(false, forKey: "iconsHiddenByUs")
+        }
+        UserDefaults.standard.synchronize()
+    }
+}
+
+// 守着主程序的小进程：主程序意外退出（崩溃、被强制结束）时，由它把桌面图标恢复，免得桌面空着
+//   主程序启动时用 --guard 主程序进程号 再运行一份自己；这一份平时睡着，不占 CPU
+//   主程序结束 3 秒后：主程序又打开了（例如正在更新）→ 什么也不做；没有 → 恢复桌面图标
+enum Guard {
+    static func start() {
+        var attr: posix_spawnattr_t?
+        posix_spawnattr_init(&attr)
+        posix_spawnattr_setflags(&attr, Int16(POSIX_SPAWN_SETSID))
+        let args = [Bundle.main.executablePath!, "--guard", "\(getpid())"]
+        var argv: [UnsafeMutablePointer<CChar>?] = args.map { strdup($0) }
+        argv.append(nil)
+        var pid: pid_t = 0
+        posix_spawn(&pid, args[0], nil, &attr, argv, environ)
+        argv.forEach { free($0) }
+        posix_spawnattr_destroy(&attr)
+    }
+    static func run(_ pid: pid_t) {
+        let q = kqueue()
+        var ev = kevent(ident: UInt(pid), filter: Int16(EVFILT_PROC), flags: UInt16(EV_ADD), fflags: UInt32(bitPattern: NOTE_EXIT), data: 0, udata: nil)
+        var out = ev
+        // 登记失败（主程序已经结束了）→ 直接往下走
+        if kevent(q, &ev, 1, nil, 0, nil) == 0 { while kevent(q, nil, 0, &out, 1, nil) < 0 && errno == EINTR {} }
+        sleep(3)
+        if NSRunningApplication.runningApplications(withBundleIdentifier: Bundle.main.bundleIdentifier ?? "").isEmpty { DesktopIcons.restore() }
+    }
+}
+
+// MARK: - 图标和缩略图
+
+@MainActor
+enum Thumbs {
+    static let cache = NSCache<NSString, NSImage>()
+    static func key(_ e: Entry) -> NSString { "\(e.url.path)|\(e.modified.timeIntervalSince1970)" as NSString }
+    // 先给系统图标；是图片或 PDF 这类有内容的文件，再在后台生成缩略图，好了以后调用 done
+    static func load(_ e: Entry, done: @escaping (NSImage) -> Void) -> NSImage {
+        if let img = cache.object(forKey: key(e)) { return img }
+        let icon = NSWorkspace.shared.icon(forFile: e.url.path)
+        if e.kind == .image || e.url.pathExtension.lowercased() == "pdf" {
+            let k = key(e)
+            let r = QLThumbnailGenerator.Request(fileAt: e.url, size: CGSize(width: 48, height: 48), scale: 2, representationTypes: .thumbnail)
+            QLThumbnailGenerator.shared.generateBestRepresentation(for: r) { rep, _ in
+                guard let img = rep?.nsImage else { return }
+                DispatchQueue.main.async { cache.setObject(img, forKey: k); done(img) }
+            }
+        }
+        return icon
+    }
+}
+
+// MARK: - 盒子里的一格
+
+// 鼠标点在图标或名字上时，都交给这一格处理；正在改名时才交给名字输入框
+final class CellView: NSView {
+    weak var editing: NSView?
+    override func hitTest(_ point: NSPoint) -> NSView? {
+        guard let v = super.hitTest(point) else { return nil }
+        if let e = editing, v == e || v.isDescendant(of: e) { return v }
+        return self
+    }
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+}
+
+class FileCell: NSCollectionViewItem {
+    let icon = NSImageView()
+    let label = NSTextField(labelWithString: "")
+    let back = NSView()
+    var entry: Entry?
+    override func loadView() {
+        let v = CellView()
+        back.wantsLayer = true
+        back.layer?.cornerRadius = 7
+        icon.imageScaling = .scaleProportionallyUpOrDown
+        label.textColor = .white
+        [back, icon, label].forEach { v.addSubview($0) }
+        view = v
+        setUp()
+    }
+    func setUp() {
+        label.font = .systemFont(ofSize: 11.5)
+        label.alignment = .center
+        label.maximumNumberOfLines = 2
+        label.lineBreakMode = .byCharWrapping
+        label.cell?.truncatesLastVisibleLine = true
+    }
+    func show(_ e: Entry) {
+        entry = e
+        label.stringValue = e.name
+        view.toolTip = e.name
+        icon.image = Thumbs.load(e) { [weak self] img in if self?.entry == e { self?.icon.image = img } }
+    }
+    override func viewDidLayout() {
+        super.viewDidLayout()
+        let b = view.bounds
+        back.frame = b.insetBy(dx: 2, dy: 2)
+        icon.frame = NSRect(x: (b.width - 48) / 2, y: b.height - 56, width: 48, height: 48)
+        label.frame = NSRect(x: 4, y: 4, width: b.width - 8, height: 32)
+    }
+    override var isSelected: Bool {
+        didSet { back.layer?.backgroundColor = isSelected ? NSColor.white.withAlphaComponent(0.22).cgColor : nil }
+    }
+    override func prepareForReuse() { super.prepareForReuse(); isSelected = false }
+}
+
+// "最近使用"里的一行：图标、名字、上次打开的时间
+final class RecentCell: FileCell {
+    let time = NSTextField(labelWithString: "")
+    override func setUp() {
+        label.font = .systemFont(ofSize: 12)
+        label.lineBreakMode = .byTruncatingMiddle
+        time.font = .systemFont(ofSize: 11)
+        time.textColor = NSColor.white.withAlphaComponent(0.55)
+        time.alignment = .right
+        view.addSubview(time)
+    }
+    // 今天打开的写几点几分，昨天的写"昨天"，更早的写几月几日
+    override func show(_ e: Entry) {
+        super.show(e)
+        guard let d = e.date else { return }
+        let f = DateFormatter()
+        f.dateFormat = Calendar.current.isDateInToday(d) ? "HH:mm" : "M月d日"
+        time.stringValue = Calendar.current.isDateInYesterday(d) ? "昨天" : f.string(from: d)
+        view.toolTip = (e.url.path as NSString).abbreviatingWithTildeInPath
+    }
+    override func viewDidLayout() {
+        super.viewDidLayout()
+        let b = view.bounds
+        back.frame = b.insetBy(dx: 2, dy: 1)
+        icon.frame = NSRect(x: 8, y: (b.height - 20) / 2, width: 20, height: 20)
+        time.frame = NSRect(x: b.width - 68, y: (b.height - 16) / 2, width: 60, height: 16)
+        label.frame = NSRect(x: 34, y: (b.height - 17) / 2, width: b.width - 34 - 72, height: 17)
+    }
+}
+
+// MARK: - 盒子里的列表
+
+final class FileList: NSCollectionView, QLPreviewPanelDataSource, QLPreviewPanelDelegate {
+    weak var box: Box!
+    var picked: [URL] { selectionIndexPaths.sorted().compactMap { $0.item < box.entries.count ? box.entries[$0.item].url : nil } }
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+    override func mouseDown(with event: NSEvent) {
+        window?.makeKey()
+        super.mouseDown(with: event)
+        if event.clickCount == 2, indexPathForItem(at: convert(event.locationInWindow, from: nil)) != nil { box.open() }
+    }
+    // 右键点在没选中的文件上 → 先改成只选中它；点在空白处 → 弹出盒子自己的菜单
+    override func menu(for event: NSEvent) -> NSMenu? {
+        window?.makeKey()
+        guard let p = indexPathForItem(at: convert(event.locationInWindow, from: nil)) else { return box.boxMenu() }
+        if !selectionIndexPaths.contains(p) { selectionIndexPaths = [p] }
+        return box.fileMenu()
+    }
+    override func keyDown(with event: NSEvent) {
+        let cmd = event.modifierFlags.contains(.command)
+        switch event.keyCode {
+        case 49 where !picked.isEmpty: box.preview()                 // 空格：快速查看
+        case 36 where picked.count == 1: box.renameFile()            // 回车：改名
+        case 125 where cmd: box.open()                               // ⌘↓：打开
+        case 51 where cmd: box.trash()                               // ⌘⌫：移到废纸篓
+        case 8 where cmd: box.copyFiles()                            // ⌘C：拷贝
+        case 0 where cmd: selectAll(nil)                             // ⌘A：全选
+        default: super.keyDown(with: event)
+        }
+    }
+    override func acceptsPreviewPanelControl(_ panel: QLPreviewPanel!) -> Bool { true }
+    override func beginPreviewPanelControl(_ panel: QLPreviewPanel!) { panel.dataSource = self; panel.delegate = self }
+    override func endPreviewPanelControl(_ panel: QLPreviewPanel!) { panel.dataSource = nil; panel.delegate = nil }
+    func numberOfPreviewItems(in panel: QLPreviewPanel!) -> Int { picked.count }
+    func previewPanel(_ panel: QLPreviewPanel!, previewItemAt index: Int) -> QLPreviewItem! { picked[index] as NSURL }
+}
+
+// MARK: - 盒子的标题
+
+// 拖标题移动盒子；双击标题收起或展开；右键弹出盒子的菜单
+final class TitleBar: NSView {
+    weak var box: Box!
+    let label = NSTextField(labelWithString: "")
+    var grab: (mouse: NSPoint, origin: NSPoint)?
+    override init(frame: NSRect) {
+        super.init(frame: frame)
+        label.font = .systemFont(ofSize: 13, weight: .semibold)
+        label.textColor = .white
+        label.lineBreakMode = .byTruncatingTail
+        addSubview(label)
+    }
+    required init?(coder: NSCoder) { fatalError() }
+    override func layout() { super.layout(); label.frame = NSRect(x: 12, y: (bounds.height - 18) / 2, width: bounds.width - 24, height: 18) }
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+    override func hitTest(_ point: NSPoint) -> NSView? {
+        guard let v = super.hitTest(point) else { return nil }
+        return label.isEditable ? v : self
+    }
+    override func mouseDown(with event: NSEvent) {
+        window?.makeKey()
+        window?.makeFirstResponder(box.list)
+        if event.clickCount == 2 { box.toggleCollapsed(); grab = nil } else { grab = (NSEvent.mouseLocation, window!.frame.origin) }
+    }
+    // 位置取 10 的整数倍，几个盒子容易对齐
+    override func mouseDragged(with event: NSEvent) {
+        guard let g = grab, let w = window else { return }
+        let m = NSEvent.mouseLocation
+        let snap = { (v: CGFloat) in (v / 10).rounded() * 10 }
+        let top = snap(g.origin.y + w.frame.height + m.y - g.mouse.y)
+        w.setFrameOrigin(NSPoint(x: snap(g.origin.x + m.x - g.mouse.x), y: top - w.frame.height))
+    }
+    override func mouseUp(with event: NSEvent) { if grab != nil { box.saveFrame() }; grab = nil }
+    override func menu(for event: NSEvent) -> NSMenu? { window?.makeKey(); return box.boxMenu() }
+}
+
+final class BoxPanel: NSPanel {
+    override var canBecomeKey: Bool { true }
+    // 不让系统自动把盒子推到菜单栏下面或别的位置，盒子放哪儿由用户定
+    override func constrainFrameRect(_ r: NSRect, to screen: NSScreen?) -> NSRect { r }
+}
+
+// MARK: - 一个盒子
+
+@MainActor
+final class Box: NSObject, NSCollectionViewDataSource, NSCollectionViewDelegateFlowLayout, NSWindowDelegate, NSTextFieldDelegate {
+    var info: BoxInfo
+    unowned let app: App
+    let panel: BoxPanel
+    let title = TitleBar()
+    let list = FileList()
+    let scroll = NSScrollView()
+    var entries: [Entry] = []
+    var renaming: FileCell?      // 正在改名的那一格；默认 nil
+    var cancelled = false        // 改名时按了 Esc → true，这次改名不算
+
+    init(_ info: BoxInfo, app: App) {
+        self.info = info
+        self.app = app
+        panel = BoxPanel(contentRect: .zero, styleMask: [.borderless, .resizable, .nonactivatingPanel], backing: .buffered, defer: false)
+        super.init()
+        panel.isOpaque = false
+        panel.backgroundColor = .clear
+        panel.hasShadow = false
+        panel.hidesOnDeactivate = false
+        panel.isReleasedWhenClosed = false
+        panel.appearance = NSAppearance(named: .darkAqua)
+        // 放在桌面图标上面、所有普通窗口下面；每个桌面空间都显示。
+        // +3：雪花（Snow.app）盖住桌面图标的那两层是 +1 和 +2，盒子在它们上面，双击空白处藏图标时盒子还在
+        panel.level = NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.desktopIconWindow)) + 3)
+        panel.collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle]
+        panel.delegate = self
+
+        let root = NSView()
+        root.wantsLayer = true
+        root.layer?.backgroundColor = NSColor(white: 0.08, alpha: 0.55).cgColor
+        root.layer?.cornerRadius = 14
+        root.layer?.masksToBounds = true
+        root.layer?.borderWidth = 1
+        root.layer?.borderColor = NSColor.white.withAlphaComponent(0.14).cgColor
+        panel.contentView = root
+
+        title.box = self
+        title.label.stringValue = info.name
+        title.label.delegate = self
+        list.box = self
+        let layout = NSCollectionViewFlowLayout()
+        layout.minimumInteritemSpacing = 0
+        layout.minimumLineSpacing = 0
+        list.collectionViewLayout = layout
+        list.register(FileCell.self, forItemWithIdentifier: .init("file"))
+        list.register(RecentCell.self, forItemWithIdentifier: .init("recent"))
+        list.isSelectable = true
+        list.allowsMultipleSelection = true
+        list.allowsEmptySelection = true
+        list.backgroundColors = [.clear]
+        list.dataSource = self
+        list.delegate = self
+        list.registerForDraggedTypes([.fileURL])
+        list.setDraggingSourceOperationMask(.every, forLocal: false)
+        list.setDraggingSourceOperationMask(.every, forLocal: true)
+        scroll.documentView = list
+        scroll.drawsBackground = false
+        scroll.hasVerticalScroller = true
+        scroll.scrollerStyle = .overlay
+        scroll.autohidesScrollers = true
+        root.addSubview(scroll)
+        root.addSubview(title)
+        applyFrame()
+        arrange()
+    }
+
+    // MARK: 位置和大小
+
+    func applyFrame() {
+        let top = info.y + info.h
+        let h = info.collapsed ? Double(titleHeight) : info.h
+        panel.minSize = NSSize(width: 180, height: info.collapsed ? titleHeight : 110)
+        panel.maxSize = NSSize(width: 4000, height: info.collapsed ? titleHeight : 4000)
+        scroll.isHidden = info.collapsed
+        panel.setFrame(NSRect(x: info.x, y: top - h, width: info.w, height: h), display: true)
+        arrange()
+    }
+    func arrange() {
+        guard let b = panel.contentView?.bounds else { return }
+        title.frame = NSRect(x: 0, y: b.height - titleHeight, width: b.width, height: titleHeight)
+        scroll.frame = NSRect(x: 6, y: 6, width: max(0, b.width - 12), height: max(0, b.height - titleHeight - 6))
+        list.collectionViewLayout?.invalidateLayout()
+    }
+    func windowDidResize(_ n: Notification) { arrange() }
+    func windowDidEndLiveResize(_ n: Notification) { saveFrame() }
+    func saveFrame() {
+        let f = panel.frame
+        info.x = f.minX
+        info.w = f.width
+        if !info.collapsed { info.h = f.height }
+        info.y = f.maxY - info.h
+        app.save(info)
+    }
+    func toggleCollapsed() {
+        info.collapsed.toggle()
+        applyFrame()
+        app.save(info)
+    }
+
+    // MARK: 内容
+
+    // 内容没变就不重画；变了就重画，并且选中的文件还保持选中
+    func show(_ new: [Entry]) {
+        guard new != entries, renaming == nil else { return }
+        let keep = Set(list.picked)
+        entries = new
+        list.reloadData()
+        list.selectionIndexPaths = Set(new.indices.filter { keep.contains(new[$0].url) }.map { IndexPath(item: $0, section: 0) })
+    }
+    func collectionView(_ c: NSCollectionView, numberOfItemsInSection s: Int) -> Int { entries.count }
+    func collectionView(_ c: NSCollectionView, itemForRepresentedObjectAt p: IndexPath) -> NSCollectionViewItem {
+        let cell = c.makeItem(withIdentifier: .init(info.kind == .recent ? "recent" : "file"), for: p) as! FileCell
+        cell.show(entries[p.item])
+        return cell
+    }
+    // 一行放得下几个 84 点宽的格子就放几个，再把格子放宽到正好铺满一行，每一行都对齐
+    func collectionView(_ c: NSCollectionView, layout: NSCollectionViewLayout, sizeForItemAt p: IndexPath) -> NSSize {
+        let w = max(84, scroll.contentSize.width)
+        if info.kind == .recent { return NSSize(width: w, height: 28) }
+        return NSSize(width: (w / (w / 84).rounded(.down)).rounded(.down), height: 94)
+    }
+
+    // MARK: 拖放
+
+    func collectionView(_ c: NSCollectionView, canDragItemsAt indexPaths: Set<IndexPath>, with event: NSEvent) -> Bool { true }
+    func collectionView(_ c: NSCollectionView, pasteboardWriterForItemAt p: IndexPath) -> NSPasteboardWriting? { entries[p.item].url as NSURL }
+    // 拖到程序坞的废纸篓上松手 → 移到废纸篓
+    func collectionView(_ c: NSCollectionView, draggingSession s: NSDraggingSession, endedAt p: NSPoint, dragOperation op: NSDragOperation) {
+        if op == .delete { trash() }
+        app.refresh()
+    }
+    func dropped(_ d: NSDraggingInfo) -> [URL] {
+        (d.draggingPasteboard.readObjects(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) as? [URL]) ?? []
+    }
+    // 拖到这个盒子上时，松手能不能放？
+    //   这个盒子是"最近使用" → 不能
+    //   文件就在桌面上 → 能，只是换个盒子，文件不动
+    //   文件在别处、从访达拖来 → 能，和拖到桌面一样：同一块硬盘移动到桌面，按着 ⌥ 或在另一块硬盘上就拷贝到桌面
+    //   文件在别处、从"最近使用"拖来 → 不能，免得把别处的文件误搬到桌面
+    func plan(_ d: NSDraggingInfo) -> NSDragOperation {
+        guard info.kind != .recent else { return [] }
+        let urls = dropped(d)
+        if urls.isEmpty { return [] }
+        if urls.allSatisfy({ app.onDesktop($0) }) { return .move }
+        if d.draggingSource is FileList { return [] }
+        let vol = { (u: URL) in (try? u.resourceValues(forKeys: [.volumeIdentifierKey]))?.volumeIdentifier as? NSObject }
+        let same = urls.allSatisfy { vol($0) == vol(app.desktop) }
+        return same && d.draggingSourceOperationMask.contains(.move) ? .move : .copy
+    }
+    func collectionView(_ c: NSCollectionView, validateDrop d: NSDraggingInfo, proposedIndexPath p: AutoreleasingUnsafeMutablePointer<NSIndexPath>, dropOperation o: UnsafeMutablePointer<NSCollectionView.DropOperation>) -> NSDragOperation {
+        o.pointee = .before
+        p.pointee = NSIndexPath(forItem: entries.count, inSection: 0)
+        return plan(d)
+    }
+    func collectionView(_ c: NSCollectionView, acceptDrop d: NSDraggingInfo, indexPath: IndexPath, dropOperation: NSCollectionView.DropOperation) -> Bool {
+        let op = plan(d)
+        if op.isEmpty { return false }
+        app.put(dropped(d), into: info, copy: op == .copy)
+        return true
+    }
+
+    // MARK: 菜单
+
+    func item(_ t: String, _ a: Selector) -> NSMenuItem {
+        let i = NSMenuItem(title: t, action: a, keyEquivalent: "")
+        i.target = self
+        return i
+    }
+    func fileMenu() -> NSMenu {
+        let m = NSMenu()
+        m.addItem(item("打开", #selector(open)))
+        m.addItem(item("在访达中显示", #selector(reveal)))
+        m.addItem(item("快速查看", #selector(preview)))
+        m.addItem(item("拷贝", #selector(copyFiles)))
+        guard info.kind != .recent else { return m }
+        m.addItem(.separator())
+        let sub = NSMenu()
+        for b in app.saved.boxes where b.kind != .recent && b.id != info.id {
+            let i = item(b.name, #selector(moveTo(_:)))
+            i.representedObject = b.id
+            sub.addItem(i)
+        }
+        let move = NSMenuItem(title: "放进盒子", action: nil, keyEquivalent: "")
+        move.submenu = sub
+        m.addItem(move)
+        if list.picked.count == 1 { m.addItem(item("重新命名", #selector(renameFile))) }
+        m.addItem(.separator())
+        m.addItem(item("移到废纸篓", #selector(trash)))
+        return m
+    }
+    func boxMenu() -> NSMenu {
+        let m = NSMenu()
+        m.addItem(item("新建盒子", #selector(newBox)))
+        m.addItem(item("重新命名盒子", #selector(renameBox)))
+        // 只有用户自己建的盒子能删；删掉盒子不删文件，里面的文件回到按类型分的盒子
+        if info.kind == .custom { m.addItem(item("删除盒子（文件不动）", #selector(deleteBox))) }
+        return m
+    }
+    @objc func newBox() { app.newBox() }
+    @objc func deleteBox() { app.deleteBox(info.id) }
+    @objc func moveTo(_ s: NSMenuItem) {
+        if let b = app.saved.boxes.first(where: { $0.id == s.representedObject as? String }) { app.put(list.picked, into: b, copy: false) }
+    }
+    @objc func open() { list.picked.forEach { NSWorkspace.shared.open($0) } }
+    @objc func reveal() { NSWorkspace.shared.activateFileViewerSelecting(list.picked) }
+    @objc func copyFiles() {
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.writeObjects(list.picked as [NSURL])
+    }
+    @objc func preview() {
+        guard let q = QLPreviewPanel.shared() else { return }
+        if q.isVisible { q.orderOut(nil); return }
+        NSApp.activate(ignoringOtherApps: true)
+        panel.makeKey()
+        panel.makeFirstResponder(list)
+        q.makeKeyAndOrderFront(nil)
+    }
+    @objc func trash() {
+        guard info.kind != .recent else { return }
+        NSWorkspace.shared.recycle(list.picked) { [weak self] _, _ in DispatchQueue.main.async { self?.app.refresh() } }
+    }
+
+    // MARK: 改名（文件和盒子用同一套：名字原地变成输入框，回车确定，Esc 取消）
+
+    func edit(_ f: NSTextField, text: String, select: NSRange) {
+        cancelled = false
+        f.stringValue = text
+        f.isEditable = true
+        f.isSelectable = true
+        f.drawsBackground = true
+        f.backgroundColor = NSColor(white: 0.1, alpha: 1)
+        panel.makeKey()
+        panel.makeFirstResponder(f)
+        f.currentEditor()?.selectedRange = select
+    }
+    @objc func renameBox() { edit(title.label, text: info.name, select: NSRange(location: 0, length: (info.name as NSString).length)) }
+    @objc func renameFile() {
+        guard info.kind != .recent, let p = list.selectionIndexPaths.first, let cell = list.item(at: p) as? FileCell, let e = cell.entry else { return }
+        renaming = cell
+        (cell.view as? CellView)?.editing = cell.label
+        cell.label.delegate = self
+        let full = e.url.lastPathComponent as NSString
+        // 只选中扩展名前面的部分；文件夹没有扩展名，全选
+        edit(cell.label, text: full as String, select: NSRange(location: 0, length: e.kind == .folder ? full.length : (full.deletingPathExtension as NSString).length))
+    }
+    func control(_ c: NSControl, textView: NSTextView, doCommandBy s: Selector) -> Bool {
+        if s == #selector(NSResponder.cancelOperation(_:)) { cancelled = true; panel.makeFirstResponder(list); return true }
+        if s == #selector(NSResponder.insertNewline(_:)) { panel.makeFirstResponder(list); return true }
+        return false
+    }
+    func controlTextDidEndEditing(_ n: Notification) {
+        guard let f = n.object as? NSTextField, f.isEditable else { return }
+        let text = f.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
+        f.isEditable = false
+        f.isSelectable = false
+        f.drawsBackground = false
+        if f == title.label {
+            if !cancelled && !text.isEmpty { info.name = text; app.save(info) }
+            f.stringValue = info.name
+        } else if let cell = renaming, let e = cell.entry {
+            (cell.view as? CellView)?.editing = nil
+            renaming = nil
+            cell.show(e)
+            if !cancelled { app.rename(e.url, to: text) }
+        }
+    }
+}
+
+// MARK: - 整个程序
+
+@MainActor
+final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
+    let desktop = FileManager.default.urls(for: .desktopDirectory, in: .userDomainMask)[0].resolvingSymlinksInPath()
+    var saved = Saved()
+    var boxes: [String: Box] = [:]
+    var status: NSStatusItem!
+    var watcher: DispatchSourceFileSystemObject?
+    var pending: DispatchWorkItem?
+    let query = NSMetadataQuery()
+    // on：现在是不是用盒子显示桌面；默认 true。菜单栏里取消勾选 → false：盒子收走，桌面图标回来
+    var on = true
+    var readable = true          // 能不能读桌面文件夹；用户没允许时 false，这时不藏桌面图标
+
+    func applicationDidFinishLaunching(_ n: Notification) {
+        if let d = UserDefaults.standard.data(forKey: "saved"), let s = try? JSONDecoder().decode(Saved.self, from: d) { saved = s }
+        if saved.boxes.isEmpty { saved.boxes = defaultBoxes() }
+        status = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+        status.button?.image = NSImage(systemSymbolName: "square.grid.2x2", accessibilityDescription: "桌面盒子")
+        let menu = NSMenu()
+        menu.delegate = self
+        status.menu = menu
+        Guard.start()
+        watch()
+        startRecent()
+        keepOnScreen()
+        turnOn()
+        let nc = NotificationCenter.default
+        nc.addObserver(forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.keepOnScreen() }
+        }
+        nc.addObserver(forName: .NSCalendarDayChanged, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.restartRecent() }
+        }
+    }
+    func applicationWillTerminate(_ n: Notification) { DesktopIcons.restore() }
+
+    // MARK: 菜单栏
+
+    func menuNeedsUpdate(_ m: NSMenu) {
+        m.removeAllItems()
+        func add(_ t: String, _ a: Selector, _ state: Bool = false) {
+            let i = NSMenuItem(title: t, action: a, keyEquivalent: "")
+            i.target = self
+            i.state = state ? .on : .off
+            m.addItem(i)
+        }
+        if !readable { add("没有读桌面的权限，点这里打开", #selector(openPrivacy)); m.addItem(.separator()) }
+        add("新建盒子", #selector(newBox))
+        add("用盒子显示桌面", #selector(toggleOn), on)
+        add("开机自动启动", #selector(toggleLogin), SMAppService.mainApp.status == .enabled)
+        m.addItem(.separator())
+        add("退出", #selector(quit))
+    }
+    @objc func quit() { NSApp.terminate(nil) }
+    @objc func openPrivacy() { NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_FilesAndFolders")!) }
+    @objc func toggleLogin() {
+        do {
+            if SMAppService.mainApp.status == .enabled { try SMAppService.mainApp.unregister() } else { try SMAppService.mainApp.register() }
+        } catch { NSAlert(error: error).runModal() }
+    }
+    @objc func toggleOn() { on ? turnOff() : turnOn() }
+    func turnOn() {
+        on = true
+        refresh()
+        if readable { DesktopIcons.hide() }
+    }
+    func turnOff() {
+        on = false
+        boxes.values.forEach { $0.panel.orderOut(nil) }
+        DesktopIcons.restore()
+    }
+
+    // MARK: 盒子
+
+    // 第一次打开时的盒子：放在主屏幕右边两列，每列三格；文件夹占两格
+    func defaultBoxes() -> [BoxInfo] {
+        let v = (NSScreen.screens.first ?? NSScreen.main!).visibleFrame
+        let gap = 20.0, w = min(360, (v.width - gap * 3) / 2).rounded(.down)
+        let h = ((v.height - gap * 4) / 3).rounded(.down)
+        func at(_ col: Double, _ row: Double, _ rows: Double = 1) -> (Double, Double, Double) {
+            let hh = h * rows + gap * (rows - 1)
+            return (v.maxX - (gap + w) * col, v.maxY - (gap + h) * row - gap - hh, hh)
+        }
+        func make(_ k: Kind, _ name: String, _ p: (Double, Double, Double)) -> BoxInfo {
+            BoxInfo(id: k.rawValue, name: name, kind: k, x: p.0, y: p.1, w: w, h: p.2)
+        }
+        return [make(.recent, "最近使用", at(1, 0)), make(.folder, "文件夹", at(1, 1, 2)),
+                make(.document, "文档", at(2, 0)), make(.image, "图片", at(2, 1)), make(.other, "其他", at(2, 2))]
+    }
+    // 换了屏幕以后，标题已经不在任何屏幕里的盒子 → 挪回主屏幕里
+    func keepOnScreen() {
+        guard let main = NSScreen.screens.first?.visibleFrame else { return }
+        for i in saved.boxes.indices {
+            let b = saved.boxes[i]
+            let bar = NSRect(x: b.x, y: b.y + b.h - Double(titleHeight), width: b.w, height: Double(titleHeight))
+            if NSScreen.screens.contains(where: { $0.visibleFrame.intersection(bar).width > 60 }) { continue }
+            saved.boxes[i].x = min(max(b.x, main.minX), main.maxX - b.w)
+            saved.boxes[i].y = min(max(b.y, main.minY), main.maxY - b.h)
+            if let box = boxes[b.id] { box.info = saved.boxes[i]; box.applyFrame() }
+        }
+        write()
+    }
+    func write() {
+        if let d = try? JSONEncoder().encode(saved) { UserDefaults.standard.set(d, forKey: "saved") }
+        dump()
+    }
+    func save(_ info: BoxInfo) {
+        if let i = saved.boxes.firstIndex(where: { $0.id == info.id }) { saved.boxes[i] = info }
+        write()
+    }
+    // 新盒子放在主屏幕里第一个不压着别的盒子的位置（从左上角开始，一列一列找）；都没有空位就放左上角
+    @objc func newBox() {
+        if !on { turnOn() }
+        let v = NSScreen.screens.first!.visibleFrame
+        let size = NSSize(width: 280, height: 220)
+        let used = saved.boxes.filter { boxes[$0.id]?.panel.isVisible ?? false }.map { NSRect(x: $0.x, y: $0.y, width: $0.w, height: $0.h) }
+        var spot = NSRect(origin: NSPoint(x: v.minX + 20, y: v.maxY - 20 - size.height), size: size)
+        let first = spot
+        while used.contains(where: { $0.intersects(spot) }) {
+            spot.origin.y -= 20
+            if spot.minY < v.minY { spot.origin.y = first.minY; spot.origin.x += 20 }
+            if spot.maxX > v.maxX { spot = first; break }
+        }
+        let info = BoxInfo(id: UUID().uuidString, name: "新盒子", kind: .custom, x: spot.minX, y: spot.minY, w: spot.width, h: spot.height)
+        saved.boxes.append(info)
+        write()
+        refresh()
+        boxes[info.id]?.renameBox()
+    }
+    func deleteBox(_ id: String) {
+        saved.boxes.removeAll { $0.id == id }
+        saved.assign = saved.assign.filter { $0.value != id }
+        boxes.removeValue(forKey: id)?.panel.orderOut(nil)
+        write()
+        refresh()
+    }
+
+    // MARK: 桌面上的文件
+
+    func onDesktop(_ u: URL) -> Bool { u.deletingLastPathComponent().resolvingSymlinksInPath().path == desktop.path }
+
+    static let docs: Set<String> = ["pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "pages", "numbers", "key", "rtf", "rtfd", "epub", "md", "csv", "txt"]
+    func kind(_ u: URL, _ r: URLResourceValues?) -> Kind {
+        if r?.isDirectory == true && r?.isPackage != true { return .folder }
+        if App.docs.contains(u.pathExtension.lowercased()) { return .document }
+        guard let t = r?.contentType else { return .other }
+        if t.conforms(to: .image) { return .image }
+        return t.conforms(to: .text) ? .document : .other
+    }
+    // 读一遍桌面，把每个文件分到盒子里；读不了桌面（没有权限）→ 不显示盒子，把桌面图标放回来
+    func refresh() {
+        let keys: [URLResourceKey] = [.isDirectoryKey, .isPackageKey, .contentTypeKey, .contentModificationDateKey]
+        guard let urls = try? FileManager.default.contentsOfDirectory(at: desktop, includingPropertiesForKeys: keys, options: .skipsHiddenFiles) else {
+            readable = false
+            boxes.values.forEach { $0.panel.orderOut(nil) }
+            DesktopIcons.restore()
+            return
+        }
+        readable = true
+        var inode: [String: UInt64] = [:]
+        for u in urls { inode[u.lastPathComponent] = (try? FileManager.default.attributesOfItem(atPath: u.path)[.systemFileNumber] as? NSNumber)?.uint64Value }
+        // 拖进过盒子的文件不见了：桌面上有编号相同的新名字 → 是改名了，新名字接着用原来的盒子
+        for (name, box) in saved.assign where inode[name] == nil {
+            guard let old = saved.inode[name], let new = inode.first(where: { $0.value == old && saved.assign[$0.key] == nil })?.key else { continue }
+            saved.assign[new] = box
+            saved.assign[name] = nil
+        }
+        saved.inode = inode
+        guard on else { write(); return }
+        var groups: [String: [Entry]] = [:]
+        for u in urls {
+            let r = try? u.resourceValues(forKeys: Set(keys))
+            let k = kind(u, r)
+            var id = saved.assign[u.lastPathComponent] ?? k.rawValue
+            if !saved.boxes.contains(where: { $0.id == id }) { id = Kind.other.rawValue }
+            groups[id, default: []].append(Entry(url: u, name: FileManager.default.displayName(atPath: u.path), kind: k, modified: r?.contentModificationDate ?? .distantPast))
+        }
+        groups[Kind.recent.rawValue] = recentEntries()
+        for info in saved.boxes {
+            let list = (groups[info.id] ?? [])
+            let box = boxes[info.id] ?? Box(info, app: self)
+            boxes[info.id] = box
+            box.show(info.kind == .recent ? list : list.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending })
+            // "其他"里没有文件时不显示这个盒子
+            if info.kind == .other && list.isEmpty { box.panel.orderOut(nil) } else if !box.panel.isVisible { box.panel.orderFrontRegardless() }
+        }
+        write()
+    }
+    // 桌面文件夹里多了、少了、改名了文件 → 0.3 秒后刷新（一次来很多变化时只刷新一次）
+    func watch() {
+        let fd = Darwin.open(desktop.path, O_EVTONLY)
+        guard fd >= 0 else { return }
+        let s = DispatchSource.makeFileSystemObjectSource(fileDescriptor: fd, eventMask: [.write, .rename, .delete], queue: .main)
+        s.setEventHandler { [weak self] in MainActor.assumeIsolated { self?.refreshSoon() } }
+        s.setCancelHandler { close(fd) }
+        s.resume()
+        watcher = s
+    }
+    func refreshSoon() {
+        pending?.cancel()
+        let w = DispatchWorkItem { [weak self] in MainActor.assumeIsolated { self?.refresh() } }
+        pending = w
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3, execute: w)
+    }
+
+    // 把文件放进 box 这个盒子
+    //   文件在桌面上 → 只记下它属于这个盒子；类型正好就是这个盒子的 → 去掉记录，按类型归类就行
+    //   文件在别处 → 先移动或拷贝到桌面，再记下来；桌面已有同名的 → 名字后面加 2、3……，不覆盖
+    func put(_ urls: [URL], into box: BoxInfo, copy: Bool) {
+        for u in urls {
+            var name = u.lastPathComponent
+            if !onDesktop(u) {
+                let dest = freeURL(name)
+                do {
+                    if copy { try FileManager.default.copyItem(at: u, to: dest) } else { try FileManager.default.moveItem(at: u, to: dest) }
+                } catch { NSAlert(error: error).runModal(); continue }
+                name = dest.lastPathComponent
+            }
+            let file = desktop.appendingPathComponent(name)
+            let r = try? file.resourceValues(forKeys: [.isDirectoryKey, .isPackageKey, .contentTypeKey])
+            saved.assign[name] = kind(file, r).rawValue == box.id ? nil : box.id
+        }
+        refresh()
+    }
+    func freeURL(_ name: String) -> URL {
+        let base = (name as NSString).deletingPathExtension, ext = (name as NSString).pathExtension
+        var n = 1
+        while true {
+            let u = desktop.appendingPathComponent(n == 1 ? name : "\(base) \(n)" + (ext.isEmpty ? "" : ".\(ext)"))
+            if !FileManager.default.fileExists(atPath: u.path) { return u }
+            n += 1
+        }
+    }
+    // 名字没变或是空的 → 不改；新名字已经被别的文件用了 → 系统报错，弹出提示，不覆盖
+    func rename(_ u: URL, to name: String) {
+        let old = u.lastPathComponent
+        guard !name.isEmpty, name != old else { return }
+        // 访达里"/"在磁盘上存成":"，这里照做
+        let new = name.replacingOccurrences(of: "/", with: ":")
+        do { try FileManager.default.moveItem(at: u, to: desktop.appendingPathComponent(new)) } catch { NSAlert(error: error).runModal(); return }
+        saved.assign[new] = saved.assign.removeValue(forKey: old)
+        refresh()
+    }
+
+    // MARK: 最近使用
+
+    func startRecent() {
+        query.searchScopes = [NSMetadataQueryUserHomeScope]
+        query.sortDescriptors = [NSSortDescriptor(key: "kMDItemLastUsedDate", ascending: false)]
+        query.notificationBatchingInterval = 1
+        for name in [NSNotification.Name.NSMetadataQueryDidFinishGathering, .NSMetadataQueryDidUpdate] {
+            NotificationCenter.default.addObserver(forName: name, object: query, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.refreshSoon() }
+            }
+        }
+        restartRecent()
+    }
+    func restartRecent() {
+        query.stop()
+        query.predicate = NSPredicate(format: "kMDItemLastUsedDate >= %@", Date().addingTimeInterval(-7 * 86400) as NSDate)
+        query.start()
+    }
+    // 最多 30 个，最近打开的排最前；不要文件夹、程序、资源库里的文件、隐藏文件和已经不在了的文件
+    func recentEntries() -> [Entry] {
+        query.disableUpdates()
+        defer { query.enableUpdates() }
+        var out: [Entry] = []
+        let library = NSHomeDirectory() + "/Library/"
+        for i in 0..<query.resultCount {
+            guard out.count < 30 else { break }
+            guard let m = query.result(at: i) as? NSMetadataItem,
+                  let path = m.value(forAttribute: NSMetadataItemPathKey) as? String,
+                  let used = m.value(forAttribute: "kMDItemLastUsedDate") as? Date else { continue }
+            let tree = m.value(forAttribute: NSMetadataItemContentTypeTreeKey) as? [String] ?? []
+            if tree.contains("public.folder") || tree.contains("com.apple.application") { continue }
+            if path.hasPrefix(library) || path.contains("/.") || !FileManager.default.fileExists(atPath: path) { continue }
+            // kind 固定写 other：这里只用系统图标，不读文件内容去生成缩略图
+            out.append(Entry(url: URL(fileURLWithPath: path), name: FileManager.default.displayName(atPath: path), kind: .other, modified: .distantPast, date: used))
+        }
+        return out
+    }
+
+    // 测试用：设置里有 dumpPath 时，把每个盒子的位置和每个文件的中心点（以主屏幕左上角为原点）写进那个文件；平时没有这项设置，什么也不做
+    func dump() {
+        guard let path = UserDefaults.standard.string(forKey: "dumpPath"), let top = NSScreen.screens.first?.frame.maxY else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { [self] in
+            var out: [[String: Any]] = []
+            for info in saved.boxes {
+                guard let b = boxes[info.id], b.panel.isVisible else { continue }
+                let f = b.panel.frame
+                b.list.layoutSubtreeIfNeeded()
+                var items: [String: [Double]] = [:]
+                for (i, e) in b.entries.enumerated() {
+                    guard let a = b.list.layoutAttributesForItem(at: IndexPath(item: i, section: 0)) else { continue }
+                    let r = b.panel.convertToScreen(b.list.convert(a.frame, to: nil))
+                    items[e.url.lastPathComponent] = [r.midX, top - r.midY]
+                }
+                out.append(["name": info.name, "id": info.id, "x": f.minX, "y": top - f.maxY, "w": f.width, "h": f.height, "items": items])
+            }
+            if let d = try? JSONSerialization.data(withJSONObject: out, options: [.prettyPrinted, .sortedKeys]) { try? d.write(to: URL(fileURLWithPath: path)) }
+        }
+    }
+}
+
+@main
+enum Main {
+    @MainActor static func main() {
+        let a = CommandLine.arguments
+        if a.count == 3, a[1] == "--guard", let pid = pid_t(a[2]) { Guard.run(pid); return }
+        let app = NSApplication.shared
+        let delegate = App()
+        app.delegate = delegate
+        app.setActivationPolicy(.accessory)
+        withExtendedLifetime(delegate) { app.run() }
+    }
+}
