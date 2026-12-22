@@ -95,6 +95,19 @@ say "图片 hovered: folded $(box 图片 folded), height $(box 图片 h) (want F
 $B/Mouse hover 520 740; sleep 1.8; shot 04b-hover-away
 say "图片 after mouse left: folded $(box 图片 folded) (want True)"
 
+# 从右键菜单打开"文件夹"盒子的自动收起：菜单第四项"自动收起"在点击处往下 11 + 24×3 点
+read X Y < <(at 文件夹 @title); $B/Mouse rclick $X $Y; sleep 1; $B/Mouse click $((X+40)) $((Y+11+24*3)); sleep 1.2
+say "文件夹 right after turning on 自动收起 (mouse still on it): folded $(box 文件夹 folded) (want False)"
+$B/Mouse hover 520 740; sleep 1.8; shot 04c-menu-auto-away
+say "文件夹 after mouse left: folded $(box 文件夹 folded) (want True)"
+$B/Mouse hover $(at 文件夹 @title); sleep 1.2
+say "文件夹 hovered again: folded $(box 文件夹 folded) (want False)"
+$B/Mouse hover 520 740; sleep 1.8
+say "文件夹 after mouse left again: folded $(box 文件夹 folded) (want True)"
+read X Y < <(at 文件夹 @title); $B/Mouse rclick $X $Y; sleep 1; $B/Mouse click $((X+40)) $((Y+11+24*3)); sleep 1.2
+$B/Mouse hover 520 740; sleep 1.8
+say "文件夹 after turning 自动收起 off: folded $(box 文件夹 folded) (want False)"
+
 # 拖文件到收起的"图片"标题上 → 展开 → 放进去
 read X Y < <(at 文档 代码-模型结构.pdf); read TX TY < <(at 图片 @title)
 $B/Mouse down $X $Y; for i in 1 2 3 4 5 6 7 8 9 10; do $B/Mouse move $(( X + (TX-X)*i/10 )) $(( Y + (TY-Y)*i/10 )); done

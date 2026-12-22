@@ -576,10 +576,11 @@ final class Box: NSObject, NSCollectionViewDataSource, NSCollectionViewDelegateF
     // MARK: 自动收起
 
     // 鼠标进了盒子：展开，再每 0.3 秒看一次鼠标还在不在盒子上（盒子展开后尺寸变了，系统不一定会再告诉"鼠标离开"）
+    //   已经在看了（hoverTimer 还在走）→ 不再开第二个
     func hover(_ inside: Bool) {
-        guard info.autoCollapse == true, inside, !hovering else { return }
-        hovering = true
-        applyFrame()
+        guard info.autoCollapse == true, inside else { return }
+        if !hovering { hovering = true; applyFrame() }
+        if hoverTimer?.isValid == true { return }
         var away = 0
         hoverTimer?.invalidate()
         hoverTimer = Timer.scheduledTimer(withTimeInterval: 0.3, repeats: true) { [weak self] t in
@@ -756,11 +757,14 @@ final class Box: NSObject, NSCollectionViewDataSource, NSCollectionViewDelegateF
         applyLook()
         app.save(info)
     }
+    // 打开自动收起时鼠标通常正停在这个盒子上（刚点了它的菜单）→ 先保持展开，并开始盯着鼠标，移开约 0.6 秒后收起
+    // 关掉自动收起 → 停止盯鼠标，盒子展开
     @objc func toggleAuto() {
         info.autoCollapse = info.autoCollapse == true ? nil : true
-        hovering = NSMouseInRect(NSEvent.mouseLocation, panel.frame, false)
-        applyFrame()
+        hoverTimer?.invalidate()
+        hovering = false
         app.save(info)
+        if info.autoCollapse == true && NSMouseInRect(NSEvent.mouseLocation, panel.frame, false) { hover(true) } else { applyFrame() }
     }
     @objc func toggleLock() {
         info.locked = info.locked == true ? nil : true
