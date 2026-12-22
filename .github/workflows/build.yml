@@ -1,49 +1,22 @@
 name: desktop-boxes
 
+# 只在这个文件改动时才排队要一台 Mac；拿到以后这台 Mac 一直开着，
+# 由 ci/serve.sh 每 5 秒看一次 desktop-boxes 分支，有新提交就测试。改代码不会再排队。
 on:
   push:
     branches: [desktop-boxes]
+    paths: ['.github/workflows/build.yml']
 
 permissions:
   contents: write
 
 jobs:
-  build:
+  serve:
     runs-on: macos-26
+    timeout-minutes: 345
     steps:
       - uses: actions/checkout@v4
-
-      - name: 编译
-        run: |
-          mkdir -p shots
-          sw_vers > shots/machine.txt
-          bash ci/build.sh 2>&1 | tee shots/build.txt; exit ${PIPESTATUS[0]}
-
-      - name: 打包，用安装脚本装进「应用程序」
-        run: |
-          ( cd build && ditto -c -k --keepParent DesktopBoxes.app DesktopBoxes.zip )
-          DBX_ZIP=$PWD/build/DesktopBoxes.zip DBX_NOOPEN=1 bash install.sh 2>&1 | tee shots/install.txt
-
-      - name: 打开权限
-        run: sudo python3 ci/grant.py "$PWD" 2>&1 | tee shots/grant.txt
-
-      - name: 模拟操作并截图
-        timeout-minutes: 8
-        run: bash ci/test.sh > shots/test-trace.txt 2>&1
-
-      - name: 截图推到 desktop-boxes-shots 分支
-        if: always()
-        run: |
-          echo "${GITHUB_SHA}" > shots/sha.txt
-          cd shots
-          git init -q -b desktop-boxes-shots
-          git add -A
-          git -c user.name="github-actions[bot]" -c user.email="github-actions[bot]@users.noreply.github.com" commit -qm "shots ${GITHUB_SHA}"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" desktop-boxes-shots
-
-      - name: 发布到 Releases
+      - name: 一直开着，有新提交就测试
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release view desktop-boxes >/dev/null 2>&1 && gh release upload desktop-boxes build/DesktopBoxes.zip --clobber && exit 0
-          gh release create desktop-boxes build/DesktopBoxes.zip --target desktop-boxes --latest=false --title "桌面盒子" --notes "用 README 里的一行命令安装。"
+        run: bash ci/serve.sh

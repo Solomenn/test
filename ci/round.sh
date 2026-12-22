@@ -1,0 +1,36 @@
+#!/bin/bash
+# 在 GitHub 的测试 Mac 上跑一轮：恢复成没测过的样子 → 编译 → 装进「应用程序」→ 打开权限 → 模拟操作并截图 → 结果推到 desktop-boxes-shots 分支
+# 用法：bash ci/round.sh 这次测试的提交号
+SHA=$1
+cd "$(dirname "$0")/.."
+# 上一轮留下的东西收走：退出程序，桌面图标恢复显示，设置清掉，上一轮的桌面文件和截图移到 /tmp/old-时间 里（不删除）
+osascript -e 'quit app id "com.solomenn.desktopboxes"' 2>/dev/null
+sleep 2
+pkill -x DesktopBoxes; pkill -x Snow; pkill -x TextEdit; pkill -x Preview
+osascript -e 'tell application "Finder" to close every window' 2>/dev/null
+defaults write com.apple.WindowManager StandardHideDesktopIcons -bool false
+defaults delete com.solomenn.desktopboxes 2>/dev/null
+OLD=/tmp/old-$(date +%s)
+mkdir -p "$OLD/Desktop"
+find ~/Desktop -mindepth 1 -maxdepth 1 -exec mv {} "$OLD/Desktop/" \;
+[ -e ~/Downloads/外面来的.txt ] && mv ~/Downloads/外面来的.txt "$OLD/"
+[ -e /tmp/snow ] && mv /tmp/snow "$OLD/"
+[ -e shots ] && mv shots "$OLD/"
+mkdir -p shots
+sw_vers > shots/machine.txt
+if bash ci/build.sh > shots/build.txt 2>&1; then
+  ( cd build && ditto -c -k --keepParent DesktopBoxes.app DesktopBoxes.zip )
+  DBX_ZIP=$PWD/build/DesktopBoxes.zip DBX_NOOPEN=1 bash install.sh > shots/install.txt 2>&1
+  sudo python3 ci/grant.py "$PWD" > shots/grant.txt 2>&1
+  # 一轮测试最多 8 分钟，超时就停下，照样把已有的截图推上去
+  perl -e 'alarm 480; exec @ARGV' bash ci/test.sh > shots/test-trace.txt 2>&1
+  gh release view desktop-boxes >/dev/null 2>&1 \
+    && gh release upload desktop-boxes build/DesktopBoxes.zip --clobber \
+    || gh release create desktop-boxes build/DesktopBoxes.zip --target desktop-boxes --latest=false --title "桌面盒子" --notes "用 README 里的一行命令安装。"
+else
+  echo "编译失败" > shots/result.txt
+fi
+echo "$SHA" > shots/sha.txt
+( cd shots && git init -q -b desktop-boxes-shots && git add -A \
+  && git -c user.name="github-actions[bot]" -c user.email="github-actions[bot]@users.noreply.github.com" commit -qm "shots $SHA" \
+  && git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}" desktop-boxes-shots )
