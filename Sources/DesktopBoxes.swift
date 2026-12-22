@@ -963,22 +963,28 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
             }
         }
     }
-    // 位置 p（左下角为原点）是不是桌面空白处：从最上面往下找第一个盖住这一点的窗口
-    //   找到的是普通窗口、程序坞、菜单栏（层级 0 或以上）→ 不是
-    //   找到的是桌面图标那一层或壁纸（层级小于 0），或者一个也没有 → 是
-    //   找的时候跳过：本程序自己的盒子、完全透明的窗口、雪花程序的窗口（雪花窗口铺满屏幕，但鼠标点得穿）
+    // 位置 p（左下角为原点）是不是桌面空白处：
+    //   p 在屏幕可用区域（去掉菜单栏和程序坞以后的那块）外面 → 点的是菜单栏或程序坞 → 不是
+    //   在里面 → 从最上面往下找第一个盖住这一点的窗口：
+    //     找到的是普通窗口（层级 0 或以上）→ 不是
+    //     找到的是桌面图标那一层或壁纸（层级小于 0），或者一个也没有 → 是
+    //     找的时候跳过：本程序自己的盒子、完全透明的窗口、雪花程序的窗口（铺满屏幕，但鼠标点得穿）、
+    //       程序坞自己层级 0 以上的窗口（程序坞有一个铺满整个屏幕的透明窗口，可用区域里点到的不是程序坞）
     //   例：双击访达窗口里的文件 → 最上面是访达窗口，层级 0 → 不是；双击桌面上没有盒子的地方 → 最上面是桌面那一层 → 是
     func onEmptyDesktop(_ p: NSPoint) -> Bool {
         guard let top = NSScreen.screens.first?.frame.maxY,
+              let screen = NSScreen.screens.first(where: { NSMouseInRect(p, $0.frame, false) }), NSMouseInRect(p, screen.visibleFrame, false),
               let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]] else { return false }
         let q = CGPoint(x: p.x, y: top - p.y)
         for w in list {
             guard let b = w[kCGWindowBounds as String] as? NSDictionary, let rect = CGRect(dictionaryRepresentation: b), rect.contains(q) else { continue }
             let pid = (w[kCGWindowOwnerPID as String] as? NSNumber)?.int32Value ?? 0
             if pid == getpid() || ((w[kCGWindowAlpha as String] as? NSNumber)?.doubleValue ?? 1) == 0 { continue }
-            if NSRunningApplication(processIdentifier: pid)?.bundleIdentifier == "com.solomenn.snow" { continue }
+            let owner = NSRunningApplication(processIdentifier: pid)?.bundleIdentifier
+            let layer = (w[kCGWindowLayer as String] as? NSNumber)?.intValue ?? 0
+            if owner == "com.solomenn.snow" || (owner == "com.apple.dock" && layer >= 0) { continue }
             App.debug("top window owner=\((w[kCGWindowOwnerName as String] as? String) ?? "?") layer=\((w[kCGWindowLayer as String] as? NSNumber) ?? -1) bounds=\(rect)")
-            return ((w[kCGWindowLayer as String] as? NSNumber)?.intValue ?? 0) < 0
+            return layer < 0
         }
         return true
     }
