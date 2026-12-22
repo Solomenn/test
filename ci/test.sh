@@ -82,10 +82,10 @@ cat $DUMP.log 2>&1 | tee -a $S/result.txt
 $B/Mouse dclick 474 600; sleep 1.5; shot 01c-quick-shown
 say "double click again: boxes $(nboxes) (want $N0)"
 $B/Mouse dclick $(at 面试 简历.pdf); sleep 3; shot 01d-dclick-file
-$B/Mouse dclick 500 745; sleep 1.5
-say "double click the Dock area: boxes $(nboxes) (want $N0)"
+$B/Mouse dclick 600 10; sleep 1.5
+say "double click the empty part of the menu bar: boxes $(nboxes) (want $N0)"
 say "double click a file in a box: boxes $(nboxes) (want $N0), front app $(lsappinfo info -only name $(lsappinfo front) | sed 's/.*=//')"
-osascript -e 'tell application "Preview" to quit' 2>/dev/null; sleep 1
+osascript -e 'tell application "Preview" to quit' -e 'tell application "Reminders" to quit' 2>/dev/null; sleep 1
 
 # 标题右边的按钮：列表 → 图标 → 列表
 $B/Mouse click $(at 文档 @button); sleep 1.2; shot 02-icon-view
