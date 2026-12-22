@@ -113,8 +113,13 @@ say "图片 hovered: folded $(box 图片 folded), height $(box 图片 h) (want F
 $B/Mouse hover 520 740; sleep 1.8; shot 04b-hover-away
 say "图片 after mouse left: folded $(box 图片 folded) (want True)"
 
-# 从右键菜单打开"文件夹"盒子的自动收起：菜单第四项"自动收起"在点击处往下 11 + 24×3 点
-read X Y < <(at 文件夹 @title); $B/Mouse rclick $X $Y; sleep 1; $B/Mouse click $((X+40)) $((Y+11+24*3)); sleep 1.2
+# 右键菜单 → 展开方式 → 第 n 项（1 一直展开，2 鼠标移上去时展开，3 点击标题展开）：
+#   "展开方式"是菜单第四项，在点击处往下 11 + 24×3 点；鼠标停在上面，子菜单在右边打开，第 n 项和它同高再往下 24×(n−1) 点
+foldmode() { read X Y < <(at $1 @title); $B/Mouse rclick $X $Y; sleep 1; $B/Mouse hover $((X+30)) $((Y+83)); sleep 0.8
+  $B/Mouse hover $((X+150)) $((Y+83)); sleep 0.3; $B/Mouse hover $((X+250)) $((Y+83+24*($2-1))); sleep 0.4; $B/Mouse click $((X+250)) $((Y+83+24*($2-1))); sleep 1.2; }
+
+# 从右键菜单把"文件夹"盒子换成"鼠标移上去时展开"
+foldmode 文件夹 2; shot 04c0-fold-menu
 say "文件夹 right after turning on 自动收起 (mouse still on it): folded $(box 文件夹 folded) (want False)"
 $B/Mouse hover 520 740; sleep 1.8; shot 04c-menu-auto-away
 say "文件夹 after mouse left: folded $(box 文件夹 folded) (want True)"
@@ -122,9 +127,23 @@ $B/Mouse hover $(at 文件夹 @title); sleep 1.2
 say "文件夹 hovered again: folded $(box 文件夹 folded) (want False)"
 $B/Mouse hover 520 740; sleep 1.8
 say "文件夹 after mouse left again: folded $(box 文件夹 folded) (want True)"
-read X Y < <(at 文件夹 @title); $B/Mouse rclick $X $Y; sleep 1; $B/Mouse click $((X+40)) $((Y+11+24*3)); sleep 1.2
-$B/Mouse hover 520 740; sleep 1.8
-say "文件夹 after turning 自动收起 off: folded $(box 文件夹 folded) (want False)"
+foldmode 文件夹 1; $B/Mouse hover 520 740; sleep 1.8
+say "文件夹 after 一直展开: folded $(box 文件夹 folded) (want False)"
+
+# 点击标题展开：换成这种方式 → 马上收起；单击标题 → 展开；再单击 → 收起；拖动标题 → 只挪位置，不切换
+foldmode 文档 3; $B/Mouse hover 520 740; sleep 1
+say "文档 click mode: folded $(box 文档 folded) (want True)"
+$B/Mouse click $(at 文档 @title); sleep 1; shot 04d-click-open
+say "文档 clicked: folded $(box 文档 folded) (want False)"
+$B/Mouse click $(at 文档 @title); sleep 1
+say "文档 clicked again: folded $(box 文档 folded) (want True)"
+G1=$(geo 文档); read X Y < <(at 文档 @title); drag $X $Y $((X+40)) $Y; G2=$(geo 文档)
+say "文档 dragged title: folded $(box 文档 folded), $G1 -> $G2 (want True, moved right 40)"
+read X Y < <(at 文档 @title); drag $X $Y $((X-40)) $Y
+$B/Mouse dclick $(at 文档 @title); sleep 1
+say "文档 double clicked title: folded $(box 文档 folded) (want False 双击 = 单击两次的第一下展开，第二下不算)"
+foldmode 文档 1; $B/Mouse hover 520 740; sleep 1
+say "文档 back to 一直展开: folded $(box 文档 folded) (want False)"
 
 # 拖文件到收起的"图片"标题上 → 展开 → 放进去
 read X Y < <(at 文档 代码-模型结构.pdf); read TX TY < <(at 图片 @title)

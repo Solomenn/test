@@ -46,10 +46,12 @@ enum SortKey: String, Codable { case name, date, size, kind }
 
 // 一个盒子。x、y、w、h 是展开时的位置和大小（屏幕坐标，y 从屏幕底边往上算）
 // 后面几项是右键菜单里的设置，没设过时是 nil，按"默认"那一栏算：
-//   collapsed     双击标题收起            默认 false
+//   collapsed     收起（双击标题，或"点击标题展开"时单击标题切换）  默认 false
 //   view          显示方式                默认 列表
 //   sort          排序                    默认 名称（"最近使用"永远按打开时间）
-//   autoCollapse  自动收起                默认 false
+//   autoCollapse  展开方式是"鼠标移上去时展开"  默认 false
+//   clickFold     展开方式是"点击标题展开"      默认 false
+//     两个都是 false → 展开方式是"一直展开"
 //   locked        锁定位置和大小          默认 false
 //   color         底色                    默认 无
 //   rules         自动放入规则的关键词    默认 没有；只有自建盒子用
@@ -63,6 +65,7 @@ struct BoxInfo: Codable {
     var view: ViewMode?
     var sort: SortKey?
     var autoCollapse: Bool?
+    var clickFold: Bool?
     var locked: Bool?
     var color: String?
     var rules: [String]?
@@ -325,13 +328,17 @@ final class FileList: NSCollectionView, QLPreviewPanelDataSource, QLPreviewPanel
 
 // MARK: - 盒子的标题
 
-// 拖标题移动盒子；双击标题收起或展开；右键弹出盒子的菜单；右边的按钮切换列表和图标
+// 拖标题移动盒子；右键弹出盒子的菜单；右边的按钮切换列表和图标
+// 收起和展开：
+//   展开方式是"点击标题展开" → 单击标题切换（按下到松开之间挪动超过 3 点算拖动，不切换；双击的第二下不算）
+//   其他展开方式 → 双击标题切换
 // 拖着文件经过标题时，收起的盒子会展开，好把文件放进去
 final class TitleBar: NSView {
     weak var box: Box!
     let label = NSTextField(labelWithString: "")
     let viewButton = NSButton()
     var grab: (mouse: NSPoint, origin: NSPoint)?
+    var moved = false            // 这次按下以后，鼠标挪动有没有超过 3 点（超过就是在拖动盒子）
     override init(frame: NSRect) {
         super.init(frame: frame)
         label.font = .systemFont(ofSize: 12.5, weight: .semibold)
@@ -360,17 +367,29 @@ final class TitleBar: NSView {
     override func mouseDown(with event: NSEvent) {
         window?.makeKey()
         window?.makeFirstResponder(box.list)
-        if event.clickCount == 2 { box.toggleCollapsed(); grab = nil } else { grab = (NSEvent.mouseLocation, window!.frame.origin) }
+        moved = false
+        if event.clickCount == 2 {
+            if box.info.clickFold != true { box.toggleCollapsed() }
+            grab = nil
+        } else {
+            grab = (NSEvent.mouseLocation, window!.frame.origin)
+        }
     }
     // 位置取 10 的整数倍，几个盒子容易对齐；锁定了就不动
     override func mouseDragged(with event: NSEvent) {
-        guard let g = grab, let w = window, box.info.locked != true else { return }
+        guard let g = grab, let w = window else { return }
         let m = NSEvent.mouseLocation
+        if hypot(m.x - g.mouse.x, m.y - g.mouse.y) > 3 { moved = true }
+        guard box.info.locked != true else { return }
         let snap = { (v: CGFloat) in (v / 10).rounded() * 10 }
         let top = snap(g.origin.y + w.frame.height + m.y - g.mouse.y)
         w.setFrameOrigin(NSPoint(x: snap(g.origin.x + m.x - g.mouse.x), y: top - w.frame.height))
     }
-    override func mouseUp(with event: NSEvent) { if grab != nil { box.saveFrame() }; grab = nil }
+    override func mouseUp(with event: NSEvent) {
+        guard grab != nil else { return }
+        grab = nil
+        if moved { box.saveFrame() } else if box.info.clickFold == true && event.clickCount == 1 { box.toggleCollapsed() }
+    }
     override func menu(for event: NSEvent) -> NSMenu? { window?.makeKey(); return box.boxMenu() }
     override func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation { box.dragOver(); return [] }
 }
@@ -493,8 +512,15 @@ final class Box: NSObject, NSCollectionViewDataSource, NSCollectionViewDelegateF
     var hoverTimer: Timer?
     var dragTimer: Timer?
     var mode: ViewMode { info.view ?? .list }
-    // 现在是不是只剩标题：双击标题收起了；或者开了自动收起、鼠标不在上面、也没在拖文件、也没在改名
-    var folded: Bool { info.collapsed || (info.autoCollapse == true && !hovering && !dragging && renaming == nil) }
+    // 现在是不是只剩标题：
+    //   在拖着文件经过 → 不是（临时展开，好放文件）
+    //   收起了（双击标题，或者"点击标题展开"时单击标题）→ 是
+    //   展开方式是"鼠标移上去时展开"，鼠标不在上面，也没在改名 → 是
+    //   其他 → 不是
+    var folded: Bool {
+        if dragging { return false }
+        return info.collapsed || (info.autoCollapse == true && !hovering && renaming == nil)
+    }
 
     init(_ info: BoxInfo, app: App) {
         self.info = info
@@ -678,7 +704,7 @@ final class Box: NSObject, NSCollectionViewDataSource, NSCollectionViewDelegateF
     }
     // 拖着文件经过标题：展开；之后每 0.3 秒看一次鼠标，拖到盒子外面就恢复原样
     func dragOver() {
-        guard folded, !info.collapsed else { return }
+        guard folded else { return }
         dragging = true
         applyFrame(animated: true)
         dragTimer?.invalidate()
@@ -809,7 +835,10 @@ final class Box: NSObject, NSCollectionViewDataSource, NSCollectionViewDelegateF
         m.addItem(sub("颜色", [item("无", #selector(setColor(_:)), on: info.color == nil, tag: "")] + colors.map {
             item($0.0, #selector(setColor(_:)), on: info.color == $0.0, tag: $0.0)
         }))
-        m.addItem(item("自动收起", #selector(toggleAuto), on: info.autoCollapse == true))
+        let fm = foldMode
+        m.addItem(sub("展开方式", [item("一直展开", #selector(setFoldMode(_:)), on: fm == "none", tag: "none"),
+                                 item("鼠标移上去时展开", #selector(setFoldMode(_:)), on: fm == "hover", tag: "hover"),
+                                 item("点击标题展开", #selector(setFoldMode(_:)), on: fm == "click", tag: "click")]))
         m.addItem(item("锁定位置和大小", #selector(toggleLock), on: info.locked == true))
         if info.kind == .custom { m.addItem(item("自动放入规则…", #selector(editRules))) }
         m.addItem(.separator())
@@ -849,14 +878,21 @@ final class Box: NSObject, NSCollectionViewDataSource, NSCollectionViewDelegateF
         applyLook()
         app.save(info)
     }
-    // 打开自动收起时鼠标通常正停在这个盒子上（刚点了它的菜单）→ 先保持展开，并开始盯着鼠标，移开约 0.6 秒后收起
-    // 关掉自动收起 → 停止盯鼠标，盒子展开
-    @objc func toggleAuto() {
-        info.autoCollapse = info.autoCollapse == true ? nil : true
+    // 展开方式：none = 一直展开，hover = 鼠标移上去时展开，click = 点击标题展开
+    var foldMode: String { info.autoCollapse == true ? "hover" : info.clickFold == true ? "click" : "none" }
+    // 换展开方式：
+    //   一直展开 → 盒子展开
+    //   鼠标移上去时展开 → 这时鼠标通常正停在这个盒子上（刚点了它的菜单）→ 先保持展开，并开始盯着鼠标，移开约 0.6 秒后收起
+    //   点击标题展开 → 盒子马上收起，之后单击标题展开、再单击收起
+    @objc func setFoldMode(_ s: NSMenuItem) {
+        let m = s.representedObject as? String ?? "none"
+        info.autoCollapse = m == "hover" ? true : nil
+        info.clickFold = m == "click" ? true : nil
+        info.collapsed = m == "click"
         hoverTimer?.invalidate()
         hovering = false
         app.save(info)
-        if info.autoCollapse == true && NSMouseInRect(NSEvent.mouseLocation, panel.frame, false) { hover(true) } else { applyFrame(animated: true) }
+        if m == "hover" && NSMouseInRect(NSEvent.mouseLocation, panel.frame, false) { hover(true) } else { applyFrame(animated: true) }
     }
     @objc func toggleLock() {
         info.locked = info.locked == true ? nil : true
