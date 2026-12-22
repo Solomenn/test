@@ -955,7 +955,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
     func watchDoubleClick() {
         NSEvent.addGlobalMonitorForEvents(matching: .leftMouseDown) { [weak self] e in
             let p = NSEvent.mouseLocation
-            NSLog("DesktopBoxes click: count=%d at %@", e.clickCount, NSStringFromPoint(p))
+            App.debug("click count=\(e.clickCount) at \(p)")
             guard e.clickCount == 2 else { return }
             MainActor.assumeIsolated {
                 guard let self, self.onEmptyDesktop(p) else { return }
@@ -977,7 +977,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
             let pid = (w[kCGWindowOwnerPID as String] as? NSNumber)?.int32Value ?? 0
             if pid == getpid() || ((w[kCGWindowAlpha as String] as? NSNumber)?.doubleValue ?? 1) == 0 { continue }
             if NSRunningApplication(processIdentifier: pid)?.bundleIdentifier == "com.solomenn.snow" { continue }
-            NSLog("DesktopBoxes top window: owner=%@ layer=%@ bounds=%@", (w[kCGWindowOwnerName as String] as? String) ?? "?", (w[kCGWindowLayer as String] as? NSNumber) ?? -1, NSStringFromRect(rect))
+            App.debug("top window owner=\((w[kCGWindowOwnerName as String] as? String) ?? "?") layer=\((w[kCGWindowLayer as String] as? NSNumber) ?? -1) bounds=\(rect)")
             return ((w[kCGWindowLayer as String] as? NSNumber)?.intValue ?? 0) < 0
         }
         return true
@@ -1326,6 +1326,14 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
             out.append(Entry(url: URL(fileURLWithPath: path), name: FileManager.default.displayName(atPath: path), kind: .other, modified: .distantPast, date: used))
         }
         return out
+    }
+
+    // 测试用：设置里有 dumpPath 时，把一行文字接到"dumpPath.log"这个文件末尾；平时没有这项设置，什么也不做
+    static func debug(_ line: String) {
+        guard let path = UserDefaults.standard.string(forKey: "dumpPath") else { return }
+        let url = URL(fileURLWithPath: path + ".log")
+        let data = Data((line + "\n").utf8)
+        if let h = try? FileHandle(forWritingTo: url) { h.seekToEndOfFile(); h.write(data); try? h.close() } else { try? data.write(to: url) }
     }
 
     // 测试用：设置里有 dumpPath 时，把每个盒子的位置、设置和每个文件的中心点（以主屏幕左上角为原点）写进那个文件；平时没有这项设置，什么也不做
