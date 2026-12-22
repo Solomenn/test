@@ -19,8 +19,7 @@ import UniformTypeIdentifiers
 
 let titleHeight: CGFloat = 32
 let cornerRadius: CGFloat = 14
-// 盒子平时所在的层：桌面图标上面、普通窗口下面。
-// +3：雪花（Snow.app）盖住桌面图标的那两层是 +1 和 +2，盒子在它们上面，双击空白处藏图标时盒子还在
+// 盒子平时所在的层：桌面图标那一层 + 3，在桌面图标上面、普通窗口下面
 let deskLevel = NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.desktopIconWindow)) + 3)
 
 // MARK: - 保存的数据
@@ -885,6 +884,8 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
     var readable = true          // 能不能读桌面文件夹；用户没允许时 false，这时不藏桌面图标
     // peeking：盒子是不是放到了所有窗口前面；默认 false。按 ⌃⌥B → 切换；放到前面以后点了别的程序的窗口 → false
     var peeking = false
+    // quickHidden：全部盒子是不是藏起来了；默认 false，每次打开程序都从 false 开始。双击桌面空白处 → 切换
+    var quickHidden = false
 
     func applicationDidFinishLaunching(_ n: Notification) {
         if let d = UserDefaults.standard.data(forKey: "saved"), let s = try? JSONDecoder().decode(Saved.self, from: d) { saved = s }
@@ -897,6 +898,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
         Guard.start()
         makeEditMenu()
         registerHotKey()
+        watchDoubleClick()
         // 测试用：设置里 logKeys = true 时，把程序收到的每个按键写进系统日志；平时没有这项设置，什么也不做
         if UserDefaults.standard.bool(forKey: "logKeys") {
             NSEvent.addLocalMonitorForEvents(matching: .keyDown) { e in
@@ -946,10 +948,51 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
         RegisterEventHotKey(UInt32(kVK_ANSI_B), UInt32(controlKey | optionKey), id, GetApplicationEventTarget(), 0, &hotKey)
     }
     @objc func togglePeek() { setPeek(!peeking) }
+
+    // MARK: 双击桌面空白处：隐藏或显示全部盒子
+
+    // 用户在别的程序上按下鼠标左键（本程序自己的盒子收不到这个通知）→ 是双击，并且在桌面空白处 → 切换
+    func watchDoubleClick() {
+        NSEvent.addGlobalMonitorForEvents(matching: .leftMouseDown) { [weak self] e in
+            guard e.clickCount == 2 else { return }
+            let p = NSEvent.mouseLocation
+            MainActor.assumeIsolated {
+                guard let self, self.onEmptyDesktop(p) else { return }
+                self.setQuickHidden(!self.quickHidden)
+            }
+        }
+    }
+    // 位置 p（左下角为原点）是不是桌面空白处：从最上面往下找第一个盖住这一点的窗口
+    //   找到的是普通窗口、程序坞、菜单栏（层级 0 或以上）→ 不是
+    //   找到的是桌面图标那一层或壁纸（层级小于 0），或者一个也没有 → 是
+    //   找的时候跳过：本程序自己的盒子、完全透明的窗口、雪花程序的窗口（雪花窗口铺满屏幕，但鼠标点得穿）
+    //   例：双击访达窗口里的文件 → 最上面是访达窗口，层级 0 → 不是；双击桌面上没有盒子的地方 → 最上面是桌面那一层 → 是
+    func onEmptyDesktop(_ p: NSPoint) -> Bool {
+        guard let top = NSScreen.screens.first?.frame.maxY,
+              let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]] else { return false }
+        let q = CGPoint(x: p.x, y: top - p.y)
+        for w in list {
+            guard let b = w[kCGWindowBounds as String] as? NSDictionary, let rect = CGRect(dictionaryRepresentation: b), rect.contains(q) else { continue }
+            let pid = (w[kCGWindowOwnerPID as String] as? NSNumber)?.int32Value ?? 0
+            if pid == getpid() || ((w[kCGWindowAlpha as String] as? NSNumber)?.doubleValue ?? 1) == 0 { continue }
+            if NSRunningApplication(processIdentifier: pid)?.bundleIdentifier == "com.solomenn.snow" { continue }
+            return ((w[kCGWindowLayer as String] as? NSNumber)?.intValue ?? 0) < 0
+        }
+        return true
+    }
+    @objc func toggleQuickHide() { setQuickHidden(!quickHidden) }
+    // 藏起来：全部盒子收走，桌面上什么都不显示（桌面图标照样藏着）；显示：按现在的文件重新摆出来
+    func setQuickHidden(_ v: Bool) {
+        guard on else { return }
+        quickHidden = v
+        if v { boxes.values.forEach { $0.panel.orderOut(nil) } } else { refresh() }
+        dump()
+    }
     // 放到前面：盒子升到普通窗口上面，本程序到最前面（这样点别的窗口时能知道，好放回去）
     // 放回去：盒子回到桌面那一层
     func setPeek(_ v: Bool) {
         guard on else { return }
+        if v && quickHidden { setQuickHidden(false) }
         peeking = v
         for b in boxes.values {
             b.panel.level = v ? .floating : deskLevel
@@ -972,6 +1015,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         if !readable { add("没有读桌面的权限，点这里打开", #selector(openPrivacy)); m.addItem(.separator()) }
         add("把盒子放到最前面", #selector(togglePeek), peeking, key: "b")
+        add("隐藏全部盒子（双击桌面空白处）", #selector(toggleQuickHide), quickHidden)
         add("新建盒子", #selector(newBox))
         add("新建文件夹盒子…", #selector(newPortal))
         add("用盒子显示桌面", #selector(toggleOn), on)
@@ -1163,8 +1207,8 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
             let box = boxes[info.id] ?? Box(info, app: self)
             boxes[info.id] = box
             box.show(list)
-            // "其他"里没有文件时不显示这个盒子
-            if info.kind == .other && list.isEmpty { box.panel.orderOut(nil) } else if !box.panel.isVisible { box.panel.orderFrontRegardless() }
+            // 全部盒子藏起来了，或者"其他"里没有文件 → 不显示这个盒子
+            if quickHidden || (info.kind == .other && list.isEmpty) { box.panel.orderOut(nil) } else if !box.panel.isVisible { box.panel.orderFrontRegardless() }
         }
         write()
     }
