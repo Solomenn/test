@@ -12,7 +12,7 @@ import json,sys
 d,box,what=sys.argv[1:]
 for b in json.load(open(d)):
     if b["name"]==box:
-        p={"@title":(b["x"]+b["w"]/2,b["y"]+16),"@corner":(b["x"]+b["w"]-2,b["y"]+b["h"]-2),"@blank":(b["x"]+b["w"]/2,b["y"]+b["h"]-14)}.get(what) or b["items"][what]
+        p={"@title":(b["x"]+b["w"]/2,b["y"]+16),"@corner":(b["x"]+b["w"]-8,b["y"]+b["h"]-8),"@blank":(b["x"]+b["w"]/2,b["y"]+b["h"]-14)}.get(what) or b["items"][what]
         print(int(p[0]),int(p[1]))
 P
 }
@@ -98,7 +98,10 @@ say "dragged from Finder: on desktop $([ -f $D/外面来的.txt ] && echo yes), 
 
 U=$(ps -o time= -p $(pgrep -x DesktopBoxes | head -1)); sleep 20; say "cpu time: $U -> $(ps -o time= -p $(pgrep -x DesktopBoxes | head -1)) after 20 s idle; memory $(ps -o rss= -p $(pgrep -x DesktopBoxes | head -1)) KB"
 
-osascript -e 'tell application "Finder" to close every window'
+osascript -e 'tell application "Finder" to close every window'; sleep 1
+say "click wallpaper setting: $(defaults read com.apple.WindowManager EnableStandardClickToShowDesktop 2>&1)"
+$B/Mouse click 130 120; sleep 3; shot 11c-click-wallpaper
+$B/Mouse click 130 120; sleep 3; shot 11d-click-wallpaper-again
 # 和用户的雪花程序一起运行：雪在盒子后面，双击空白处以后盒子还在、还能点
 ( cd /tmp && git clone -q --depth 1 https://github.com/Solomenn/snow-background snow && bash snow/app/build.sh ) ; SNOW=$(find /tmp/snow -name Snow.app -maxdepth 4 | head -1); echo "$SNOW"
 open "$SNOW"; sleep 8; shot 15-snow
@@ -107,7 +110,7 @@ $B/Mouse click $(at 文件夹 testvir); sleep 1; shot 17-snow-click
 $B/Mouse dclick 130 200; sleep 2; pkill -x Snow; sleep 1
 kill -9 $(ps -axo pid,args | grep "$EXE" | grep -v guard | grep -v grep | awk '{print $1}'); sleep 6
 say "after crash: desktop icons hidden $(hidden) (want 0)"; shot 12-after-crash
-open /Applications/DesktopBoxes.app; sleep 5
+open /Applications/DesktopBoxes.app; sleep 9
 say "reopened: hidden $(hidden), box 面试 $(geo 面试) (want 1 and $G5), still has $(has 面试 简历-新版.pdf)"; shot 13-reopened
 osascript -e 'quit app id "com.solomenn.desktopboxes"'; sleep 3
 say "after quit: hidden $(hidden), processes $(pgrep -x DesktopBoxes | wc -l | tr -d ' ') (want 0 0 之后小进程也退出)"

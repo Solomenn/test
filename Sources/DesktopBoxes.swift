@@ -315,8 +315,8 @@ final class EdgeView: NSView {
     weak var box: Box!
     var grab: (mouse: NSPoint, frame: NSRect, left: Bool, right: Bool, top: Bool, bottom: Bool)?
     func edges(_ p: NSPoint) -> (Bool, Bool, Bool, Bool) {
-        // 四个角放宽到 14 点，容易点中
-        let b = bounds, corner = p.x > b.width - 14 && p.y < 14
+        // 右下角放宽到 20 点：盒子是圆角，最角落是透明的，点击会穿过去，所以要能在圆角里面一点的地方拖
+        let b = bounds, corner = p.x > b.width - 20 && p.y < 20
         return (p.x < 6, p.x > b.width - 6 || corner, p.y > b.height - 6, p.y < 6 || corner)
     }
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
@@ -502,7 +502,7 @@ final class Box: NSObject, NSCollectionViewDataSource, NSCollectionViewDelegateF
     // 拖到这个盒子上时，松手能不能放？
     //   这个盒子是"最近使用" → 不能
     //   文件就在桌面上 → 能，只是换个盒子，文件不动
-    //   文件在别处、从访达拖来 → 能，和拖到桌面一样：同一块硬盘移动到桌面，按着 ⌥ 或在另一块硬盘上就拷贝到桌面
+    //   文件在别处、从访达拖来 → 能，和拖到桌面一样：和桌面在同一块硬盘上 → 移动到桌面；按着 ⌥ 或在另一块硬盘上 → 拷贝到桌面
     //   文件在别处、从"最近使用"拖来 → 不能，免得把别处的文件误搬到桌面
     func plan(_ d: NSDraggingInfo) -> NSDragOperation {
         guard info.kind != .recent else { return [] }
@@ -510,9 +510,9 @@ final class Box: NSObject, NSCollectionViewDataSource, NSCollectionViewDelegateF
         if urls.isEmpty { return [] }
         if urls.allSatisfy({ app.onDesktop($0) }) { return .move }
         if d.draggingSource is FileList { return [] }
-        let vol = { (u: URL) in (try? u.resourceValues(forKeys: [.volumeIdentifierKey]))?.volumeIdentifier as? NSObject }
+        let vol = { (u: URL) in (try? u.resourceValues(forKeys: [.volumeURLKey]))?.volume?.path }
         let same = urls.allSatisfy { vol($0) == vol(app.desktop) }
-        return same && d.draggingSourceOperationMask.contains(.move) ? .move : .copy
+        return same && !NSEvent.modifierFlags.contains(.option) ? .move : .copy
     }
     func collectionView(_ c: NSCollectionView, validateDrop d: NSDraggingInfo, proposedIndexPath p: AutoreleasingUnsafeMutablePointer<NSIndexPath>, dropOperation o: UnsafeMutablePointer<NSCollectionView.DropOperation>) -> NSDragOperation {
         o.pointee = .before
