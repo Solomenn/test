@@ -62,6 +62,7 @@ open("/tmp/saved.hex","w").write(json.dumps(s,ensure_ascii=False).encode().hex()
 P
 defaults write com.solomenn.desktopboxes saved -data "$(cat /tmp/saved.hex)"
 defaults write com.solomenn.desktopboxes dumpPath "$DUMP"
+say "reduce transparency: $(defaults read com.apple.universalaccess reduceTransparency 2>&1 | tail -1)"
 open /Applications/DesktopBoxes.app; sleep 7; shot 01-start
 say "running: $(pgrep -x DesktopBoxes | wc -l | tr -d ' ') processes (want 2)"
 say "desktop icons hidden: $(hidden) (want 1)"
@@ -75,10 +76,13 @@ say "文档 after button: $(box 文档 view) (want icon)"
 $B/Mouse click $(at 文档 @button); sleep 1.2
 say "文档 after button again: $(box 文档 view) (want list)"
 
-# 右键菜单 → 排序 → 修改时间（菜单用方向键走：显示方式、排序，→ 打开子菜单停在"名称"，↓ 到"修改时间"）
+# 右键菜单 → 排序 → 修改时间，全用鼠标点：
+#   菜单第一项"显示方式"在点击处往下 11 点，每项高 24 点，所以"排序"在往下 35 点；鼠标停在"排序"上，子菜单在右边打开，"修改时间"是子菜单第二项
 say "文档 order by name: $(box 文档 order)"
-$B/Mouse rclick $(at 文档 @title); sleep 1; $B/Mouse key 125 0 0; $B/Mouse key 125 0 0; $B/Mouse key 124 0 0; sleep 0.5; $B/Mouse key 125 0 0; sleep 0.5; shot 03-sort-menu
-$B/Mouse key 36 0 0; sleep 1.5
+read X Y < <(at 文档 @title)
+$B/Mouse rclick $X $Y; sleep 1; $B/Mouse hover $((X+30)) $((Y+35)); sleep 1; shot 03-sort-menu
+read MX MY < <(python3 -c "print($X+250, $Y+59)")
+$B/Mouse hover $((X+150)) $((Y+35)); sleep 0.3; $B/Mouse hover $MX $MY; sleep 0.5; shot 03b-sort-submenu; $B/Mouse click $MX $MY; sleep 1.5
 say "文档 order by date: $(box 文档 order) (want 代码-模型结构.pdf, 笔记.txt, ACM输入输出.pdf)"
 
 # 自动收起：鼠标移到"图片"标题上 → 展开；移开 → 收起

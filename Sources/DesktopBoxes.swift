@@ -463,11 +463,11 @@ final class Box: NSObject, NSCollectionViewDataSource, NSCollectionViewDelegateF
     var renaming: FileCell?      // 正在改名的那一格；默认 nil
     var cancelled = false        // 改名时按了 Esc → true，这次改名不算
     // 自动收起用的两个状态，默认都是 false：
-    //   hovering：鼠标在盒子上 → true，离开盒子 0.6 秒后 → false
+    //   hovering：鼠标进了盒子 → true；之后每 0.3 秒看一次鼠标，连着两次（约 0.6 秒）不在盒子上 → false
     //   dragging：拖着文件经过标题 → true，拖到盒子外面 → false
     var hovering = false
     var dragging = false
-    var foldWork: DispatchWorkItem?
+    var hoverTimer: Timer?
     var dragTimer: Timer?
     var mode: ViewMode { info.view ?? .list }
     // 现在是不是只剩标题：双击标题收起了；或者开了自动收起、鼠标不在上面、也没在拖文件、也没在改名
@@ -574,22 +574,23 @@ final class Box: NSObject, NSCollectionViewDataSource, NSCollectionViewDelegateF
 
     // MARK: 自动收起
 
+    // 鼠标进了盒子：展开，再每 0.3 秒看一次鼠标还在不在盒子上（盒子展开后尺寸变了，系统不一定会再告诉"鼠标离开"）
     func hover(_ inside: Bool) {
-        guard info.autoCollapse == true else { return }
-        foldWork?.cancel()
-        if inside {
-            if !hovering { hovering = true; applyFrame() }
-            return
-        }
-        let w = DispatchWorkItem { [weak self] in
+        guard info.autoCollapse == true, inside, !hovering else { return }
+        hovering = true
+        applyFrame()
+        var away = 0
+        hoverTimer?.invalidate()
+        hoverTimer = Timer.scheduledTimer(withTimeInterval: 0.3, repeats: true) { [weak self] t in
             MainActor.assumeIsolated {
-                guard let self, !NSMouseInRect(NSEvent.mouseLocation, self.panel.frame, false) else { return }
+                guard let self else { t.invalidate(); return }
+                away = NSMouseInRect(NSEvent.mouseLocation, self.panel.frame, false) ? 0 : away + 1
+                guard away >= 2 else { return }
+                t.invalidate()
                 self.hovering = false
                 self.applyFrame()
             }
         }
-        foldWork = w
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6, execute: w)
     }
     // 拖着文件经过标题：展开；之后每 0.3 秒看一次鼠标，拖到盒子外面就恢复原样
     func dragOver() {
