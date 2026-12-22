@@ -54,8 +54,11 @@ say "folder box has pen: $(has 文件夹 pen), 文档 has 简历.pdf: $(has 文�
 cp $D/简历.png $D/新截图.png; sleep 2
 say "new file shows up: $(has 图片 新截图.png) (want yes)"
 
+say "input source: $(defaults read ~/Library/Preferences/com.apple.HIToolbox AppleSelectedInputSources 2>&1 | tr -s ' \n' ' ')"
+say "front app before: $(lsappinfo info -only name $(lsappinfo front) 2>&1)"
 $B/Mouse rclick $(at 文档 @title); sleep 1; shot 02-box-menu
 $B/Mouse key 125 0 0; $B/Mouse key 36 0 0; sleep 1.5
+say "front app while renaming box: $(lsappinfo info -only name $(lsappinfo front) 2>&1)"
 $B/Mouse type 面试; sleep 0.5; shot 03-new-box; $B/Mouse key 36 0 0; sleep 1
 say "new box: $(geo 面试) (want a position)"
 
@@ -64,7 +67,8 @@ drag $(at 文件夹 面试文稿) $(at 面试 @blank); shot 04-dragged
 say "dragged: $(has 面试 简历.pdf) $(has 面试 面试文稿) (want yes yes); path unchanged: $([ -f $D/简历.pdf ] && echo yes) (want yes)"
 
 $B/Mouse click $(at 文件夹 pen); sleep 1
-$B/Mouse key 36 0 0; sleep 0.8; shot 05-renaming; $B/Mouse type pen2; $B/Mouse key 36 0 0; sleep 1.5
+$B/Mouse key 36 0 0; sleep 0.8; shot 05-renaming
+say "front app while renaming file: $(lsappinfo info -only name $(lsappinfo front) 2>&1)"; $B/Mouse type pen2; $B/Mouse key 36 0 0; sleep 1.5
 say "rename folder: $([ -d $D/pen2 ] && echo yes) $([ -d $D/pen ] && echo still-old) (want yes)"
 mv $D/简历.pdf $D/简历-新版.pdf; sleep 2
 say "renamed outside, still in 面试: $(has 面试 简历-新版.pdf) (want yes)"
