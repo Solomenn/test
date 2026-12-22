@@ -331,22 +331,17 @@ final class TitleBar: NSView {
     weak var box: Box!
     let label = NSTextField(labelWithString: "")
     let viewButton = NSButton()
-    let count = NSTextField(labelWithString: "")   // 收起时显示盒子里有几个文件
     var grab: (mouse: NSPoint, origin: NSPoint)?
     override init(frame: NSRect) {
         super.init(frame: frame)
         label.font = .systemFont(ofSize: 12.5, weight: .semibold)
         label.textColor = NSColor.white.withAlphaComponent(0.92)
         label.lineBreakMode = .byTruncatingTail
-        count.font = .monospacedDigitSystemFont(ofSize: 12, weight: .medium)
-        count.textColor = NSColor.white.withAlphaComponent(0.5)
-        count.alignment = .right
         viewButton.isBordered = false
         viewButton.imagePosition = .imageOnly
         viewButton.contentTintColor = NSColor.white.withAlphaComponent(0.7)
         viewButton.alphaValue = 0
         addSubview(label)
-        addSubview(count)
         addSubview(viewButton)
         registerForDraggedTypes([.fileURL])
     }
@@ -354,8 +349,7 @@ final class TitleBar: NSView {
     override func layout() {
         super.layout()
         viewButton.frame = NSRect(x: bounds.width - 32, y: (bounds.height - 20) / 2, width: 20, height: 20)
-        count.frame = NSRect(x: bounds.width - 60, y: (bounds.height - 16) / 2, width: 44, height: 16)
-        label.frame = NSRect(x: 16, y: (bounds.height - 17) / 2, width: bounds.width - 70, height: 17)
+        label.frame = NSRect(x: 16, y: (bounds.height - 17) / 2, width: bounds.width - 52, height: 17)
     }
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
     override func hitTest(_ point: NSPoint) -> NSView? {
@@ -627,8 +621,6 @@ final class Box: NSObject, NSCollectionViewDataSource, NSCollectionViewDelegateF
         content.frame = b
         if #available(macOS 26.0, *), let g = glass as? NSGlassEffectView { g.cornerRadius = fold ? titleHeight / 2 : cornerRadius }
         tint.layer?.cornerRadius = fold ? titleHeight / 2 : cornerRadius
-        // 收起时标题右边显示文件个数；展开时不显示（看得见文件）
-        title.count.stringValue = fold && !entries.isEmpty ? "\(entries.count)" : ""
         tint.frame = b
         edge.frame = b
         edge.needsDisplay = true
@@ -709,7 +701,6 @@ final class Box: NSObject, NSCollectionViewDataSource, NSCollectionViewDelegateF
         let keep = Set(list.picked)
         entries = new
         list.reloadData()
-        arrange()
         list.selectionIndexPaths = Set(new.indices.filter { keep.contains(new[$0].url) }.map { IndexPath(item: $0, section: 0) })
     }
     func collectionView(_ c: NSCollectionView, numberOfItemsInSection s: Int) -> Int { entries.count }
