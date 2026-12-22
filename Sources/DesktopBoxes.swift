@@ -1039,6 +1039,12 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
         makeEditMenu()
         registerHotKey()
         watchDoubleClick()
+        // 在本程序自己的窗口里按下鼠标（左键或右键），点的不是某个盒子 → 那个盒子如果是"点击标题展开"并且展开着，收回去
+        //   例：展开了"文档"，去点"面试"里的文件 → "文档"收回去；点"文档"自己里面的文件 → 不收
+        NSEvent.addLocalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] e in
+            MainActor.assumeIsolated { self?.foldClickBoxes(except: e.window) }
+            return e
+        }
         // 测试用：设置里 logKeys = true 时，把程序收到的每个按键写进系统日志；平时没有这项设置，什么也不做
         if UserDefaults.standard.bool(forKey: "logKeys") {
             NSEvent.addLocalMonitorForEvents(matching: .keyDown) { e in
@@ -1095,7 +1101,8 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
     // MARK: 双击桌面空白处：隐藏或显示全部盒子
 
     // 用户在别的程序上按下鼠标左键（本程序自己的盒子收不到这个通知）：
-    //   先把正在改的名字算改完（点了别处）
+    //   先把正在改的名字算改完（点了别处），展开着的"点击标题展开"盒子都收回去
+
     //   再看是不是双击：系统标了"第二下"；或者和上一次按下相隔不超过系统设定的双击间隔、位置相差不到 5 点
     //     （有的情况下系统给的"第二下"标记会丢，所以自己也算一次）
     //   是双击、并且在桌面空白处 → 隐藏或显示全部盒子
@@ -1107,6 +1114,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
             MainActor.assumeIsolated {
                 guard let self else { return }
                 self.boxes.values.forEach { $0.endEditing() }
+                self.foldClickBoxes(except: nil)
                 var double = e.clickCount == 2
                 if let l = self.lastDown, e.timestamp - l.time <= NSEvent.doubleClickInterval, hypot(p.x - l.p.x, p.y - l.p.y) <= 5 { double = true }
                 self.lastDown = double ? nil : (e.timestamp, p)
@@ -1146,6 +1154,16 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
             if regular || !fullScreen { return false }
         }
         return true
+    }
+    // 展开方式是"点击标题展开"、现在展开着的盒子 → 收回去；except 是这次点到的窗口，点在哪个盒子上，那个盒子不收
+    //   点的是快速查看的窗口 → 一个都不收（正在看盒子里的文件）
+    func foldClickBoxes(except w: NSWindow?) {
+        if w is QLPreviewPanel { return }
+        for b in boxes.values where b.info.clickFold == true && !b.info.collapsed && b.panel !== w {
+            b.info.collapsed = true
+            b.applyFrame(animated: true)
+            save(b.info)
+        }
     }
     @objc func toggleQuickHide() { setQuickHidden(!quickHidden) }
     // 藏起来：全部盒子在 0.18 秒里淡出，再收走，桌面上什么都不显示（桌面图标照样藏着）

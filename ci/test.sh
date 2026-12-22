@@ -139,6 +139,13 @@ $B/Mouse click $(at 文档 @title); sleep 1; shot 04d-click-open
 say "文档 clicked: folded $(box 文档 folded) (want False)"
 $B/Mouse click $(at 文档 @title); sleep 1
 say "文档 clicked again: folded $(box 文档 folded) (want True)"
+# 展开以后点别处 → 收回去：点桌面空白处、点别的盒子里的文件；点自己里面的文件 → 不收
+$B/Mouse click $(at 文档 @title); sleep 1; $B/Mouse click 474 600; sleep 1.5
+say "文档 open, click empty desktop: folded $(box 文档 folded) (want True)"
+$B/Mouse click $(at 文档 @title); sleep 1.2; $B/Mouse click $(at 文档 笔记.txt); sleep 1
+say "文档 open, click its own file: folded $(box 文档 folded) (want False)"
+$B/Mouse click $(at 面试 简历.pdf); sleep 1.5
+say "文档 open, click a file in 面试: folded $(box 文档 folded) (want True)"
 G1=$(geo 文档); read X Y < <(at 文档 @title); drag $X $Y $((X+40)) $Y; G2=$(geo 文档)
 say "文档 dragged title: folded $(box 文档 folded), $G1 -> $G2 (want True, moved right 40)"
 read X Y < <(at 文档 @title); drag $X $Y $((X-40)) $Y
