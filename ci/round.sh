@@ -9,6 +9,7 @@ sleep 2
 pkill -x DesktopBoxes; pkill -x Snow; pkill -x TextEdit; pkill -x Preview
 osascript -e 'tell application "Finder" to close every window' 2>/dev/null
 defaults write com.apple.WindowManager StandardHideDesktopIcons -bool false
+defaults delete com.apple.WindowManager EnableStandardClickToShowDesktop 2>/dev/null
 defaults delete com.solomenn.desktopboxes 2>/dev/null
 OLD=/tmp/old-$(date +%s)
 mkdir -p "$OLD/Desktop"

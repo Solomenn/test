@@ -49,28 +49,36 @@ struct Entry: Equatable {
 
 // MARK: - 桌面图标的开关
 
-// 系统设置"在桌面上显示项目"对应的开关：com.apple.WindowManager 的 StandardHideDesktopIcons，true = 藏起来
-// iconsHiddenByUs：图标是不是这个程序藏的。是 → 退出时恢复；不是（用户自己早就藏了）→ 退出时不碰
+// 程序改动的两个系统设置，都在 com.apple.WindowManager 里：
+//   StandardHideDesktopIcons：系统设置"在桌面上显示项目"，true = 藏起桌面图标
+//   EnableStandardClickToShowDesktop：系统设置"点按墙纸以显示桌面"，没设过或 true = 始终（点一下壁纸，藏起来的桌面图标会浮出来，盖住盒子）
+// 打开盒子时：图标还显示着 → 藏起来，记下 iconsHiddenByUs = true；"点按墙纸以显示桌面"是始终 → 关掉，记下 clickOffByUs = true
+// 退出时：只把程序自己改过的改回去；用户自己早就改好的设置不碰
 enum DesktopIcons {
     static let domain = "com.apple.WindowManager" as CFString
-    static let key = "StandardHideDesktopIcons" as CFString
-    static var hidden: Bool {
+    static let hideKey = "StandardHideDesktopIcons" as CFString
+    static let clickKey = "EnableStandardClickToShowDesktop" as CFString
+    static func read(_ key: CFString, default d: Bool) -> Bool {
         CFPreferencesAppSynchronize(domain)
-        return CFPreferencesGetAppBooleanValue(key, domain, nil)
+        var ok: DarwinBoolean = false
+        let v = CFPreferencesGetAppBooleanValue(key, domain, &ok)
+        return ok.boolValue ? v : d
     }
-    static func set(_ hide: Bool) {
-        CFPreferencesSetAppValue(key, hide as CFBoolean, domain)
+    static func set(_ key: CFString, _ v: Bool) {
+        CFPreferencesSetAppValue(key, v as CFBoolean, domain)
         CFPreferencesAppSynchronize(domain)
     }
+    static var hidden: Bool { read(hideKey, default: false) }
     static func hide() {
-        if !hidden { UserDefaults.standard.set(true, forKey: "iconsHiddenByUs"); set(true) }
+        let d = UserDefaults.standard
+        if !hidden { d.set(true, forKey: "iconsHiddenByUs"); set(hideKey, true) }
+        if read(clickKey, default: true) { d.set(true, forKey: "clickOffByUs"); set(clickKey, false) }
     }
     static func restore() {
-        if UserDefaults.standard.bool(forKey: "iconsHiddenByUs") {
-            set(false)
-            UserDefaults.standard.set(false, forKey: "iconsHiddenByUs")
-        }
-        UserDefaults.standard.synchronize()
+        let d = UserDefaults.standard
+        if d.bool(forKey: "iconsHiddenByUs") { set(hideKey, false); d.set(false, forKey: "iconsHiddenByUs") }
+        if d.bool(forKey: "clickOffByUs") { set(clickKey, true); d.set(false, forKey: "clickOffByUs") }
+        d.synchronize()
     }
 }
 

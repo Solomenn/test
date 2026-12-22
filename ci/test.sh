@@ -75,7 +75,7 @@ $B/Mouse rclick $(at 图片 新截图.png); sleep 1; shot 07-file-menu; $B/Mouse
 $B/Mouse click $(at 图片 新截图.png); sleep 0.5; $B/Mouse cmd 51 0 0; sleep 2
 say "trash: gone from desktop $([ -e $D/新截图.png ] || echo yes), gone from box $(has 图片 新截图.png) (want yes no)"
 
-G1=$(geo 面试); read X Y < <(at 面试 @title); drag $X $Y $((X+60)) $((Y+90)); G2=$(geo 面试)
+G1=$(geo 面试); read X Y < <(at 面试 @title); drag $X $Y $((X+60)) $((Y-90)); G2=$(geo 面试)
 read X Y < <(at 面试 @corner); drag $X $Y $((X+20)) $((Y+60)); G3=$(geo 面试)
 $B/Mouse dclick $(at 面试 @title); sleep 1.5; G4=$(geo 面试); shot 08-collapsed
 $B/Mouse dclick $(at 面试 @title); sleep 1.5; G5=$(geo 面试)
@@ -83,7 +83,9 @@ say "move: $G1 -> $G2; resize -> $G3; collapse -> $G4 (want height 32); expand -
 
 mdutil -s / | tee -a $S/result.txt
 $B/Mouse dclick $(at 文档 笔记.txt); sleep 12; shot 09-opened
-say "double click opened TextEdit: $(pgrep -x TextEdit >/dev/null && echo yes) (want yes); in 最近使用: $(has 最近使用 笔记.txt) (want yes); lastused: $(mdls -name kMDItemLastUsedDate $D/笔记.txt)"
+say "double click opened TextEdit: $(pgrep -x TextEdit >/dev/null && echo yes) (want yes); in 最近使用 after 12 s: $(has 最近使用 笔记.txt); lastused: $(mdls -name kMDItemLastUsedDate $D/笔记.txt)"
+osascript -e 'tell application "Finder" to activate'; sleep 25
+say "in 最近使用 after 37 s: $(has 最近使用 笔记.txt) (want yes); lastused: $(mdls -name kMDItemLastUsedDate $D/笔记.txt)"
 pkill TextEdit; sleep 1
 
 osascript -e 'tell application "Finder"
@@ -99,7 +101,7 @@ say "dragged from Finder: on desktop $([ -f $D/外面来的.txt ] && echo yes), 
 U=$(ps -o time= -p $(pgrep -x DesktopBoxes | head -1)); sleep 20; say "cpu time: $U -> $(ps -o time= -p $(pgrep -x DesktopBoxes | head -1)) after 20 s idle; memory $(ps -o rss= -p $(pgrep -x DesktopBoxes | head -1)) KB"
 
 osascript -e 'tell application "Finder" to close every window'; sleep 1
-say "click wallpaper setting: $(defaults read com.apple.WindowManager EnableStandardClickToShowDesktop 2>&1)"
+say "click wallpaper setting while running: $(defaults read com.apple.WindowManager EnableStandardClickToShowDesktop 2>&1 | tail -1) (want 0)"
 $B/Mouse click 130 120; sleep 3; shot 11c-click-wallpaper
 $B/Mouse click 130 120; sleep 3; shot 11d-click-wallpaper-again
 # 和用户的雪花程序一起运行：雪在盒子后面，双击空白处以后盒子还在、还能点
@@ -113,6 +115,7 @@ say "after crash: desktop icons hidden $(hidden) (want 0)"; shot 12-after-crash
 open /Applications/DesktopBoxes.app; sleep 9
 say "reopened: hidden $(hidden), box 面试 $(geo 面试) (want 1 and $G5), still has $(has 面试 简历-新版.pdf)"; shot 13-reopened
 osascript -e 'quit app id "com.solomenn.desktopboxes"'; sleep 3
+say "click wallpaper setting after quit: $(defaults read com.apple.WindowManager EnableStandardClickToShowDesktop 2>&1 | tail -1) (want 1)"
 say "after quit: hidden $(hidden), processes $(pgrep -x DesktopBoxes | wc -l | tr -d ' ') (want 0 0 之后小进程也退出)"
 sleep 3; say "guard left: $(pgrep -x DesktopBoxes | wc -l | tr -d ' ') (want 0)"
 shot 14-after-quit
