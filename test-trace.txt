@@ -1,0 +1,1398 @@
+++ dirname ci/test.sh
++ cd ci/..
++ S=/Users/runner/work/test/test/shots
++ B=build
++ D=/Users/runner/Desktop
++ DUMP=/Users/runner/work/test/test/shots/dump.json
++ EXE=/Applications/DesktopBoxes.app/Contents/MacOS/DesktopBoxes
++ build/Mouse release 0 0
++ mkdir -p /Users/runner/Desktop /Users/runner/Downloads
++ for f in testvir $'Ê\211\213Â\206\231‰ª£Á†\201Áª\203‰π†' limestart-extension snow-evening '"neelnanda-thoughtmemo (1)"' '"neelnanda-thoughtmemo (2)"' neelnanda-thoughtmemo $'È\231\204‰ª∂' $'È\235¢ËØ\225Ê\226\207Á®ø' QuickRecProjects $'ËØ\255È\237≥ËΩ¨Ê\226\207Â\255\227' pen else
++ mkdir -p /Users/runner/Desktop/testvir
++ for f in testvir $'Ê\211\213Â\206\231‰ª£Á†\201Áª\203‰π†' limestart-extension snow-evening '"neelnanda-thoughtmemo (1)"' '"neelnanda-thoughtmemo (2)"' neelnanda-thoughtmemo $'È\231\204‰ª∂' $'È\235¢ËØ\225Ê\226\207Á®ø' QuickRecProjects $'ËØ\255È\237≥ËΩ¨Ê\226\207Â\255\227' pen else
++ mkdir -p $'/Users/runner/Desktop/Ê\211\213Â\206\231‰ª£Á†\201Áª\203‰π†'
++ for f in testvir $'Ê\211\213Â\206\231‰ª£Á†\201Áª\203‰π†' limestart-extension snow-evening '"neelnanda-thoughtmemo (1)"' '"neelnanda-thoughtmemo (2)"' neelnanda-thoughtmemo $'È\231\204‰ª∂' $'È\235¢ËØ\225Ê\226\207Á®ø' QuickRecProjects $'ËØ\255È\237≥ËΩ¨Ê\226\207Â\255\227' pen else
++ mkdir -p /Users/runner/Desktop/limestart-extension
++ for f in testvir $'Ê\211\213Â\206\231‰ª£Á†\201Áª\203‰π†' limestart-extension snow-evening '"neelnanda-thoughtmemo (1)"' '"neelnanda-thoughtmemo (2)"' neelnanda-thoughtmemo $'È\231\204‰ª∂' $'È\235¢ËØ\225Ê\226\207Á®ø' QuickRecProjects $'ËØ\255È\237≥ËΩ¨Ê\226\207Â\255\227' pen else
++ mkdir -p /Users/runner/Desktop/snow-evening
++ for f in testvir $'Ê\211\213Â\206\231‰ª£Á†\201Áª\203‰π†' limestart-extension snow-evening '"neelnanda-thoughtmemo (1)"' '"neelnanda-thoughtmemo (2)"' neelnanda-thoughtmemo $'È\231\204‰ª∂' $'È\235¢ËØ\225Ê\226\207Á®ø' QuickRecProjects $'ËØ\255È\237≥ËΩ¨Ê\226\207Â\255\227' pen else
++ mkdir -p '/Users/runner/Desktop/neelnanda-thoughtmemo (1)'
++ for f in testvir $'Ê\211\213Â\206\231‰ª£Á†\201Áª\203‰π†' limestart-extension snow-evening '"neelnanda-thoughtmemo (1)"' '"neelnanda-thoughtmemo (2)"' neelnanda-thoughtmemo $'È\231\204‰ª∂' $'È\235¢ËØ\225Ê\226\207Á®ø' QuickRecProjects $'ËØ\255È\237≥ËΩ¨Ê\226\207Â\255\227' pen else
++ mkdir -p '/Users/runner/Desktop/neelnanda-thoughtmemo (2)'
++ for f in testvir $'Ê\211\213Â\206\231‰ª£Á†\201Áª\203‰π†' limestart-extension snow-evening '"neelnanda-thoughtmemo (1)"' '"neelnanda-thoughtmemo (2)"' neelnanda-thoughtmemo $'È\231\204‰ª∂' $'È\235¢ËØ\225Ê\226\207Á®ø' QuickRecProjects $'ËØ\255È\237≥ËΩ¨Ê\226\207Â\255\227' pen else
++ mkdir -p /Users/runner/Desktop/neelnanda-thoughtmemo
++ for f in testvir $'Ê\211\213Â\206\231‰ª£Á†\201Áª\203‰π†' limestart-extension snow-evening '"neelnanda-thoughtmemo (1)"' '"neelnanda-thoughtmemo (2)"' neelnanda-thoughtmemo $'È\231\204‰ª∂' $'È\235¢ËØ\225Ê\226\207Á®ø' QuickRecProjects $'ËØ\255È\237≥ËΩ¨Ê\226\207Â\255\227' pen else
++ mkdir -p $'/Users/runner/Desktop/È\231\204‰ª∂'
++ for f in testvir $'Ê\211\213Â\206\231‰ª£Á†\201Áª\203‰π†' limestart-extension snow-evening '"neelnanda-thoughtmemo (1)"' '"neelnanda-thoughtmemo (2)"' neelnanda-thoughtmemo $'È\231\204‰ª∂' $'È\235¢ËØ\225Ê\226\207Á®ø' QuickRecProjects $'ËØ\255È\237≥ËΩ¨Ê\226\207Â\255\227' pen else
++ mkdir -p $'/Users/runner/Desktop/È\235¢ËØ\225Ê\226\207Á®ø'
++ for f in testvir $'Ê\211\213Â\206\231‰ª£Á†\201Áª\203‰π†' limestart-extension snow-evening '"neelnanda-thoughtmemo (1)"' '"neelnanda-thoughtmemo (2)"' neelnanda-thoughtmemo $'È\231\204‰ª∂' $'È\235¢ËØ\225Ê\226\207Á®ø' QuickRecProjects $'ËØ\255È\237≥ËΩ¨Ê\226\207Â\255\227' pen else
++ mkdir -p /Users/runner/Desktop/QuickRecProjects
++ for f in testvir $'Ê\211\213Â\206\231‰ª£Á†\201Áª\203‰π†' limestart-extension snow-evening '"neelnanda-thoughtmemo (1)"' '"neelnanda-thoughtmemo (2)"' neelnanda-thoughtmemo $'È\231\204‰ª∂' $'È\235¢ËØ\225Ê\226\207Á®ø' QuickRecProjects $'ËØ\255È\237≥ËΩ¨Ê\226\207Â\255\227' pen else
++ mkdir -p $'/Users/runner/Desktop/ËØ\255È\237≥ËΩ¨Ê\226\207Â\255\227'
++ for f in testvir $'Ê\211\213Â\206\231‰ª£Á†\201Áª\203‰π†' limestart-extension snow-evening '"neelnanda-thoughtmemo (1)"' '"neelnanda-thoughtmemo (2)"' neelnanda-thoughtmemo $'È\231\204‰ª∂' $'È\235¢ËØ\225Ê\226\207Á®ø' QuickRecProjects $'ËØ\255È\237≥ËΩ¨Ê\226\207Â\255\227' pen else
++ mkdir -p /Users/runner/Desktop/pen
++ for f in testvir $'Ê\211\213Â\206\231‰ª£Á†\201Áª\203‰π†' limestart-extension snow-evening '"neelnanda-thoughtmemo (1)"' '"neelnanda-thoughtmemo (2)"' neelnanda-thoughtmemo $'È\231\204‰ª∂' $'È\235¢ËØ\225Ê\226\207Á®ø' QuickRecProjects $'ËØ\255È\237≥ËΩ¨Ê\226\207Â\255\227' pen else
++ mkdir -p /Users/runner/Desktop/else
++ echo hello
++ for f in $'‰ª£Á†\201-Ê®°Â\236\213Áª\223Ê\236\204' $'ACMËæ\223Â\205•Ëæ\223Â\207∫' $'Ê\211\213Â\206\231‰ª£Á†\201Ê±\207Ê\200ª' $'QA-Á¨¨‰∏\211Â\221®Ê\225¥Á\220\206' $'ÁÆ\200Â\216\206'
++ cupsfilter $'/Users/runner/Desktop/Á¨\224ËÆ∞.txt'
++ for f in $'‰ª£Á†\201-Ê®°Â\236\213Áª\223Ê\236\204' $'ACMËæ\223Â\205•Ëæ\223Â\207∫' $'Ê\211\213Â\206\231‰ª£Á†\201Ê±\207Ê\200ª' $'QA-Á¨¨‰∏\211Â\221®Ê\225¥Á\220\206' $'ÁÆ\200Â\216\206'
++ cupsfilter $'/Users/runner/Desktop/Á¨\224ËÆ∞.txt'
++ for f in $'‰ª£Á†\201-Ê®°Â\236\213Áª\223Ê\236\204' $'ACMËæ\223Â\205•Ëæ\223Â\207∫' $'Ê\211\213Â\206\231‰ª£Á†\201Ê±\207Ê\200ª' $'QA-Á¨¨‰∏\211Â\221®Ê\225¥Á\220\206' $'ÁÆ\200Â\216\206'
++ cupsfilter $'/Users/runner/Desktop/Á¨\224ËÆ∞.txt'
++ for f in $'‰ª£Á†\201-Ê®°Â\236\213Áª\223Ê\236\204' $'ACMËæ\223Â\205•Ëæ\223Â\207∫' $'Ê\211\213Â\206\231‰ª£Á†\201Ê±\207Ê\200ª' $'QA-Á¨¨‰∏\211Â\221®Ê\225¥Á\220\206' $'ÁÆ\200Â\216\206'
++ cupsfilter $'/Users/runner/Desktop/Á¨\224ËÆ∞.txt'
++ for f in $'‰ª£Á†\201-Ê®°Â\236\213Áª\223Ê\236\204' $'ACMËæ\223Â\205•Ëæ\223Â\207∫' $'Ê\211\213Â\206\231‰ª£Á†\201Ê±\207Ê\200ª' $'QA-Á¨¨‰∏\211Â\221®Ê\225¥Á\220\206' $'ÁÆ\200Â\216\206'
++ cupsfilter $'/Users/runner/Desktop/Á¨\224ËÆ∞.txt'
++ python3 -c '
+import struct,zlib
+W,H=1024,768
+rows=b'\'''\''.join(b'\''\0'\''+b'\'''\''.join(bytes((60+x*90//W,80+y*90//H,110+(x*y)%50)) for x in range(W)) for y in range(H))
+c=lambda k,d: struct.pack('\''>I'\'',len(d))+k+d+struct.pack('\''>I'\'',zlib.crc32(k+d))
+open('\''/tmp/w.png'\'','\''wb'\'').write(b'\''\x89PNG\r\n\x1a\n'\''+c(b'\''IHDR'\'',struct.pack('\''>IIBBBBB'\'',W,H,8,2,0,0,0))+c(b'\''IDAT'\'',zlib.compress(rows))+c(b'\''IEND'\'',b'\'''\''))'
++ osascript -e 'tell application "System Events" to set picture of every desktop to "/tmp/w.png"'
++ cp /tmp/w.png $'/Users/runner/Desktop/ÁÆ\200Â\216\206.png'
++ cp /tmp/w.png $'/Users/runner/Desktop/ÁÆ\200Â\216\206Â§¥Â\203\217.png'
++ cp /tmp/w.png $'/Users/runner/Desktop/Ê\210™Â\233æ.png'
++ touch -t 202612010900 $'/Users/runner/Desktop/ACMËæ\223Â\205•Ëæ\223Â\207∫.pdf'
++ touch -t 202612100900 $'/Users/runner/Desktop/Á¨\224ËÆ∞.txt'
++ touch -t 202612200900 $'/Users/runner/Desktop/‰ª£Á†\201-Ê®°Â\236\213Áª\223Ê\236\204.pdf'
++ echo x
++ cd /tmp
++ echo z
++ zip -q $'/Users/runner/Desktop/Â\216\213Áº©Â\214\205.zip' z.txt
++ sleep 2
++ shot 00-before
++ screencapture -x /Users/runner/work/test/test/shots/00-before.png
++ python3 -
+++ cat /tmp/saved.hex
++ defaults write com.solomenn.desktopboxes saved -data 7b22626f786573223a205b7b226964223a2022726563656e74222c20226e616d65223a2022e69c80e8bf91e4bdbfe794a8222c20226b696e64223a2022726563656e74222c202278223a203636342c202279223a203532302c202277223a203334302c202268223a203231302c2022636f6c6c6170736564223a2066616c73657d2c207b226964223a2022666f6c646572222c20226e616d65223a2022e69687e4bbb6e5a4b9222c20226b696e64223a2022666f6c646572222c202278223a203636342c202279223a203130302c202277223a203334302c202268223a203430302c2022636f6c6c6170736564223a2066616c73657d2c207b226964223a2022646f63756d656e74222c20226e616d65223a2022e69687e6a1a3222c20226b696e64223a2022646f63756d656e74222c202278223a203330342c202279223a203536302c202277223a203334302c202268223a203137302c2022636f6c6c6170736564223a2066616c73657d2c207b226964223a2022696d616765222c20226e616d65223a2022e59bbee78987222c20226b696e64223a2022696d616765222c202278223a203330342c202279223a203333302c202277223a203334302c202268223a203231302c2022636f6c6c6170736564223a2066616c73652c20226175746f436f6c6c61707365223a20747275657d2c207b226964223a20226f74686572222c20226e616d65223a2022e585b6e4bb96222c20226b696e64223a20226f74686572222c202278223a203330342c202279223a2034302c202277223a203334302c202268223a203234302c2022636f6c6c6170736564223a2066616c73652c20226175746f436f6c6c61707365223a20747275657d2c207b226964223a2022696e74657276696577222c20226e616d65223a2022e99da2e8af95222c20226b696e64223a2022637573746f6d222c202278223a2032302c202279223a203435302c202277223a203236342c202268223a203238302c2022636f6c6c6170736564223a2066616c73652c202272756c6573223a205b22e7ae80e58e86222c20225141222c2022e6898be58699e4bba3e7a081225d2c2022636f6c6f72223a2022e8939d227d2c207b226964223a2022646f776e6c6f616473222c20226e616d65223a2022e4b88be8bdbd222c20226b696e64223a2022706f7274616c222c202278223a2032302c202279223a203131302c202277223a203236342c202268223a203332302c2022636f6c6c6170736564223a2066616c73652c202270617468223a20222f55736572732f72756e6e65722f446f776e6c6f616473222c202276696577223a202269636f6e222c20226c6f636b6564223a20747275657d5d2c202261737369676e223a207b7d2c2022696e6f6465223a207b7d7d
++ defaults write com.solomenn.desktopboxes dumpPath /Users/runner/work/test/test/shots/dump.json
+++ defaults read com.apple.universalaccess reduceTransparency
+++ tail -1
++ say 'reduce transparency: 0'
++ echo 'reduce transparency: 0'
++ tee -a /Users/runner/work/test/test/shots/result.txt
+reduce transparency: 0
++ open /Applications/DesktopBoxes.app
++ sleep 7
++ shot 01-start
++ screencapture -x /Users/runner/work/test/test/shots/01-start.png
+++ pgrep -x DesktopBoxes
+++ tr -d ' '
+++ wc -l
++ say 'running: 2 processes (want 2)'
++ echo 'running: 2 processes (want 2)'
++ tee -a /Users/runner/work/test/test/shots/result.txt
+running: 2 processes (want 2)
+++ hidden
+++ defaults read com.apple.WindowManager StandardHideDesktopIcons
++ say 'desktop icons hidden: 1 (want 1)'
++ echo 'desktop icons hidden: 1 (want 1)'
++ tee -a /Users/runner/work/test/test/shots/result.txt
+desktop icons hidden: 1 (want 1)
+++ has $'È\235¢ËØ\225' $'ÁÆ\200Â\216\206.pdf'
+++ python3 -c '
+import json
+print('\''yes'\'' if any(b['\''name'\'']=='\''Èù¢ËØï'\'' and '\''ÁÆÄÂéÜ.pdf'\'' in b['\''order'\''] for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\''))) else '\''no'\'')'
+++ has $'È\235¢ËØ\225' $'ÁÆ\200Â\216\206.png'
+++ python3 -c '
+import json
+print('\''yes'\'' if any(b['\''name'\'']=='\''Èù¢ËØï'\'' and '\''ÁÆÄÂéÜ.png'\'' in b['\''order'\''] for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\''))) else '\''no'\'')'
+++ has $'È\235¢ËØ\225' $'QA-Á¨¨‰∏\211Â\221®Ê\225¥Á\220\206.pdf'
+++ python3 -c '
+import json
+print('\''yes'\'' if any(b['\''name'\'']=='\''Èù¢ËØï'\'' and '\''QA-Á¨¨‰∏âÂë®Êï¥ÁêÜ.pdf'\'' in b['\''order'\''] for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\''))) else '\''no'\'')'
+++ has $'È\235¢ËØ\225' $'Ê\211\213Â\206\231‰ª£Á†\201Áª\203‰π†'
+++ python3 -c '
+import json
+print('\''yes'\'' if any(b['\''name'\'']=='\''Èù¢ËØï'\'' and '\''ÊâãÂÜô‰ª£Á†ÅÁªÉ‰π†'\'' in b['\''order'\''] for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\''))) else '\''no'\'')'
++ say 'rules -> Èù¢ËØï: ÁÆÄÂéÜ.pdf yes, ÁÆÄÂéÜ.png yes, QA yes, ÊâãÂÜô‰ª£Á†ÅÁªÉ‰π† yes (want yes yes yes yes)'
++ echo 'rules -> Èù¢ËØï: ÁÆÄÂéÜ.pdf yes, ÁÆÄÂéÜ.png yes, QA yes, ÊâãÂÜô‰ª£Á†ÅÁªÉ‰π† yes (want yes yes yes yes)'
++ tee -a /Users/runner/work/test/test/shots/result.txt
+rules -> Èù¢ËØï: ÁÆÄÂéÜ.pdf yes, ÁÆÄÂéÜ.png yes, QA yes, ÊâãÂÜô‰ª£Á†ÅÁªÉ‰π† yes (want yes yes yes yes)
+++ box $'Ê\226\207Ê°£' view
+++ python3 -c '
+import json
+for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')):
+    if b['\''name'\'']=='\''ÊñáÊ°£'\'': print(b['\''view'\''])'
+++ box $'‰∏\213ËΩΩ' view
+++ python3 -c '
+import json
+for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')):
+    if b['\''name'\'']=='\''‰∏ãËΩΩ'\'': print(b['\''view'\''])'
+++ has $'‰∏\213ËΩΩ' $'Â§\226È\235¢Ê\235•Á\232\204.txt'
+++ python3 -c '
+import json
+print('\''yes'\'' if any(b['\''name'\'']=='\''‰∏ãËΩΩ'\'' and '\''Â§ñÈù¢Êù•ÁöÑ.txt'\'' in b['\''order'\''] for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\''))) else '\''no'\'')'
++ say 'ÊñáÊ°£ view list (want list); ‰∏ãËΩΩ view icon (want icon); ‰∏ãËΩΩ has Â§ñÈù¢Êù•ÁöÑ.txt: yes (want yes)'
++ tee -a /Users/runner/work/test/test/shots/result.txt
++ echo 'ÊñáÊ°£ view list (want list); ‰∏ãËΩΩ view icon (want icon); ‰∏ãËΩΩ has Â§ñÈù¢Êù•ÁöÑ.txt: yes (want yes)'
+ÊñáÊ°£ view list (want list); ‰∏ãËΩΩ view icon (want icon); ‰∏ãËΩΩ has Â§ñÈù¢Êù•ÁöÑ.txt: yes (want yes)
+++ box $'Â\233æÁ\211\207' folded
+++ python3 -c '
+import json
+for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')):
+    if b['\''name'\'']=='\''ÂõæÁâá'\'': print(b['\''folded'\''])'
+++ box $'Â\233æÁ\211\207' h
+++ python3 -c '
+import json
+for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')):
+    if b['\''name'\'']=='\''ÂõæÁâá'\'': print(b['\''h'\''])'
++ say 'ÂõæÁâá folded at start: True, height 32 (want True 32)'
++ echo 'ÂõæÁâá folded at start: True, height 32 (want True 32)'
++ tee -a /Users/runner/work/test/test/shots/result.txt
+ÂõæÁâá folded at start: True, height 32 (want True 32)
+++ nboxes
+++ python3 -c 'import json; print(len(json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\''))))'
++ N0=7
++ build/Mouse dclick 474 600
++ sleep 1.5
++ shot 01b-quick-hidden
++ screencapture -x /Users/runner/work/test/test/shots/01b-quick-hidden.png
+++ nboxes
+++ python3 -c 'import json; print(len(json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\''))))'
++ say 'double click empty desktop: boxes 7 -> 0 (want 0)'
++ echo 'double click empty desktop: boxes 7 -> 0 (want 0)'
++ tee -a /Users/runner/work/test/test/shots/result.txt
+double click empty desktop: boxes 7 -> 0 (want 0)
++ cat /Users/runner/work/test/test/shots/dump.json.log
++ tee -a /Users/runner/work/test/test/shots/result.txt
+click count=1 double=false at (474.0, 168.0)
+click count=2 double=true at (474.0, 168.0)
+window under click: Dock layer 20 regular false fullScreen true (0.0, 0.0, 1024.0, 768.0)
+desktop under click: WindowManager layer -2147483603
++ build/Mouse dclick 474 600
++ sleep 1.5
++ shot 01c-quick-shown
++ screencapture -x /Users/runner/work/test/test/shots/01c-quick-shown.png
+++ nboxes
+++ python3 -c 'import json; print(len(json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\''))))'
++ say 'double click again: boxes 7 (want 7)'
++ echo 'double click again: boxes 7 (want 7)'
++ tee -a /Users/runner/work/test/test/shots/result.txt
+double click again: boxes 7 (want 7)
+++ at $'È\235¢ËØ\225' $'ÁÆ\200Â\216\206.pdf'
+++ python3 - /Users/runner/work/test/test/shots/dump.json $'È\235¢ËØ\225' $'ÁÆ\200Â\216\206.pdf'
++ build/Mouse dclick 152 154
++ sleep 3
++ shot 01d-dclick-file
++ screencapture -x /Users/runner/work/test/test/shots/01d-dclick-file.png
++ build/Mouse dclick 600 10
++ sleep 1.5
+++ nboxes
+++ python3 -c 'import json; print(len(json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\''))))'
++ say 'double click the empty part of the menu bar: boxes 7 (want 7)'
++ tee -a /Users/runner/work/test/test/shots/result.txt
++ echo 'double click the empty part of the menu bar: boxes 7 (want 7)'
+double click the empty part of the menu bar: boxes 7 (want 7)
+++ nboxes
+++ python3 -c 'import json; print(len(json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\''))))'
+++ sed 's/.*=//'
++++ lsappinfo front
+++ lsappinfo info -only name ASN:0x0-0x349349:
++ say 'double click a file in a box: boxes 7 (want 7), front app "Preview"'
++ echo 'double click a file in a box: boxes 7 (want 7), front app "Preview"'
++ tee -a /Users/runner/work/test/test/shots/result.txt
+double click a file in a box: boxes 7 (want 7), front app "Preview"
++ osascript -e 'tell application "Preview" to quit' -e 'tell application "Reminders" to quit'
++ sleep 1
+++ at $'È\235¢ËØ\225' @blank
+++ python3 - /Users/runner/work/test/test/shots/dump.json $'È\235¢ËØ\225' @blank
++ build/Mouse hover 152 304
++ sleep 1
++ shot 01e-hover-look
++ screencapture -x /Users/runner/work/test/test/shots/01e-hover-look.png
++ build/Mouse hover 520 740
++ sleep 1
+++ at $'Ê\226\207Ê°£' @button
+++ python3 - /Users/runner/work/test/test/shots/dump.json $'Ê\226\207Ê°£' @button
++ build/Mouse click 624 54
++ sleep 1.2
++ shot 02-icon-view
++ screencapture -x /Users/runner/work/test/test/shots/02-icon-view.png
+++ box $'Ê\226\207Ê°£' view
+++ python3 -c '
+import json
+for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')):
+    if b['\''name'\'']=='\''ÊñáÊ°£'\'': print(b['\''view'\''])'
++ say 'ÊñáÊ°£ after button: icon (want icon)'
++ echo 'ÊñáÊ°£ after button: icon (want icon)'
++ tee -a /Users/runner/work/test/test/shots/result.txt
+ÊñáÊ°£ after button: icon (want icon)
+++ at $'Ê\226\207Ê°£' @button
+++ python3 - /Users/runner/work/test/test/shots/dump.json $'Ê\226\207Ê°£' @button
++ build/Mouse click 624 54
++ sleep 1.2
+++ box $'Ê\226\207Ê°£' view
+++ python3 -c '
+import json
+for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')):
+    if b['\''name'\'']=='\''ÊñáÊ°£'\'': print(b['\''view'\''])'
++ say 'ÊñáÊ°£ after button again: list (want list)'
++ tee -a /Users/runner/work/test/test/shots/result.txt
++ echo 'ÊñáÊ°£ after button again: list (want list)'
+ÊñáÊ°£ after button again: list (want list)
+++ box $'Ê\226\207Ê°£' order
+++ python3 -c '
+import json
+for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')):
+    if b['\''name'\'']=='\''ÊñáÊ°£'\'': print(b['\''order'\''])'
++ say 'ÊñáÊ°£ order by name: ['\''ACMËæìÂÖ•ËæìÂá∫.pdf'\'', '\''‰ª£Á†Å-Ê®°ÂûãÁªìÊûÑ.pdf'\'', '\''Á¨îËÆ∞.txt'\'']'
++ echo 'ÊñáÊ°£ order by name: ['\''ACMËæìÂÖ•ËæìÂá∫.pdf'\'', '\''‰ª£Á†Å-Ê®°ÂûãÁªìÊûÑ.pdf'\'', '\''Á¨îËÆ∞.txt'\'']'
++ tee -a /Users/runner/work/test/test/shots/result.txt
+ÊñáÊ°£ order by name: ['ACMËæìÂÖ•ËæìÂá∫.pdf', '‰ª£Á†Å-Ê®°ÂûãÁªìÊûÑ.pdf', 'Á¨îËÆ∞.txt']
++ read X Y
+++ at $'Ê\226\207Ê°£' @title
+++ python3 - /Users/runner/work/test/test/shots/dump.json $'Ê\226\207Ê°£' @title
++ build/Mouse rclick 454 54
++ sleep 1
++ build/Mouse hover 484 89
++ sleep 1
++ shot 03-sort-menu
++ screencapture -x /Users/runner/work/test/test/shots/03-sort-menu.png
++ read MX MY
+++ python3 -c 'print(454+250, 54+59)'
++ build/Mouse hover 604 89
++ sleep 0.3
++ build/Mouse hover 704 113
++ sleep 0.5
++ shot 03b-sort-submenu
++ screencapture -x /Users/runner/work/test/test/shots/03b-sort-submenu.png
++ build/Mouse click 704 113
++ sleep 1.5
+++ box $'Ê\226\207Ê°£' order
+++ python3 -c '
+import json
+for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')):
+    if b['\''name'\'']=='\''ÊñáÊ°£'\'': print(b['\''order'\''])'
++ say 'ÊñáÊ°£ order by date: ['\''‰ª£Á†Å-Ê®°ÂûãÁªìÊûÑ.pdf'\'', '\''Á¨îËÆ∞.txt'\'', '\''ACMËæìÂÖ•ËæìÂá∫.pdf'\''] (want ‰ª£Á†Å-Ê®°ÂûãÁªìÊûÑ.pdf, Á¨îËÆ∞.txt, ACMËæìÂÖ•ËæìÂá∫.pdf)'
++ echo 'ÊñáÊ°£ order by date: ['\''‰ª£Á†Å-Ê®°ÂûãÁªìÊûÑ.pdf'\'', '\''Á¨îËÆ∞.txt'\'', '\''ACMËæìÂÖ•ËæìÂá∫.pdf'\''] (want ‰ª£Á†Å-Ê®°ÂûãÁªìÊûÑ.pdf, Á¨îËÆ∞.txt, ACMËæìÂÖ•ËæìÂá∫.pdf)'
++ tee -a /Users/runner/work/test/test/shots/result.txt
+ÊñáÊ°£ order by date: ['‰ª£Á†Å-Ê®°ÂûãÁªìÊûÑ.pdf', 'Á¨îËÆ∞.txt', 'ACMËæìÂÖ•ËæìÂá∫.pdf'] (want ‰ª£Á†Å-Ê®°ÂûãÁªìÊûÑ.pdf, Á¨îËÆ∞.txt, ACMËæìÂÖ•ËæìÂá∫.pdf)
+++ at $'Â\233æÁ\211\207' @title
+++ python3 - /Users/runner/work/test/test/shots/dump.json $'Â\233æÁ\211\207' @title
++ build/Mouse hover 454 244
++ sleep 1.2
++ shot 04-hover-open
++ screencapture -x /Users/runner/work/test/test/shots/04-hover-open.png
+++ box $'Â\233æÁ\211\207' folded
+++ python3 -c '
+import json
+for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')):
+    if b['\''name'\'']=='\''ÂõæÁâá'\'': print(b['\''folded'\''])'
+++ box $'Â\233æÁ\211\207' h
+++ python3 -c '
+import json
+for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')):
+    if b['\''name'\'']=='\''ÂõæÁâá'\'': print(b['\''h'\''])'
++ say 'ÂõæÁâá hovered: folded False, height 210 (want False 210)'
++ echo 'ÂõæÁâá hovered: folded False, height 210 (want False 210)'
++ tee -a /Users/runner/work/test/test/shots/result.txt
+ÂõæÁâá hovered: folded False, height 210 (want False 210)
++ build/Mouse hover 520 740
++ sleep 1.8
++ shot 04b-hover-away
++ screencapture -x /Users/runner/work/test/test/shots/04b-hover-away.png
+++ box $'Â\233æÁ\211\207' folded
+++ python3 -c '
+import json
+for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')):
+    if b['\''name'\'']=='\''ÂõæÁâá'\'': print(b['\''folded'\''])'
++ say 'ÂõæÁâá after mouse left: folded True (want True)'
++ echo 'ÂõæÁâá after mouse left: folded True (want True)'
++ tee -a /Users/runner/work/test/test/shots/result.txt
+ÂõæÁâá after mouse left: folded True (want True)
++ foldmode $'Ê\226\207‰ª∂Â§π' 2
++ read X Y
+++ at $'Ê\226\207‰ª∂Â§π' @title
+++ python3 - /Users/runner/work/test/test/shots/dump.json $'Ê\226\207‰ª∂Â§π' @title
++ build/Mouse rclick 814 284
++ sleep 1
++ build/Mouse hover 844 367
++ sleep 0.8
++ '[' 1154 -gt 1024 ']'
++ MID=804
++ SX=734
++ build/Mouse hover 804 367
++ sleep 0.3
++ build/Mouse hover 734 391
++ sleep 0.4
++ shot $'fold-menu-Ê\226\207‰ª∂Â§π-2'
++ screencapture -x $'/Users/runner/work/test/test/shots/fold-menu-Ê\226\207‰ª∂Â§π-2.png'
++ build/Mouse click 734 391
++ sleep 1.2
+++ box $'Ê\226\207‰ª∂Â§π' folded
+++ python3 -c '
+import json
+for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')):
+    if b['\''name'\'']=='\''Êñá‰ª∂Â§π'\'': print(b['\''folded'\''])'
++ say 'Êñá‰ª∂Â§π right after turning on Ëá™Âä®Êî∂Ëµ∑ (mouse still on it): folded False (want False)'
++ echo 'Êñá‰ª∂Â§π right after turning on Ëá™Âä®Êî∂Ëµ∑ (mouse still on it): folded False (want False)'
++ tee -a /Users/runner/work/test/test/shots/result.txt
+Êñá‰ª∂Â§π right after turning on Ëá™Âä®Êî∂Ëµ∑ (mouse still on it): folded False (want False)
++ build/Mouse hover 520 740
++ sleep 1.8
++ shot 04c-menu-auto-away
++ screencapture -x /Users/runner/work/test/test/shots/04c-menu-auto-away.png
+++ box $'Ê\226\207‰ª∂Â§π' folded
+++ python3 -c '
+import json
+for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')):
+    if b['\''name'\'']=='\''Êñá‰ª∂Â§π'\'': print(b['\''folded'\''])'
++ say 'Êñá‰ª∂Â§π after mouse left: folded True (want True)'
++ echo 'Êñá‰ª∂Â§π after mouse left: folded True (want True)'
++ tee -a /Users/runner/work/test/test/shots/result.txt
+Êñá‰ª∂Â§π after mouse left: folded True (want True)
+++ at $'Ê\226\207‰ª∂Â§π' @title
+++ python3 - /Users/runner/work/test/test/shots/dump.json $'Ê\226\207‰ª∂Â§π' @title
++ build/Mouse hover 814 284
++ sleep 1.2
+++ box $'Ê\226\207‰ª∂Â§π' folded
+++ python3 -c '
+import json
+for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')):
+    if b['\''name'\'']=='\''Êñá‰ª∂Â§π'\'': print(b['\''folded'\''])'
++ say 'Êñá‰ª∂Â§π hovered again: folded False (want False)'
++ echo 'Êñá‰ª∂Â§π hovered again: folded False (want False)'
++ tee -a /Users/runner/work/test/test/shots/result.txt
+Êñá‰ª∂Â§π hovered again: folded False (want False)
++ build/Mouse hover 520 740
++ sleep 1.8
+++ box $'Ê\226\207‰ª∂Â§π' folded
+++ python3 -c '
+import json
+for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')):
+    if b['\''name'\'']=='\''Êñá‰ª∂Â§π'\'': print(b['\''folded'\''])'
++ say 'Êñá‰ª∂Â§π after mouse left again: folded True (want True)'
++ tee -a /Users/runner/work/test/test/shots/result.txt
++ echo 'Êñá‰ª∂Â§π after mouse left again: folded True (want True)'
+Êñá‰ª∂Â§π after mouse left again: folded True (want True)
++ foldmode $'Ê\226\207‰ª∂Â§π' 1
++ read X Y
+++ at $'Ê\226\207‰ª∂Â§π' @title
+++ python3 - /Users/runner/work/test/test/shots/dump.json $'Ê\226\207‰ª∂Â§π' @title
++ build/Mouse rclick 814 284
++ sleep 1
++ build/Mouse hover 844 367
++ sleep 0.8
++ '[' 1154 -gt 1024 ']'
++ MID=804
++ SX=734
++ build/Mouse hover 804 367
++ sleep 0.3
++ build/Mouse hover 734 367
++ sleep 0.4
++ shot $'fold-menu-Ê\226\207‰ª∂Â§π-1'
++ screencapture -x $'/Users/runner/work/test/test/shots/fold-menu-Ê\226\207‰ª∂Â§π-1.png'
++ build/Mouse click 734 367
++ sleep 1.2
++ build/Mouse hover 520 740
++ sleep 1.8
+++ box $'Ê\226\207‰ª∂Â§π' folded
+++ python3 -c '
+import json
+for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')):
+    if b['\''name'\'']=='\''Êñá‰ª∂Â§π'\'': print(b['\''folded'\''])'
++ say 'Êñá‰ª∂Â§π after ‰∏ÄÁõ¥Â±ïÂºÄ: folded False (want False)'
++ echo 'Êñá‰ª∂Â§π after ‰∏ÄÁõ¥Â±ïÂºÄ: folded False (want False)'
++ tee -a /Users/runner/work/test/test/shots/result.txt
+Êñá‰ª∂Â§π after ‰∏ÄÁõ¥Â±ïÂºÄ: folded False (want False)
++ foldmode $'Ê\226\207Ê°£' 3
++ read X Y
+++ at $'Ê\226\207Ê°£' @title
+++ python3 - /Users/runner/work/test/test/shots/dump.json $'Ê\226\207Ê°£' @title
++ build/Mouse rclick 454 54
++ sleep 1
++ build/Mouse hover 484 137
++ sleep 0.8
++ '[' 794 -gt 1024 ']'
++ MID=604
++ SX=704
++ build/Mouse hover 604 137
++ sleep 0.3
++ build/Mouse hover 704 185
++ sleep 0.4
++ shot $'fold-menu-Ê\226\207Ê°£-3'
++ screencapture -x $'/Users/runner/work/test/test/shots/fold-menu-Ê\226\207Ê°£-3.png'
++ build/Mouse click 704 185
++ sleep 1.2
++ build/Mouse hover 520 740
++ sleep 1
+++ box $'Ê\226\207Ê°£' folded
+++ python3 -c '
+import json
+for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')):
+    if b['\''name'\'']=='\''ÊñáÊ°£'\'': print(b['\''folded'\''])'
++ say 'ÊñáÊ°£ click mode: folded True (want True)'
++ echo 'ÊñáÊ°£ click mode: folded True (want True)'
++ tee -a /Users/runner/work/test/test/shots/result.txt
+ÊñáÊ°£ click mode: folded True (want True)
+++ at $'Ê\226\207Ê°£' @title
+++ python3 - /Users/runner/work/test/test/shots/dump.json $'Ê\226\207Ê°£' @title
++ build/Mouse click 454 54
++ sleep 1
++ shot 04d-click-open
++ screencapture -x /Users/runner/work/test/test/shots/04d-click-open.png
+++ box $'Ê\226\207Ê°£' folded
+++ python3 -c '
+import json
+for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')):
+    if b['\''name'\'']=='\''ÊñáÊ°£'\'': print(b['\''folded'\''])'
++ say 'ÊñáÊ°£ clicked: folded False (want False)'
++ echo 'ÊñáÊ°£ clicked: folded False (want False)'
++ tee -a /Users/runner/work/test/test/shots/result.txt
+ÊñáÊ°£ clicked: folded False (want False)
+++ at $'Ê\226\207Ê°£' @title
+++ python3 - /Users/runner/work/test/test/shots/dump.json $'Ê\226\207Ê°£' @title
++ build/Mouse click 454 54
++ sleep 1
+++ box $'Ê\226\207Ê°£' folded
+++ python3 -c '
+import json
+for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')):
+    if b['\''name'\'']=='\''ÊñáÊ°£'\'': print(b['\''folded'\''])'
++ say 'ÊñáÊ°£ clicked again: folded True (want True)'
++ echo 'ÊñáÊ°£ clicked again: folded True (want True)'
++ tee -a /Users/runner/work/test/test/shots/result.txt
+ÊñáÊ°£ clicked again: folded True (want True)
+++ at $'Ê\226\207Ê°£' @title
+++ python3 - /Users/runner/work/test/test/shots/dump.json $'Ê\226\207Ê°£' @title
++ build/Mouse click 454 54
++ sleep 1
++ build/Mouse click 474 600
++ sleep 1.5
+++ box $'Ê\226\207Ê°£' folded
+++ python3 -c '
+import json
+for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')):
+    if b['\''name'\'']=='\''ÊñáÊ°£'\'': print(b['\''folded'\''])'
++ say 'ÊñáÊ°£ open, click empty desktop: folded True (want True)'
++ echo 'ÊñáÊ°£ open, click empty desktop: folded True (want True)'
++ tee -a /Users/runner/work/test/test/shots/result.txt
+ÊñáÊ°£ open, click empty desktop: folded True (want True)
+++ at $'Ê\226\207Ê°£' @title
+++ python3 - /Users/runner/work/test/test/shots/dump.json $'Ê\226\207Ê°£' @title
++ build/Mouse click 454 54
++ sleep 1.2
+++ at $'Ê\226\207Ê°£' $'Á¨\224ËÆ∞.txt'
+++ python3 - /Users/runner/work/test/test/shots/dump.json $'Ê\226\207Ê°£' $'Á¨\224ËÆ∞.txt'
++ build/Mouse click 474 106
++ sleep 1
+++ box $'Ê\226\207Ê°£' folded
+++ python3 -c '
+import json
+for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')):
+    if b['\''name'\'']=='\''ÊñáÊ°£'\'': print(b['\''folded'\''])'
++ say 'ÊñáÊ°£ open, click its own file: folded False (want False)'
++ echo 'ÊñáÊ°£ open, click its own file: folded False (want False)'
++ tee -a /Users/runner/work/test/test/shots/result.txt
+ÊñáÊ°£ open, click its own file: folded False (want False)
+++ at $'È\235¢ËØ\225' $'ÁÆ\200Â\216\206.pdf'
+++ python3 - /Users/runner/work/test/test/shots/dump.json $'È\235¢ËØ\225' $'ÁÆ\200Â\216\206.pdf'
++ build/Mouse click 152 154
++ sleep 1.5
+++ box $'Ê\226\207Ê°£' folded
+++ python3 -c '
+import json
+for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')):
+    if b['\''name'\'']=='\''ÊñáÊ°£'\'': print(b['\''folded'\''])'
++ say 'ÊñáÊ°£ open, click a file in Èù¢ËØï: folded True (want True)'
++ echo 'ÊñáÊ°£ open, click a file in Èù¢ËØï: folded True (want True)'
++ tee -a /Users/runner/work/test/test/shots/result.txt
+ÊñáÊ°£ open, click a file in Èù¢ËØï: folded True (want True)
+++ geo $'Ê\226\207Ê°£'
+++ python3 -c '
+import json
+print(*[f"{b['\''x'\'']:.0f},{b['\''y'\'']:.0f} {b['\''w'\'']:.0f}x{b['\''h'\'']:.0f}" for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')) if b['\''name'\'']=='\''ÊñáÊ°£'\''])'
++ G1='304,38 340x32'
++ read X Y
+++ at $'Ê\226\207Ê°£' @title
+++ python3 - /Users/runner/work/test/test/shots/dump.json $'Ê\226\207Ê°£' @title
++ drag 454 54 494 54
++ build/Mouse down 454 54
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 458 54
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 462 54
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 466 54
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 470 54
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 474 54
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 478 54
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 482 54
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 486 54
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 490 54
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 494 54
++ sleep 0.4
++ build/Mouse up 494 54
++ sleep 1.2
+++ geo $'Ê\226\207Ê°£'
+++ python3 -c '
+import json
+print(*[f"{b['\''x'\'']:.0f},{b['\''y'\'']:.0f} {b['\''w'\'']:.0f}x{b['\''h'\'']:.0f}" for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')) if b['\''name'\'']=='\''ÊñáÊ°£'\''])'
++ G2='342,38 340x32'
+++ box $'Ê\226\207Ê°£' folded
+++ python3 -c '
+import json
+for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')):
+    if b['\''name'\'']=='\''ÊñáÊ°£'\'': print(b['\''folded'\''])'
++ say 'ÊñáÊ°£ dragged title: folded True, 304,38 340x32 -> 342,38 340x32 (want True, moved right 40)'
++ echo 'ÊñáÊ°£ dragged title: folded True, 304,38 340x32 -> 342,38 340x32 (want True, moved right 40)'
++ tee -a /Users/runner/work/test/test/shots/result.txt
+ÊñáÊ°£ dragged title: folded True, 304,38 340x32 -> 342,38 340x32 (want True, moved right 40)
++ read X Y
+++ at $'Ê\226\207Ê°£' @title
+++ python3 - /Users/runner/work/test/test/shots/dump.json $'Ê\226\207Ê°£' @title
++ drag 492 54 452 54
++ build/Mouse down 492 54
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 488 54
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 484 54
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 480 54
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 476 54
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 472 54
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 468 54
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 464 54
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 460 54
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 456 54
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 452 54
++ sleep 0.4
++ build/Mouse up 452 54
++ sleep 1.2
+++ at $'Ê\226\207Ê°£' @title
+++ python3 - /Users/runner/work/test/test/shots/dump.json $'Ê\226\207Ê°£' @title
++ build/Mouse dclick 454 54
++ sleep 1
+++ box $'Ê\226\207Ê°£' folded
+++ python3 -c '
+import json
+for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')):
+    if b['\''name'\'']=='\''ÊñáÊ°£'\'': print(b['\''folded'\''])'
++ say 'ÊñáÊ°£ double clicked title: folded False (want False ÂèåÂáª = ÂçïÂáª‰∏§Ê¨°ÁöÑÁ¨¨‰∏Ä‰∏ãÂ±ïÂºÄÔºåÁ¨¨‰∫å‰∏ã‰∏çÁÆó)'
++ tee -a /Users/runner/work/test/test/shots/result.txt
++ echo 'ÊñáÊ°£ double clicked title: folded False (want False ÂèåÂáª = ÂçïÂáª‰∏§Ê¨°ÁöÑÁ¨¨‰∏Ä‰∏ãÂ±ïÂºÄÔºåÁ¨¨‰∫å‰∏ã‰∏çÁÆó)'
+ÊñáÊ°£ double clicked title: folded False (want False ÂèåÂáª = ÂçïÂáª‰∏§Ê¨°ÁöÑÁ¨¨‰∏Ä‰∏ãÂ±ïÂºÄÔºåÁ¨¨‰∫å‰∏ã‰∏çÁÆó)
++ foldmode $'Ê\226\207Ê°£' 1
++ read X Y
+++ at $'Ê\226\207Ê°£' @title
+++ python3 - /Users/runner/work/test/test/shots/dump.json $'Ê\226\207Ê°£' @title
++ build/Mouse rclick 454 54
++ sleep 1
++ build/Mouse hover 484 137
++ sleep 0.8
++ '[' 794 -gt 1024 ']'
++ MID=604
++ SX=704
++ build/Mouse hover 604 137
++ sleep 0.3
++ build/Mouse hover 704 137
++ sleep 0.4
++ shot $'fold-menu-Ê\226\207Ê°£-1'
++ screencapture -x $'/Users/runner/work/test/test/shots/fold-menu-Ê\226\207Ê°£-1.png'
++ build/Mouse click 704 137
++ sleep 1.2
++ build/Mouse hover 520 740
++ sleep 1
+++ box $'Ê\226\207Ê°£' folded
+++ python3 -c '
+import json
+for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')):
+    if b['\''name'\'']=='\''ÊñáÊ°£'\'': print(b['\''folded'\''])'
++ say 'ÊñáÊ°£ back to ‰∏ÄÁõ¥Â±ïÂºÄ: folded False (want False)'
++ echo 'ÊñáÊ°£ back to ‰∏ÄÁõ¥Â±ïÂºÄ: folded False (want False)'
++ tee -a /Users/runner/work/test/test/shots/result.txt
+ÊñáÊ°£ back to ‰∏ÄÁõ¥Â±ïÂºÄ: folded False (want False)
++ read X Y
+++ at $'Ê\226\207Ê°£' $'‰ª£Á†\201-Ê®°Â\236\213Áª\223Ê\236\204.pdf'
+++ python3 - /Users/runner/work/test/test/shots/dump.json $'Ê\226\207Ê°£' $'‰ª£Á†\201-Ê®°Â\236\213Áª\223Ê\236\204.pdf'
++ read TX TY
+++ at $'Â\233æÁ\211\207' @title
+++ python3 - /Users/runner/work/test/test/shots/dump.json $'Â\233æÁ\211\207' @title
++ build/Mouse down 474 82
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 472 98
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 470 114
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 468 130
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 466 146
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 464 163
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 462 179
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 460 195
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 458 211
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 456 227
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 454 244
++ sleep 1.5
++ shot 05-drag-over-title
++ screencapture -x /Users/runner/work/test/test/shots/05-drag-over-title.png
++ for i in 1 2 3 4 5
++ build/Mouse move 454 264
++ for i in 1 2 3 4 5
++ build/Mouse move 454 284
++ for i in 1 2 3 4 5
++ build/Mouse move 454 304
++ for i in 1 2 3 4 5
++ build/Mouse move 454 324
++ for i in 1 2 3 4 5
++ build/Mouse move 454 344
++ sleep 0.6
++ build/Mouse up 454 344
++ sleep 1.5
++ shot 05b-dropped
++ screencapture -x /Users/runner/work/test/test/shots/05b-dropped.png
+++ has $'Â\233æÁ\211\207' $'‰ª£Á†\201-Ê®°Â\236\213Áª\223Ê\236\204.pdf'
+++ python3 -c '
+import json
+print('\''yes'\'' if any(b['\''name'\'']=='\''ÂõæÁâá'\'' and '\''‰ª£Á†Å-Ê®°ÂûãÁªìÊûÑ.pdf'\'' in b['\''order'\''] for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\''))) else '\''no'\'')'
+++ '[' -f $'/Users/runner/Desktop/‰ª£Á†\201-Ê®°Â\236\213Áª\223Ê\236\204.pdf' ']'
+++ echo yes
++ say 'drag onto folded ÂõæÁâá: in ÂõæÁâá yes, still on desktop yes (want yes yes)'
++ echo 'drag onto folded ÂõæÁâá: in ÂõæÁâá yes, still on desktop yes (want yes yes)'
++ tee -a /Users/runner/work/test/test/shots/result.txt
+drag onto folded ÂõæÁâá: in ÂõæÁâá yes, still on desktop yes (want yes yes)
++ build/Mouse hover 520 740
++ sleep 1.8
+++ geo $'‰∏\213ËΩΩ'
+++ python3 -c '
+import json
+print(*[f"{b['\''x'\'']:.0f},{b['\''y'\'']:.0f} {b['\''w'\'']:.0f}x{b['\''h'\'']:.0f}" for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')) if b['\''name'\'']=='\''‰∏ãËΩΩ'\''])'
++ G1='20,338 264x320'
++ read X Y
+++ at $'‰∏\213ËΩΩ' @title
+++ python3 - /Users/runner/work/test/test/shots/dump.json $'‰∏\213ËΩΩ' @title
++ drag 132 354 212 394
++ build/Mouse down 132 354
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 140 358
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 148 362
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 156 366
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 164 370
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 172 374
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 180 378
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 188 382
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 196 386
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 204 390
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 212 394
++ sleep 0.4
++ build/Mouse up 212 394
++ sleep 1.2
+++ geo $'‰∏\213ËΩΩ'
+++ python3 -c '
+import json
+print(*[f"{b['\''x'\'']:.0f},{b['\''y'\'']:.0f} {b['\''w'\'']:.0f}x{b['\''h'\'']:.0f}" for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')) if b['\''name'\'']=='\''‰∏ãËΩΩ'\''])'
++ G2='20,338 264x320'
++ say 'locked ‰∏ãËΩΩ: 20,338 264x320 -> 20,338 264x320 (want same)'
++ echo 'locked ‰∏ãËΩΩ: 20,338 264x320 -> 20,338 264x320 (want same)'
++ tee -a /Users/runner/work/test/test/shots/result.txt
+locked ‰∏ãËΩΩ: 20,338 264x320 -> 20,338 264x320 (want same)
+++ at $'Ê\226\207Ê°£' $'Á¨\224ËÆ∞.txt'
+++ python3 - /Users/runner/work/test/test/shots/dump.json $'Ê\226\207Ê°£' $'Á¨\224ËÆ∞.txt'
+++ at $'‰∏\213ËΩΩ' @blank
+++ python3 - /Users/runner/work/test/test/shots/dump.json $'‰∏\213ËΩΩ' @blank
++ drag 474 82 152 644
++ build/Mouse down 474 82
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 442 138
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 410 194
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 378 250
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 346 306
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 313 363
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 281 419
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 249 475
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 217 531
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 185 587
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 152 644
++ sleep 0.4
++ build/Mouse up 152 644
++ sleep 1.2
++ shot 06-into-portal
++ screencapture -x /Users/runner/work/test/test/shots/06-into-portal.png
+++ '[' -f $'/Users/runner/Downloads/Á¨\224ËÆ∞.txt' ']'
+++ echo yes
+++ '[' -e $'/Users/runner/Desktop/Á¨\224ËÆ∞.txt' ']'
+++ echo yes
+++ has $'‰∏\213ËΩΩ' $'Á¨\224ËÆ∞.txt'
+++ python3 -c '
+import json
+print('\''yes'\'' if any(b['\''name'\'']=='\''‰∏ãËΩΩ'\'' and '\''Á¨îËÆ∞.txt'\'' in b['\''order'\''] for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\''))) else '\''no'\'')'
++ say 'into ‰∏ãËΩΩ: in ~/Downloads yes, left desktop yes, shown in ‰∏ãËΩΩ yes (want yes yes yes)'
++ echo 'into ‰∏ãËΩΩ: in ~/Downloads yes, left desktop yes, shown in ‰∏ãËΩΩ yes (want yes yes yes)'
++ tee -a /Users/runner/work/test/test/shots/result.txt
+into ‰∏ãËΩΩ: in ~/Downloads yes, left desktop yes, shown in ‰∏ãËΩΩ yes (want yes yes yes)
+++ geo $'Ê\226\207Ê°£'
+++ python3 -c '
+import json
+print(*[f"{b['\''x'\'']:.0f},{b['\''y'\'']:.0f} {b['\''w'\'']:.0f}x{b['\''h'\'']:.0f}" for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')) if b['\''name'\'']=='\''ÊñáÊ°£'\''])'
++ P1='304,38 340x170'
++ read X Y
+++ at $'Ê\226\207Ê°£' @corner
+++ python3 - /Users/runner/work/test/test/shots/dump.json $'Ê\226\207Ê°£' @corner
++ drag 636 200 676 240
++ build/Mouse down 636 200
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 640 204
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 644 208
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 648 212
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 652 216
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 656 220
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 660 224
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 664 228
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 668 232
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 672 236
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 676 240
++ sleep 0.4
++ build/Mouse up 676 240
++ sleep 1.2
+++ geo $'Ê\226\207Ê°£'
+++ python3 -c '
+import json
+print(*[f"{b['\''x'\'']:.0f},{b['\''y'\'']:.0f} {b['\''w'\'']:.0f}x{b['\''h'\'']:.0f}" for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')) if b['\''name'\'']=='\''ÊñáÊ°£'\''])'
++ P2='304,38 380x210'
++ say 'resize ÊñáÊ°£: 304,38 340x170 -> 304,38 380x210 (want ÂÆΩÂíåÈ´òÂêÑÂ§ö 40ÔºõÈ´òÂê∏ÊàêÂíåÊúÄËøë‰ΩøÁî®‰∏ÄÊ†∑ÁöÑ 210)'
++ echo 'resize ÊñáÊ°£: 304,38 340x170 -> 304,38 380x210 (want ÂÆΩÂíåÈ´òÂêÑÂ§ö 40ÔºõÈ´òÂê∏ÊàêÂíåÊúÄËøë‰ΩøÁî®‰∏ÄÊ†∑ÁöÑ 210)'
++ tee -a /Users/runner/work/test/test/shots/result.txt
+resize ÊñáÊ°£: 304,38 340x170 -> 304,38 380x210 (want ÂÆΩÂíåÈ´òÂêÑÂ§ö 40ÔºõÈ´òÂê∏ÊàêÂíåÊúÄËøë‰ΩøÁî®‰∏ÄÊ†∑ÁöÑ 210)
++ osascript -e 'tell application "Finder"
+open (path to documents folder)
+set bounds of front Finder window to {200, 120, 900, 680}
+end tell'
+200, 120, 900, 680
++ sleep 2
++ shot 07-finder-over-boxes
++ screencapture -x /Users/runner/work/test/test/shots/07-finder-over-boxes.png
++ build/Mouse chord 11 0 0
++ sleep 1.5
++ shot 07b-peek
++ screencapture -x /Users/runner/work/test/test/shots/07b-peek.png
+++ box $'Ê\226\207Ê°£' level
+++ python3 -c '
+import json
+for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')):
+    if b['\''name'\'']=='\''ÊñáÊ°£'\'': print(b['\''level'\''])'
++ say 'after ‚åÉ‚å•B: level 3 (want 3)'
++ echo 'after ‚åÉ‚å•B: level 3 (want 3)'
++ tee -a /Users/runner/work/test/test/shots/result.txt
+after ‚åÉ‚å•B: level 3 (want 3)
++ build/Mouse chord 11 0 0
++ sleep 1.5
++ shot 07c-unpeek
++ screencapture -x /Users/runner/work/test/test/shots/07c-unpeek.png
+++ box $'Ê\226\207Ê°£' level
+++ python3 -c '
+import json
+for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')):
+    if b['\''name'\'']=='\''ÊñáÊ°£'\'': print(b['\''level'\''])'
++ say 'after ‚åÉ‚å•B again: level -2147483600 (want 3 ‰ª•‰∏ã)'
++ echo 'after ‚åÉ‚å•B again: level -2147483600 (want 3 ‰ª•‰∏ã)'
++ tee -a /Users/runner/work/test/test/shots/result.txt
+after ‚åÉ‚å•B again: level -2147483600 (want 3 ‰ª•‰∏ã)
++ osascript -e 'tell application "Finder" to close every window'
+
++ sleep 1
+++ at $'Ê\226\207‰ª∂Â§π' pen
+++ python3 - /Users/runner/work/test/test/shots/dump.json $'Ê\226\207‰ª∂Â§π' pen
++ build/Mouse click 834 432
++ sleep 0.8
++ build/Mouse key 36 0 0
++ sleep 0.8
++ typetext pen2
++ build/Mouse type pen2
++ sleep 0.3
++ shot 10-renaming
++ screencapture -x /Users/runner/work/test/test/shots/10-renaming.png
++ build/Mouse key 36 0 0
++ sleep 1.5
+++ '[' -d /Users/runner/Desktop/pen2 ']'
+++ echo yes
++ say 'rename pen -> pen2: yes (want yes)'
++ echo 'rename pen -> pen2: yes (want yes)'
++ tee -a /Users/runner/work/test/test/shots/result.txt
+rename pen -> pen2: yes (want yes)
++ read X Y
+++ at $'Ê\226\207‰ª∂Â§π' @title
+++ python3 - /Users/runner/work/test/test/shots/dump.json $'Ê\226\207‰ª∂Â§π' @title
++ build/Mouse rclick 814 284
++ sleep 1
++ build/Mouse click 854 426
++ sleep 1.5
++ typetext $'È°πÁ\233Æ'
++ build/Mouse type $'È°πÁ\233Æ'
++ sleep 0.3
++ shot 11-new-box
++ screencapture -x /Users/runner/work/test/test/shots/11-new-box.png
++ build/Mouse key 36 0 0
++ sleep 1.5
+++ geo $'È°πÁ\233Æ'
+++ python3 -c '
+import json
+print(*[f"{b['\''x'\'']:.0f},{b['\''y'\'']:.0f} {b['\''w'\'']:.0f}x{b['\''h'\'']:.0f}" for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')) if b['\''name'\'']=='\''È°πÁõÆ'\''])'
++ say 'new box È°πÁõÆ: 20,50 260x220 (want a position)'
++ echo 'new box È°πÁõÆ: 20,50 260x220 (want a position)'
++ tee -a /Users/runner/work/test/test/shots/result.txt
+new box È°πÁõÆ: 20,50 260x220 (want a position)
+++ at $'Ê\226\207‰ª∂Â§π' limestart-extension
+++ python3 - /Users/runner/work/test/test/shots/dump.json $'Ê\226\207‰ª∂Â§π' limestart-extension
+++ at $'È°πÁ\233Æ' @blank
+++ python3 - /Users/runner/work/test/test/shots/dump.json $'È°πÁ\233Æ' @blank
++ drag 834 336 150 256
++ build/Mouse down 834 336
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 766 328
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 698 320
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 629 312
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 561 304
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 492 296
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 424 288
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 356 280
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 287 272
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 219 264
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 150 256
++ sleep 0.4
++ build/Mouse up 150 256
++ sleep 1.2
++ shot 12-into-new-box
++ screencapture -x /Users/runner/work/test/test/shots/12-into-new-box.png
+++ has $'È°πÁ\233Æ' limestart-extension
+++ python3 -c '
+import json
+print('\''yes'\'' if any(b['\''name'\'']=='\''È°πÁõÆ'\'' and '\''limestart-extension'\'' in b['\''order'\''] for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\''))) else '\''no'\'')'
+++ '[' -d /Users/runner/Desktop/limestart-extension ']'
+++ echo yes
++ say 'limestart-extension in È°πÁõÆ: yes, still on desktop yes (want yes yes)'
++ echo 'limestart-extension in È°πÁõÆ: yes, still on desktop yes (want yes yes)'
++ tee -a /Users/runner/work/test/test/shots/result.txt
+limestart-extension in È°πÁõÆ: yes, still on desktop yes (want yes yes)
+++ geo $'Â\205∂‰ª\226'
+++ python3 -c '
+import json
+print(*[f"{b['\''x'\'']:.0f},{b['\''y'\'']:.0f} {b['\''w'\'']:.0f}x{b['\''h'\'']:.0f}" for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')) if b['\''name'\'']=='\''ÂÖ∂‰ªñ'\''])'
++ G0='304,488 340x32'
+++ at $'Â\205∂‰ª\226' @title
+++ python3 - /Users/runner/work/test/test/shots/dump.json $'Â\205∂‰ª\226' @title
++ build/Mouse hover 454 504
++ sleep 1.2
++ shot 13-bottom-box-open
++ screencapture -x /Users/runner/work/test/test/shots/13-bottom-box-open.png
+++ box $'Â\205∂‰ª\226' folded
+++ python3 -c '
+import json
+for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')):
+    if b['\''name'\'']=='\''ÂÖ∂‰ªñ'\'': print(b['\''folded'\''])'
+++ box $'Â\205∂‰ª\226' inScreen
+++ python3 -c '
+import json
+for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')):
+    if b['\''name'\'']=='\''ÂÖ∂‰ªñ'\'': print(b['\''inScreen'\''])'
+++ geo $'Â\205∂‰ª\226'
+++ python3 -c '
+import json
+print(*[f"{b['\''x'\'']:.0f},{b['\''y'\'']:.0f} {b['\''w'\'']:.0f}x{b['\''h'\'']:.0f}" for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')) if b['\''name'\'']=='\''ÂÖ∂‰ªñ'\''])'
++ say 'bottom auto box: folded False, in screen True, 304,488 340x32 -> 304,470 340x240 (want False True, moved up)'
++ echo 'bottom auto box: folded False, in screen True, 304,488 340x32 -> 304,470 340x240 (want False True, moved up)'
++ tee -a /Users/runner/work/test/test/shots/result.txt
+bottom auto box: folded False, in screen True, 304,488 340x32 -> 304,470 340x240 (want False True, moved up)
++ build/Mouse hover 520 740
++ sleep 1.8
+++ geo $'Â\205∂‰ª\226'
+++ python3 -c '
+import json
+print(*[f"{b['\''x'\'']:.0f},{b['\''y'\'']:.0f} {b['\''w'\'']:.0f}x{b['\''h'\'']:.0f}" for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')) if b['\''name'\'']=='\''ÂÖ∂‰ªñ'\''])'
++ say 'bottom auto box after mouse left: 304,488 340x32 (want 304,488 340x32)'
++ echo 'bottom auto box after mouse left: 304,488 340x32 (want 304,488 340x32)'
++ tee -a /Users/runner/work/test/test/shots/result.txt
+bottom auto box after mouse left: 304,488 340x32 (want 304,488 340x32)
+++ nboxes
+++ python3 -c 'import json; print(len(json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\''))))'
++ N=8
++ build/Mouse dclick 474 600
++ sleep 1.5
++ echo hi
++ sleep 2
+++ nboxes
+++ python3 -c 'import json; print(len(json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\''))))'
++ say 'hidden, new file arrived: boxes 0 (want 0)'
++ echo 'hidden, new file arrived: boxes 0 (want 0)'
++ tee -a /Users/runner/work/test/test/shots/result.txt
+hidden, new file arrived: boxes 0 (want 0)
++ build/Mouse dclick 474 600
++ sleep 1.5
++ shot 14-shown-with-new-file
++ screencapture -x /Users/runner/work/test/test/shots/14-shown-with-new-file.png
+++ nboxes
+++ python3 -c 'import json; print(len(json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\''))))'
+++ has $'Ê\226\207Ê°£' $'Ê\226∞Ê\226\207‰ª∂.md'
+++ python3 -c '
+import json
+print('\''yes'\'' if any(b['\''name'\'']=='\''ÊñáÊ°£'\'' and '\''Êñ∞Êñá‰ª∂.md'\'' in b['\''order'\''] for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\''))) else '\''no'\'')'
++ say 'shown again: boxes 8 (want 8), ÊñáÊ°£ has Êñ∞Êñá‰ª∂.md yes (want yes)'
++ echo 'shown again: boxes 8 (want 8), ÊñáÊ°£ has Êñ∞Êñá‰ª∂.md yes (want yes)'
++ tee -a /Users/runner/work/test/test/shots/result.txt
+shown again: boxes 8 (want 8), ÊñáÊ°£ has Êñ∞Êñá‰ª∂.md yes (want yes)
++ build/Mouse dclick 474 600
++ sleep 1.5
++ build/Mouse chord 11 0 0
++ sleep 1.5
++ shot 15-peek-after-hide
++ screencapture -x /Users/runner/work/test/test/shots/15-peek-after-hide.png
+++ nboxes
+++ python3 -c 'import json; print(len(json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\''))))'
+++ box $'Ê\226\207Ê°£' level
+++ python3 -c '
+import json
+for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')):
+    if b['\''name'\'']=='\''ÊñáÊ°£'\'': print(b['\''level'\''])'
++ say 'hidden then ‚åÉ‚å•B: boxes 8 level 3 (want 8 3)'
++ echo 'hidden then ‚åÉ‚å•B: boxes 8 level 3 (want 8 3)'
++ tee -a /Users/runner/work/test/test/shots/result.txt
+hidden then ‚åÉ‚å•B: boxes 8 level 3 (want 8 3)
++ build/Mouse chord 11 0 0
++ sleep 1.5
++ OVL=90861
++ sleep 2
++ build/Overlay
++ build/Mouse dclick 474 600
++ sleep 1.5
+++ nboxes
+++ python3 -c 'import json; print(len(json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\''))))'
++ say 'with a full-screen overlay: double click hides: boxes 0 (want 0)'
++ echo 'with a full-screen overlay: double click hides: boxes 0 (want 0)'
++ tee -a /Users/runner/work/test/test/shots/result.txt
+with a full-screen overlay: double click hides: boxes 0 (want 0)
++ build/Mouse dclick2 474 600
++ sleep 1.5
+++ nboxes
+++ python3 -c 'import json; print(len(json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\''))))'
++ say 'double click without click count shows: boxes 8 (want 8)'
++ echo 'double click without click count shows: boxes 8 (want 8)'
++ tee -a /Users/runner/work/test/test/shots/result.txt
+double click without click count shows: boxes 8 (want 8)
++ kill 90861
++ sleep 1
+ci/test.sh: line 224: 90861 Terminated: 15          $B/Overlay
+++ at $'Ê\226\207‰ª∂Â§π' else
+++ python3 - /Users/runner/work/test/test/shots/dump.json $'Ê\226\207‰ª∂Â§π' else
++ build/Mouse click 834 312
++ sleep 0.8
++ build/Mouse key 36 0 0
++ sleep 0.8
++ typetext else2
++ build/Mouse type else2
++ sleep 0.3
++ sleep 0.3
++ build/Mouse click 474 600
++ sleep 1.5
++ shot 16-rename-click-away
++ screencapture -x /Users/runner/work/test/test/shots/16-rename-click-away.png
+++ '[' -d /Users/runner/Desktop/else2 ']'
+++ echo yes
++ say 'rename then click away: else2 yes (want yes)'
++ echo 'rename then click away: else2 yes (want yes)'
++ tee -a /Users/runner/work/test/test/shots/result.txt
+rename then click away: else2 yes (want yes)
++ osascript -e 'tell application "Finder"
+open (path to documents folder)
+set bounds of front Finder window to {330, 300, 1000, 700}
+end tell'
+330, 300, 1000, 700
++ sleep 2
+++ at $'Ê\226\207Ê°£' $'Ê\226∞Ê\226\207‰ª∂.md'
+++ python3 - /Users/runner/work/test/test/shots/dump.json $'Ê\226\207Ê°£' $'Ê\226∞Ê\226\207‰ª∂.md'
++ drag 494 82 760 520 0.8
++ build/Mouse down 494 82
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 520 125
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 547 169
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 573 213
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 600 257
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 627 301
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 653 344
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 680 388
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 706 432
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 733 476
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 760 520
++ sleep 0.8
++ build/Mouse up 760 520
++ sleep 1.2
++ shot 17-drag-to-finder
++ screencapture -x /Users/runner/work/test/test/shots/17-drag-to-finder.png
+++ '[' -f $'/Users/runner/Documents/Ê\226∞Ê\226\207‰ª∂.md' ']'
+++ echo yes
+++ '[' -e $'/Users/runner/Desktop/Ê\226∞Ê\226\207‰ª∂.md' ']'
+++ echo yes
++++ has $'Ê\226\207Ê°£' $'Ê\226∞Ê\226\207‰ª∂.md'
++++ python3 -c '
+import json
+print('\''yes'\'' if any(b['\''name'\'']=='\''ÊñáÊ°£'\'' and '\''Êñ∞Êñá‰ª∂.md'\'' in b['\''order'\''] for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\''))) else '\''no'\'')'
+++ '[' no = no ']'
+++ echo yes
++ say 'drag to Finder: in ~/Documents yes, left desktop yes, gone from ÊñáÊ°£ yes (want yes yes yes)'
++ echo 'drag to Finder: in ~/Documents yes, left desktop yes, gone from ÊñáÊ°£ yes (want yes yes yes)'
++ tee -a /Users/runner/work/test/test/shots/result.txt
+drag to Finder: in ~/Documents yes, left desktop yes, gone from ÊñáÊ°£ yes (want yes yes yes)
++ osascript -e 'tell application "Finder" to close every window'
+
++ sleep 1
+++ geo $'Ê\226\207Ê°£'
+++ python3 -c '
+import json
+print(*[f"{b['\''x'\'']:.0f},{b['\''y'\'']:.0f} {b['\''w'\'']:.0f}x{b['\''h'\'']:.0f}" for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')) if b['\''name'\'']=='\''ÊñáÊ°£'\''])'
++ G1='304,38 380x210'
++ read X Y
+++ at $'Ê\226\207Ê°£' @title
+++ python3 - /Users/runner/work/test/test/shots/dump.json $'Ê\226\207Ê°£' @title
++ build/Mouse down 474 54
++ for i in 1 2 3 4
++ build/Mouse move 475 54
++ for i in 1 2 3 4
++ build/Mouse move 476 55
++ for i in 1 2 3 4
++ build/Mouse move 477 56
++ for i in 1 2 3 4
++ build/Mouse move 478 57
++ sleep 0.8
++ shot 18-guides
++ screencapture -x /Users/runner/work/test/test/shots/18-guides.png
++ build/Mouse up 478 57
++ sleep 1
+++ geo $'Ê\226\207Ê°£'
+++ python3 -c '
+import json
+print(*[f"{b['\''x'\'']:.0f},{b['\''y'\'']:.0f} {b['\''w'\'']:.0f}x{b['\''h'\'']:.0f}" for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')) if b['\''name'\'']=='\''ÊñáÊ°£'\''])'
++ say 'nudge ÊñáÊ°£ by 4,3: 304,38 380x210 -> 304,38 380x210 (want same Âê∏ÂõûÂéü‰Ωç)'
++ echo 'nudge ÊñáÊ°£ by 4,3: 304,38 380x210 -> 304,38 380x210 (want same Âê∏ÂõûÂéü‰Ωç)'
++ tee -a /Users/runner/work/test/test/shots/result.txt
+nudge ÊñáÊ°£ by 4,3: 304,38 380x210 -> 304,38 380x210 (want same Âê∏ÂõûÂéü‰Ωç)
++ read X Y
+++ at $'Ê\226\207Ê°£' @title
+++ python3 - /Users/runner/work/test/test/shots/dump.json $'Ê\226\207Ê°£' @title
++ drag 474 54 534 54
++ build/Mouse down 474 54
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 480 54
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 486 54
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 492 54
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 498 54
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 504 54
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 510 54
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 516 54
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 522 54
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 528 54
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 534 54
++ sleep 0.4
++ build/Mouse up 534 54
++ sleep 1.2
+++ geo $'Ê\226\207Ê°£'
+++ python3 -c '
+import json
+print(*[f"{b['\''x'\'']:.0f},{b['\''y'\'']:.0f} {b['\''w'\'']:.0f}x{b['\''h'\'']:.0f}" for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')) if b['\''name'\'']=='\''ÊñáÊ°£'\''])'
++ say 'move ÊñáÊ°£ right 60: 364,38 380x210 (want x Âä† 60)'
++ echo 'move ÊñáÊ°£ right 60: 364,38 380x210 (want x Âä† 60)'
++ tee -a /Users/runner/work/test/test/shots/result.txt
+move ÊñáÊ°£ right 60: 364,38 380x210 (want x Âä† 60)
++ read X Y
+++ at $'Ê\226\207Ê°£' @title
+++ python3 - /Users/runner/work/test/test/shots/dump.json $'Ê\226\207Ê°£' @title
++ drag 534 54 476 54
++ build/Mouse down 534 54
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 529 54
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 523 54
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 517 54
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 511 54
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 505 54
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 500 54
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 494 54
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 488 54
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 482 54
++ for i in 1 2 3 4 5 6 7 8 9 10
++ build/Mouse move 476 54
++ sleep 0.4
++ build/Mouse up 476 54
++ sleep 1.2
+++ geo $'Ê\226\207Ê°£'
+++ python3 -c '
+import json
+print(*[f"{b['\''x'\'']:.0f},{b['\''y'\'']:.0f} {b['\''w'\'']:.0f}x{b['\''h'\'']:.0f}" for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')) if b['\''name'\'']=='\''ÊñáÊ°£'\''])'
++ say 'move back 58: 304,38 380x210 (want 304,38 380x210 Âê∏Âõû)'
++ echo 'move back 58: 304,38 380x210 (want 304,38 380x210 Âê∏Âõû)'
++ tee -a /Users/runner/work/test/test/shots/result.txt
+move back 58: 304,38 380x210 (want 304,38 380x210 Âê∏Âõû)
++ defaults write com.solomenn.desktopboxes slowAnimations -float 8
++ sleep 1
+++ at $'Â\233æÁ\211\207' @title
+++ python3 - /Users/runner/work/test/test/shots/dump.json $'Â\233æÁ\211\207' @title
++ build/Mouse hover 454 244
++ frames 1-expand 6
+++ seq 1 6
++ for i in '$(seq 1 $2)'
++ shot anim-1-expand-1
++ screencapture -x /Users/runner/work/test/test/shots/anim-1-expand-1.png
++ sleep 0.3
++ for i in '$(seq 1 $2)'
++ shot anim-1-expand-2
++ screencapture -x /Users/runner/work/test/test/shots/anim-1-expand-2.png
++ sleep 0.3
++ for i in '$(seq 1 $2)'
++ shot anim-1-expand-3
++ screencapture -x /Users/runner/work/test/test/shots/anim-1-expand-3.png
++ sleep 0.3
++ for i in '$(seq 1 $2)'
++ shot anim-1-expand-4
++ screencapture -x /Users/runner/work/test/test/shots/anim-1-expand-4.png
++ sleep 0.3
++ for i in '$(seq 1 $2)'
++ shot anim-1-expand-5
++ screencapture -x /Users/runner/work/test/test/shots/anim-1-expand-5.png
++ sleep 0.3
++ for i in '$(seq 1 $2)'
++ shot anim-1-expand-6
++ screencapture -x /Users/runner/work/test/test/shots/anim-1-expand-6.png
++ sleep 0.3
++ sleep 1
++ build/Mouse hover 520 740
++ sleep 0.6
++ frames 2-collapse 6
+++ seq 1 6
++ for i in '$(seq 1 $2)'
++ shot anim-2-collapse-1
++ screencapture -x /Users/runner/work/test/test/shots/anim-2-collapse-1.png
++ sleep 0.3
++ for i in '$(seq 1 $2)'
++ shot anim-2-collapse-2
++ screencapture -x /Users/runner/work/test/test/shots/anim-2-collapse-2.png
++ sleep 0.3
++ for i in '$(seq 1 $2)'
++ shot anim-2-collapse-3
++ screencapture -x /Users/runner/work/test/test/shots/anim-2-collapse-3.png
++ sleep 0.3
++ for i in '$(seq 1 $2)'
++ shot anim-2-collapse-4
++ screencapture -x /Users/runner/work/test/test/shots/anim-2-collapse-4.png
++ sleep 0.3
++ for i in '$(seq 1 $2)'
++ shot anim-2-collapse-5
++ screencapture -x /Users/runner/work/test/test/shots/anim-2-collapse-5.png
++ sleep 0.3
++ for i in '$(seq 1 $2)'
++ shot anim-2-collapse-6
++ screencapture -x /Users/runner/work/test/test/shots/anim-2-collapse-6.png
++ sleep 0.3
++ sleep 1
++ build/Mouse dclick 474 600
++ frames 3-hide 6
+++ seq 1 6
++ for i in '$(seq 1 $2)'
++ shot anim-3-hide-1
++ screencapture -x /Users/runner/work/test/test/shots/anim-3-hide-1.png
++ sleep 0.3
++ for i in '$(seq 1 $2)'
++ shot anim-3-hide-2
++ screencapture -x /Users/runner/work/test/test/shots/anim-3-hide-2.png
++ sleep 0.3
++ for i in '$(seq 1 $2)'
++ shot anim-3-hide-3
++ screencapture -x /Users/runner/work/test/test/shots/anim-3-hide-3.png
++ sleep 0.3
++ for i in '$(seq 1 $2)'
++ shot anim-3-hide-4
++ screencapture -x /Users/runner/work/test/test/shots/anim-3-hide-4.png
++ sleep 0.3
++ for i in '$(seq 1 $2)'
++ shot anim-3-hide-5
++ screencapture -x /Users/runner/work/test/test/shots/anim-3-hide-5.png
++ sleep 0.3
++ for i in '$(seq 1 $2)'
++ shot anim-3-hide-6
++ screencapture -x /Users/runner/work/test/test/shots/anim-3-hide-6.png
++ sleep 0.3
++ sleep 1
++ build/Mouse dclick 474 600
++ frames 4-show 6
+++ seq 1 6
++ for i in '$(seq 1 $2)'
++ shot anim-4-show-1
++ screencapture -x /Users/runner/work/test/test/shots/anim-4-show-1.png
++ sleep 0.3
++ for i in '$(seq 1 $2)'
++ shot anim-4-show-2
++ screencapture -x /Users/runner/work/test/test/shots/anim-4-show-2.png
++ sleep 0.3
++ for i in '$(seq 1 $2)'
++ shot anim-4-show-3
++ screencapture -x /Users/runner/work/test/test/shots/anim-4-show-3.png
++ sleep 0.3
++ for i in '$(seq 1 $2)'
++ shot anim-4-show-4
++ screencapture -x /Users/runner/work/test/test/shots/anim-4-show-4.png
++ sleep 0.3
++ for i in '$(seq 1 $2)'
++ shot anim-4-show-5
++ screencapture -x /Users/runner/work/test/test/shots/anim-4-show-5.png
++ sleep 0.3
++ for i in '$(seq 1 $2)'
++ shot anim-4-show-6
++ screencapture -x /Users/runner/work/test/test/shots/anim-4-show-6.png
++ sleep 0.3
++ sleep 1
+++ at $'Ê\226\207Ê°£' @button
+++ python3 - /Users/runner/work/test/test/shots/dump.json $'Ê\226\207Ê°£' @button
++ build/Mouse click 664 54
++ frames 5-view 4
+++ seq 1 4
++ for i in '$(seq 1 $2)'
++ shot anim-5-view-1
++ screencapture -x /Users/runner/work/test/test/shots/anim-5-view-1.png
++ sleep 0.3
++ for i in '$(seq 1 $2)'
++ shot anim-5-view-2
++ screencapture -x /Users/runner/work/test/test/shots/anim-5-view-2.png
++ sleep 0.3
++ for i in '$(seq 1 $2)'
++ shot anim-5-view-3
++ screencapture -x /Users/runner/work/test/test/shots/anim-5-view-3.png
++ sleep 0.3
++ for i in '$(seq 1 $2)'
++ shot anim-5-view-4
++ screencapture -x /Users/runner/work/test/test/shots/anim-5-view-4.png
++ sleep 0.3
++ sleep 1
++ defaults delete com.solomenn.desktopboxes slowAnimations
++ sleep 1
+++ ps -axo pid,args
+++ grep /Applications/DesktopBoxes.app/Contents/MacOS/DesktopBoxes
+++ grep -v guard
+++ grep -v grep
+++ awk '{print $1}'
++ kill -9 85824
++ sleep 6
+++ hidden
+++ defaults read com.apple.WindowManager StandardHideDesktopIcons
++ say 'after crash: desktop icons hidden 0 (want 0)'
++ echo 'after crash: desktop icons hidden 0 (want 0)'
++ tee -a /Users/runner/work/test/test/shots/result.txt
+after crash: desktop icons hidden 0 (want 0)
++ open /Applications/DesktopBoxes.app
++ sleep 7
++ shot 08-reopened
++ screencapture -x /Users/runner/work/test/test/shots/08-reopened.png
+++ hidden
+++ defaults read com.apple.WindowManager StandardHideDesktopIcons
+++ box $'È\235¢ËØ\225' color
+++ python3 -c '
+import json
+for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')):
+    if b['\''name'\'']=='\''Èù¢ËØï'\'': print(b['\''color'\''])'
+++ box $'Ê\226\207Ê°£' order
+++ python3 -c '
+import json
+for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')):
+    if b['\''name'\'']=='\''ÊñáÊ°£'\'': print(b['\''order'\''])'
++ say 'reopened: hidden 1, Èù¢ËØï color Ëìù, ÊñáÊ°£ order ['\''ACMËæìÂÖ•ËæìÂá∫.pdf'\''] (want 1, Ëìù, by date)'
++ echo 'reopened: hidden 1, Èù¢ËØï color Ëìù, ÊñáÊ°£ order ['\''ACMËæìÂÖ•ËæìÂá∫.pdf'\''] (want 1, Ëìù, by date)'
++ tee -a /Users/runner/work/test/test/shots/result.txt
+reopened: hidden 1, Èù¢ËØï color Ëìù, ÊñáÊ°£ order ['ACMËæìÂÖ•ËæìÂá∫.pdf'] (want 1, Ëìù, by date)
++ osascript -e 'quit app id "com.solomenn.desktopboxes"'
++ sleep 4
+++ hidden
+++ defaults read com.apple.WindowManager StandardHideDesktopIcons
+++ defaults read com.apple.WindowManager EnableStandardClickToShowDesktop
+++ tail -1
+++ pgrep -x DesktopBoxes
+++ wc -l
+++ tr -d ' '
++ say 'after quit: hidden 0, click wallpaper 1, processes 0 (want 0 1 0)'
++ tee -a /Users/runner/work/test/test/shots/result.txt
++ echo 'after quit: hidden 0, click wallpaper 1, processes 0 (want 0 1 0)'
+after quit: hidden 0, click wallpaper 1, processes 0 (want 0 1 0)
++ shot 09-after-quit
++ screencapture -x /Users/runner/work/test/test/shots/09-after-quit.png
++ cp '/Users/runner/Library/Logs/DiagnosticReports/DesktopBoxes*' /Users/runner/work/test/test/shots/
++ log show --last 6m --predicate 'process == "DesktopBoxes"' --style compact
++ grep -iE 'error|fault|exception'
++ head -60

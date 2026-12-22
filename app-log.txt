@@ -1,0 +1,60 @@
+2026-12-22 19:11:16.854 Df DesktopBoxes[82169:d8f84] [com.apple.SkyLight:default] server port 0x00003013, session port 0x00003013
+2026-12-22 19:11:16.857 Df DesktopBoxes[82169:d8f84] [com.apple.SkyLight:default] New connection 0x194f23 main
+2026-12-22 19:11:16.872 Df DesktopBoxes[82169:d8f84] (libMobileGestalt.dylib) Failed to copy APTicket properties. Falling back to default policy.
+2026-12-22 19:11:16.872 Df DesktopBoxes[82169:d8f84] (libMobileGestalt.dylib) Creating default MGSysConfigPolicy
+2026-12-22 19:11:16.879 Df DesktopBoxes[82169:d8f84] [com.apple.FrontBoard:Common] FBSWorkspace: default shell endpoint is disabled.
+2026-12-22 19:11:16.884 Df DesktopBoxes[82169:d8f84] [com.apple.dt.xctest:Default] Registering for test daemon availability notify post.
+2026-12-22 19:11:16.884 Df DesktopBoxes[82169:d8f84] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-12-22 19:11:16.885 Df DesktopBoxes[82169:d8f84] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-12-22 19:11:16.885 Df DesktopBoxes[82169:d8f84] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-12-22 19:11:16.885 Df DesktopBoxes[82169:d8fa7] [com.apple.xpc:connection] [0xc2ec68780] Re-initialization successful; calling out to event handler with XPC_ERROR_CONNECTION_INTERRUPTED
+2026-12-22 19:11:16.885 E  DesktopBoxes[82169:d8f95] [com.apple.appintents:Connection] Unable to get synchronousRemoteObjectProxy, error: Error Domain=NSCocoaErrorDomain Code=4097 "connection to service named com.apple.linkd.autoShortcut" UserInfo={NSDebugDescription=connection to service named com.apple.linkd.autoShortcut}
+2026-12-22 19:11:16.885 E  DesktopBoxes[82169:d8f95] [com.apple.AppKit:Application] Error registering app with intents framework: Error Domain=NSCocoaErrorDomain Code=4097 UserInfo={NSDebugDescription=<private>}
+2026-12-22 19:11:16.887 Df DesktopBoxes[82169:d8f94] [com.apple.xpc:connection] [0xc2ec68c80] Re-initialization successful; calling out to event handler with XPC_ERROR_CONNECTION_INTERRUPTED
+2026-12-22 19:11:16.889 E  DesktopBoxes[82169:d8fa7] [com.apple.appintents:Connection] Unable to get synchronousRemoteObjectProxy, error: Error Domain=NSCocoaErrorDomain Code=4097 "connection to service named com.apple.linkd.autoShortcut" UserInfo={NSDebugDescription=connection to service named com.apple.linkd.autoShortcut}
+2026-12-22 19:11:16.889 E  DesktopBoxes[82169:d8fa7] [com.apple.appintents:Connection] Unable to re-register with Process Instance Registry, error: Error Domain=NSCocoaErrorDomain Code=4097 "connection to service named com.apple.linkd.autoShortcut" UserInfo={NSDebugDescription=connection to service named com.apple.linkd.autoShortcut}
+2026-12-22 19:11:16.890 Df DesktopBoxes[82169:d8fa7] [com.apple.xpc:connection] [0xc2ec69180] Re-initialization successful; calling out to event handler with XPC_ERROR_CONNECTION_INTERRUPTED
+2026-12-22 19:11:16.890 E  DesktopBoxes[82169:d8f94] [com.apple.appintents:Connection] Unable to get synchronousRemoteObjectProxy, error: Error Domain=NSCocoaErrorDomain Code=4097 "connection to service named com.apple.linkd.autoShortcut" UserInfo={NSDebugDescription=connection to service named com.apple.linkd.autoShortcut}
+2026-12-22 19:11:16.891 E  DesktopBoxes[82169:d8f94] [com.apple.appintents:Connection] Unable to re-register with Process Instance Registry, error: Error Domain=NSCocoaErrorDomain Code=4097 "connection to service named com.apple.linkd.autoShortcut" UserInfo={NSDebugDescription=connection to service named com.apple.linkd.autoShortcut}
+2026-12-22 19:11:16.892 Df DesktopBoxes[82169:d8f94] [com.apple.xpc:connection] [0xc2ec69400] Re-initialization successful; calling out to event handler with XPC_ERROR_CONNECTION_INTERRUPTED
+2026-12-22 19:11:16.892 E  DesktopBoxes[82169:d8fa7] [com.apple.appintents:Connection] Unable to get synchronousRemoteObjectProxy, error: Error Domain=NSCocoaErrorDomain Code=4097 "connection to service named com.apple.linkd.autoShortcut" UserInfo={NSDebugDescription=connection to service named com.apple.linkd.autoShortcut}
+2026-12-22 19:11:16.892 E  DesktopBoxes[82169:d8fa7] [com.apple.appintents:Connection] Unable to re-register with Process Instance Registry, error: Error Domain=NSCocoaErrorDomain Code=4097 "connection to service named com.apple.linkd.autoShortcut" UserInfo={NSDebugDescription=connection to service named com.apple.linkd.autoShortcut}
+2026-12-22 19:11:16.918 Df DesktopBoxes[82169:d8f84] [com.apple.BoardServices:XPCErrors] [C:1] Alloc com.apple.controlcenter.statusitems
+2026-12-22 19:11:16.961 Df DesktopBoxes[82169:d8f84] [com.apple.WritingTools:Default] isAvailable value changed: isMDMAllowed = true, gmAvailable (current) = false
+2026-12-22 19:11:16.968 Df DesktopBoxes[82169:d8f84] [com.apple.SkyLight:default] New connection 0x1d33f3 secondary
+2026-12-22 19:11:16.994 Df DesktopBoxes[82169:d8f84] [com.apple.BoardServices:XPCErrors] [C:2] Alloc <private>
+2026-12-22 19:13:04.601 Df DesktopBoxes[85824:db2ba] [com.apple.SkyLight:default] server port 0x00003013, session port 0x00003013
+2026-12-22 19:13:04.607 Df DesktopBoxes[85824:db2ba] [com.apple.SkyLight:default] New connection 0x18a9e7 main
+2026-12-22 19:13:04.623 Df DesktopBoxes[85824:db2ba] (libMobileGestalt.dylib) Failed to copy APTicket properties. Falling back to default policy.
+2026-12-22 19:13:04.623 Df DesktopBoxes[85824:db2ba] (libMobileGestalt.dylib) Creating default MGSysConfigPolicy
+2026-12-22 19:13:04.634 Df DesktopBoxes[85824:db2ba] [com.apple.FrontBoard:Common] FBSWorkspace: default shell endpoint is disabled.
+2026-12-22 19:13:04.644 Df DesktopBoxes[85824:db2ba] [com.apple.dt.xctest:Default] Registering for test daemon availability notify post.
+2026-12-22 19:13:04.644 Df DesktopBoxes[85824:db2ba] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-12-22 19:13:04.644 Df DesktopBoxes[85824:db2ba] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-12-22 19:13:04.644 Df DesktopBoxes[85824:db2ba] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-12-22 19:13:04.646 Df DesktopBoxes[85824:db2c3] [com.apple.xpc:connection] [0x778c78780] Re-initialization successful; calling out to event handler with XPC_ERROR_CONNECTION_INTERRUPTED
+2026-12-22 19:13:04.646 E  DesktopBoxes[85824:db2cd] [com.apple.appintents:Connection] Unable to get synchronousRemoteObjectProxy, error: Error Domain=NSCocoaErrorDomain Code=4097 "connection to service named com.apple.linkd.autoShortcut" UserInfo={NSDebugDescription=connection to service named com.apple.linkd.autoShortcut}
+2026-12-22 19:13:04.649 E  DesktopBoxes[85824:db2cd] [com.apple.AppKit:Application] Error registering app with intents framework: Error Domain=NSCocoaErrorDomain Code=4097 UserInfo={NSDebugDescription=<private>}
+2026-12-22 19:13:04.649 Df DesktopBoxes[85824:db2cd] [com.apple.xpc:connection] [0x778c78c80] Re-initialization successful; calling out to event handler with XPC_ERROR_CONNECTION_INTERRUPTED
+2026-12-22 19:13:04.649 E  DesktopBoxes[85824:db2c3] [com.apple.appintents:Connection] Unable to get synchronousRemoteObjectProxy, error: Error Domain=NSCocoaErrorDomain Code=4097 "connection to service named com.apple.linkd.autoShortcut" UserInfo={NSDebugDescription=connection to service named com.apple.linkd.autoShortcut}
+2026-12-22 19:13:04.649 E  DesktopBoxes[85824:db2c3] [com.apple.appintents:Connection] Unable to re-register with Process Instance Registry, error: Error Domain=NSCocoaErrorDomain Code=4097 "connection to service named com.apple.linkd.autoShortcut" UserInfo={NSDebugDescription=connection to service named com.apple.linkd.autoShortcut}
+2026-12-22 19:13:04.650 Df DesktopBoxes[85824:db2c3] [com.apple.xpc:connection] [0x778c79180] Re-initialization successful; calling out to event handler with XPC_ERROR_CONNECTION_INTERRUPTED
+2026-12-22 19:13:04.650 E  DesktopBoxes[85824:db2cd] [com.apple.appintents:Connection] Unable to get synchronousRemoteObjectProxy, error: Error Domain=NSCocoaErrorDomain Code=4097 "connection to service named com.apple.linkd.autoShortcut" UserInfo={NSDebugDescription=connection to service named com.apple.linkd.autoShortcut}
+2026-12-22 19:13:04.651 E  DesktopBoxes[85824:db2cd] [com.apple.appintents:Connection] Unable to re-register with Process Instance Registry, error: Error Domain=NSCocoaErrorDomain Code=4097 "connection to service named com.apple.linkd.autoShortcut" UserInfo={NSDebugDescription=connection to service named com.apple.linkd.autoShortcut}
+2026-12-22 19:13:04.651 Df DesktopBoxes[85824:db2d2] [com.apple.xpc:connection] [0x778c78f00] Re-initialization successful; calling out to event handler with XPC_ERROR_CONNECTION_INTERRUPTED
+2026-12-22 19:13:04.651 E  DesktopBoxes[85824:db2c3] [com.apple.appintents:Connection] Unable to get synchronousRemoteObjectProxy, error: Error Domain=NSCocoaErrorDomain Code=4097 "connection to service named com.apple.linkd.autoShortcut" UserInfo={NSDebugDescription=connection to service named com.apple.linkd.autoShortcut}
+2026-12-22 19:13:04.651 E  DesktopBoxes[85824:db2c3] [com.apple.appintents:Connection] Unable to re-register with Process Instance Registry, error: Error Domain=NSCocoaErrorDomain Code=4097 "connection to service named com.apple.linkd.autoShortcut" UserInfo={NSDebugDescription=connection to service named com.apple.linkd.autoShortcut}
+2026-12-22 19:13:04.685 Df DesktopBoxes[85824:db2ba] [com.apple.BoardServices:XPCErrors] [C:1] Alloc com.apple.controlcenter.statusitems
+2026-12-22 19:13:04.738 Df DesktopBoxes[85824:db2ba] [com.apple.WritingTools:Default] isAvailable value changed: isMDMAllowed = true, gmAvailable (current) = false
+2026-12-22 19:13:04.741 Df DesktopBoxes[85824:db2ba] [com.apple.SkyLight:default] New connection 0x1614d3 secondary
+2026-12-22 19:13:04.774 Df DesktopBoxes[85824:db2ba] [com.apple.BoardServices:XPCErrors] [C:2] Alloc <private>
+2026-12-22 19:13:14.929 Df DesktopBoxes[85824:db2e6] [com.apple.launchservices:default] LSExceptions shared instance invalidated for timeout.
+2026-12-22 19:13:36.305 Df DesktopBoxes[85824:db2ba] [com.apple.BoardServices:XPCErrors] [C:3] Alloc com.apple.backboard.hid-services.xpc
+2026-12-22 19:14:34.143 Df DesktopBoxes[85824:db2ba] [com.apple.CFPasteboard:general] Could not obtain entitlement <private> for process with pid 85824. Error: <private>
+2026-12-22 19:14:34.144 Df DesktopBoxes[85824:db2ba] [com.apple.CFPasteboard:general] Could not obtain entitlement <private> for process with pid 85824. Error: <private>
+2026-12-22 19:15:02.358 Df DesktopBoxes[85824:db2ba] [com.apple.BoardServices:XPCErrors] [C:4] Alloc com.apple.backboard.hid-services.xpc
+2026-12-22 19:15:08.521 E  DesktopBoxes[85824:db2ba] [com.apple.TextInputUI:CursorUI] ViewBridge to RemoteViewService Terminated: Error Domain=com.apple.ViewBridge Code=18 UserInfo={com.apple.ViewBridge.error.hint=this process disconnected remote view controller -- benign unless unexpected, com.apple.ViewBridge.error.description=NSViewBridgeErrorCanceled}
+2026-12-22 19:16:33.049 Df DesktopBoxes[93044:df2f9] [com.apple.SkyLight:default] server port 0x0000380b, session port 0x0000380b
+2026-12-22 19:16:33.053 Df DesktopBoxes[93044:df2f9] [com.apple.SkyLight:default] New connection 0x1b82bb main
+2026-12-22 19:16:33.065 Df DesktopBoxes[93044:df2f9] (libMobileGestalt.dylib) Failed to copy APTicket properties. Falling back to default policy.
+2026-12-22 19:16:33.065 Df DesktopBoxes[93044:df2f9] (libMobileGestalt.dylib) Creating default MGSysConfigPolicy

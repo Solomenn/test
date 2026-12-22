@@ -1,0 +1,1 @@
+build/DesktopBoxes.app: replacing existing signature

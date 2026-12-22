@@ -1,0 +1,42 @@
+click count=1 double=false at (474.0, 168.0)
+click count=2 double=true at (474.0, 168.0)
+window under click: Dock layer 20 regular false fullScreen true (0.0, 0.0, 1024.0, 768.0)
+desktop under click: WindowManager layer -2147483603
+click count=1 double=false at (474.0, 168.0)
+click count=2 double=true at (474.0, 168.0)
+window under click: Dock layer 20 regular false fullScreen true (0.0, 0.0, 1024.0, 768.0)
+desktop under click: WindowManager layer -2147483603
+click count=1 double=false at (600.0, 758.0)
+click count=2 double=true at (600.0, 758.0)
+click count=1 double=false at (474.0, 168.0)
+click count=1 double=false at (474.0, 168.0)
+click count=2 double=true at (474.0, 168.0)
+window under click: Dock layer 20 regular false fullScreen true (0.0, 0.0, 1024.0, 768.0)
+desktop under click: WindowManager layer -2147483603
+click count=1 double=false at (474.0, 168.0)
+click count=2 double=true at (474.0, 168.0)
+window under click: Dock layer 20 regular false fullScreen true (0.0, 0.0, 1024.0, 768.0)
+desktop under click: WindowManager layer -2147483603
+click count=1 double=false at (474.0, 168.0)
+click count=2 double=true at (474.0, 168.0)
+window under click: Dock layer 20 regular false fullScreen true (0.0, 0.0, 1024.0, 768.0)
+desktop under click: WindowManager layer -2147483603
+click count=1 double=false at (474.0, 168.0)
+click count=2 double=true at (474.0, 168.0)
+window under click: Dock layer 20 regular false fullScreen true (0.0, 0.0, 1024.0, 768.0)
+window under click: Overlay layer 3 regular false fullScreen true (0.0, 0.0, 1024.0, 768.0)
+desktop under click: WindowManager layer -2147483603
+click count=1 double=false at (474.0, 168.0)
+click count=1 double=true at (474.0, 168.0)
+window under click: Dock layer 20 regular false fullScreen true (0.0, 0.0, 1024.0, 768.0)
+window under click: Overlay layer 3 regular false fullScreen true (0.0, 0.0, 1024.0, 768.0)
+desktop under click: WindowManager layer -2147483603
+click count=1 double=false at (474.0, 168.0)
+click count=1 double=false at (474.0, 168.0)
+click count=2 double=true at (474.0, 168.0)
+window under click: Dock layer 20 regular false fullScreen true (0.0, 0.0, 1024.0, 768.0)
+desktop under click: WindowManager layer -2147483603
+click count=1 double=false at (474.0, 168.0)
+click count=2 double=true at (474.0, 168.0)
+window under click: Dock layer 20 regular false fullScreen true (0.0, 0.0, 1024.0, 768.0)
+desktop under click: WindowManager layer -2147483603

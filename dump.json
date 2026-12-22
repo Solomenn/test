@@ -1,0 +1,406 @@
+[
+  {
+    "color" : "",
+    "folded" : false,
+    "h" : 210,
+    "id" : "recent",
+    "inScreen" : true,
+    "items" : {
+      "17-drag-to-finder.png" : [
+        834,
+        778
+      ],
+      "18-guides.png" : [
+        834,
+        754
+      ],
+      "anim-1-expand-1.png" : [
+        834,
+        730
+      ],
+      "anim-1-expand-2.png" : [
+        834,
+        706
+      ],
+      "anim-1-expand-3.png" : [
+        834,
+        682
+      ],
+      "anim-1-expand-4.png" : [
+        834,
+        658
+      ],
+      "anim-1-expand-5.png" : [
+        834,
+        634
+      ],
+      "anim-1-expand-6.png" : [
+        834,
+        610
+      ],
+      "anim-2-collapse-1.png" : [
+        834,
+        586
+      ],
+      "anim-2-collapse-2.png" : [
+        834,
+        562
+      ],
+      "anim-2-collapse-3.png" : [
+        834,
+        538
+      ],
+      "anim-2-collapse-4.png" : [
+        834,
+        514
+      ],
+      "anim-2-collapse-5.png" : [
+        834,
+        490
+      ],
+      "anim-2-collapse-6.png" : [
+        834,
+        466
+      ],
+      "anim-3-hide-1.png" : [
+        834,
+        442
+      ],
+      "anim-3-hide-2.png" : [
+        834,
+        418
+      ],
+      "anim-3-hide-3.png" : [
+        834,
+        394
+      ],
+      "anim-3-hide-4.png" : [
+        834,
+        370
+      ],
+      "anim-3-hide-5.png" : [
+        834,
+        346
+      ],
+      "anim-3-hide-6.png" : [
+        834,
+        322
+      ],
+      "anim-4-show-1.png" : [
+        834,
+        298
+      ],
+      "anim-4-show-2.png" : [
+        834,
+        274
+      ],
+      "anim-4-show-3.png" : [
+        834,
+        250
+      ],
+      "anim-4-show-4.png" : [
+        834,
+        226
+      ],
+      "anim-4-show-5.png" : [
+        834,
+        202
+      ],
+      "anim-4-show-6.png" : [
+        834,
+        178
+      ],
+      "anim-5-view-1.png" : [
+        834,
+        154
+      ],
+      "anim-5-view-2.png" : [
+        834,
+        130
+      ],
+      "anim-5-view-3.png" : [
+        834,
+        106
+      ],
+      "anim-5-view-4.png" : [
+        834,
+        82
+      ]
+    },
+    "level" : -2147483600,
+    "locked" : false,
+    "name" : "最近使用",
+    "order" : [
+      "anim-5-view-4.png",
+      "anim-5-view-3.png",
+      "anim-5-view-2.png",
+      "anim-5-view-1.png",
+      "anim-4-show-6.png",
+      "anim-4-show-5.png",
+      "anim-4-show-4.png",
+      "anim-4-show-3.png",
+      "anim-4-show-2.png",
+      "anim-4-show-1.png",
+      "anim-3-hide-6.png",
+      "anim-3-hide-5.png",
+      "anim-3-hide-4.png",
+      "anim-3-hide-3.png",
+      "anim-3-hide-2.png",
+      "anim-3-hide-1.png",
+      "anim-2-collapse-6.png",
+      "anim-2-collapse-5.png",
+      "anim-2-collapse-4.png",
+      "anim-2-collapse-3.png",
+      "anim-2-collapse-2.png",
+      "anim-2-collapse-1.png",
+      "anim-1-expand-6.png",
+      "anim-1-expand-5.png",
+      "anim-1-expand-4.png",
+      "anim-1-expand-3.png",
+      "anim-1-expand-2.png",
+      "anim-1-expand-1.png",
+      "18-guides.png",
+      "17-drag-to-finder.png"
+    ],
+    "view" : "list",
+    "w" : 340,
+    "x" : 664,
+    "y" : 38
+  },
+  {
+    "color" : "",
+    "folded" : false,
+    "h" : 400,
+    "id" : "folder",
+    "inScreen" : true,
+    "items" : {
+      "else2" : [
+        834,
+        312
+      ],
+      "neelnanda-thoughtmemo" : [
+        834,
+        336
+      ],
+      "neelnanda-thoughtmemo (1)" : [
+        834,
+        360
+      ],
+      "neelnanda-thoughtmemo (2)" : [
+        834,
+        384
+      ],
+      "pen2" : [
+        834,
+        408
+      ],
+      "QuickRecProjects" : [
+        834,
+        432
+      ],
+      "snow-evening" : [
+        834,
+        456
+      ],
+      "testvir" : [
+        834,
+        480
+      ],
+      "语音转文字" : [
+        834,
+        504
+      ],
+      "附件" : [
+        834,
+        528
+      ],
+      "面试文稿" : [
+        834,
+        552
+      ]
+    },
+    "level" : -2147483600,
+    "locked" : false,
+    "name" : "文件夹",
+    "order" : [
+      "else2",
+      "neelnanda-thoughtmemo",
+      "neelnanda-thoughtmemo (1)",
+      "neelnanda-thoughtmemo (2)",
+      "pen2",
+      "QuickRecProjects",
+      "snow-evening",
+      "testvir",
+      "语音转文字",
+      "附件",
+      "面试文稿"
+    ],
+    "view" : "list",
+    "w" : 340,
+    "x" : 664,
+    "y" : 268
+  },
+  {
+    "color" : "",
+    "folded" : false,
+    "h" : 210,
+    "id" : "document",
+    "inScreen" : true,
+    "items" : {
+      "ACM输入输出.pdf" : [
+        346.5,
+        108
+      ]
+    },
+    "level" : -2147483600,
+    "locked" : false,
+    "name" : "文档",
+    "order" : [
+      "ACM输入输出.pdf"
+    ],
+    "view" : "icon",
+    "w" : 380,
+    "x" : 304,
+    "y" : 38
+  },
+  {
+    "color" : "",
+    "folded" : true,
+    "h" : 32,
+    "id" : "image",
+    "inScreen" : true,
+    "items" : {
+
+    },
+    "level" : -2147483600,
+    "locked" : false,
+    "name" : "图片",
+    "order" : [
+      "代码-模型结构.pdf",
+      "截图.png"
+    ],
+    "view" : "list",
+    "w" : 340,
+    "x" : 304,
+    "y" : 228
+  },
+  {
+    "color" : "",
+    "folded" : true,
+    "h" : 32,
+    "id" : "other",
+    "inScreen" : true,
+    "items" : {
+
+    },
+    "level" : -2147483600,
+    "locked" : false,
+    "name" : "其他",
+    "order" : [
+      "压缩包.zip"
+    ],
+    "view" : "list",
+    "w" : 340,
+    "x" : 304,
+    "y" : 488
+  },
+  {
+    "color" : "蓝",
+    "folded" : false,
+    "h" : 280,
+    "id" : "interview",
+    "inScreen" : true,
+    "items" : {
+      "QA-第三周整理.pdf" : [
+        152,
+        82
+      ],
+      "手写代码汇总.pdf" : [
+        152,
+        106
+      ],
+      "手写代码练习" : [
+        152,
+        130
+      ],
+      "简历.pdf" : [
+        152,
+        154
+      ],
+      "简历.png" : [
+        152,
+        178
+      ],
+      "简历头像.png" : [
+        152,
+        202
+      ]
+    },
+    "level" : -2147483600,
+    "locked" : false,
+    "name" : "面试",
+    "order" : [
+      "QA-第三周整理.pdf",
+      "手写代码汇总.pdf",
+      "手写代码练习",
+      "简历.pdf",
+      "简历.png",
+      "简历头像.png"
+    ],
+    "view" : "list",
+    "w" : 264,
+    "x" : 20,
+    "y" : 38
+  },
+  {
+    "color" : "",
+    "folded" : false,
+    "h" : 320,
+    "id" : "downloads",
+    "inScreen" : true,
+    "items" : {
+      "外面来的.txt" : [
+        68,
+        408
+      ],
+      "笔记.txt" : [
+        152,
+        408
+      ]
+    },
+    "level" : -2147483600,
+    "locked" : true,
+    "name" : "下载",
+    "order" : [
+      "外面来的.txt",
+      "笔记.txt"
+    ],
+    "view" : "icon",
+    "w" : 264,
+    "x" : 20,
+    "y" : 338
+  },
+  {
+    "color" : "",
+    "folded" : false,
+    "h" : 220,
+    "id" : "B49D5EEA-5F0A-40AA-9827-7F332EB202DC",
+    "inScreen" : true,
+    "items" : {
+      "limestart-extension" : [
+        150,
+        94
+      ]
+    },
+    "level" : -2147483600,
+    "locked" : false,
+    "name" : "项目",
+    "order" : [
+      "limestart-extension"
+    ],
+    "view" : "list",
+    "w" : 260,
+    "x" : 20,
+    "y" : 50
+  }
+]
