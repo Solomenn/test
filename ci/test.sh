@@ -45,12 +45,6 @@ echo x > ~/Downloads/外面来的.txt
 sleep 2; shot 00-before
 FILES=$(ls $D | wc -l | tr -d ' ')
 
-# 对照：往文本编辑里打字再读回来，看这台 Mac 能不能收到模拟的按键
-say "secure input: $(ioreg -l -w 0 | grep -c kCGSSessionSecureInputPID) (want 0)"
-osascript -e 'tell application "TextEdit" to activate' -e 'tell application "TextEdit" to make new document'; sleep 2
-$B/Mouse type "abc面试"; $B/Mouse key 36 0 0; sleep 1
-say "typed into TextEdit: [$(osascript -e 'tell application "TextEdit" to get text of front document' 2>&1 | tr -d '\n')] (want [abc面试])"
-osascript -e 'tell application "TextEdit" to close every document saving no' -e 'tell application "TextEdit" to quit'; sleep 1
 defaults write com.solomenn.desktopboxes dumpPath "$DUMP"
 open /Applications/DesktopBoxes.app; sleep 6; shot 01-start
 say "running: $(pgrep -x DesktopBoxes | wc -l | tr -d ' ') processes (want 2: 主程序 + 守着它的小进程)"
