@@ -604,6 +604,8 @@ final class Box: NSObject, NSCollectionViewDataSource, NSCollectionViewDelegateF
         f.isSelectable = true
         f.drawsBackground = true
         f.backgroundColor = NSColor(white: 0.1, alpha: 1)
+        // 盒子默认不抢最前面；改名要打字，先把本程序调到最前面，键盘输入才会进这个输入框，不会留在访达
+        NSApp.activate(ignoringOtherApps: true)
         panel.makeKey()
         panel.makeFirstResponder(f)
         f.currentEditor()?.selectedRange = select
