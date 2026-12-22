@@ -59,6 +59,9 @@ say "new file shows up: $(has 图片 新截图.png) (want yes)"
 
 say "input source: $(defaults read ~/Library/Preferences/com.apple.HIToolbox AppleSelectedInputSources 2>&1 | tr -s ' \n' ' ')"
 say "front app before: $(lsappinfo info -only name $(lsappinfo front) 2>&1)"
+# 改大小：拖"图片"盒子的右下角，往右 40、往下 40（这一步不靠键盘）
+P1=$(geo 图片); read X Y < <(at 图片 @corner); drag $X $Y $((X+40)) $((Y+40)); P2=$(geo 图片); shot 01b-resize
+say "resize 图片 by corner: $P1 -> $P2 (want 宽和高各多 40)"
 $B/Mouse rclick $(at 文档 @title); sleep 1; shot 02-box-menu
 $B/Mouse key 125 0 0; $B/Mouse key 36 0 0; sleep 1.5
 say "front app while renaming box: $(lsappinfo info -only name $(lsappinfo front) 2>&1)"
