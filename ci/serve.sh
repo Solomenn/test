@@ -8,10 +8,11 @@ if [ "$0" != /tmp/serve.sh ]; then cp "$0" /tmp/serve.sh; cd "$(dirname "$0")/..
 END=$(( $(date +%s) + 330 * 60 ))
 LAST=""
 while [ "$(date +%s)" -lt "$END" ]; do
-  if git fetch -q origin desktop-boxes 2>/dev/null; then
-    NEW=$(git rev-parse FETCH_HEAD)
+  # 写全 refs/heads/：仓库里还有一个同名的发布标签 desktop-boxes，只写名字时 git 会先拿标签
+  if git fetch -q origin +refs/heads/desktop-boxes:refs/remotes/origin/desktop-boxes 2>/dev/null; then
+    NEW=$(git rev-parse refs/remotes/origin/desktop-boxes)
     if [ "$NEW" != "$LAST" ]; then
-      git reset -q --hard FETCH_HEAD
+      git reset -q --hard "$NEW"
       echo "== $(date '+%H:%M:%S') 测试 $NEW"
       bash ci/round.sh "$NEW"
       LAST=$NEW
