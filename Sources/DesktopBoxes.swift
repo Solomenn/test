@@ -341,8 +341,9 @@ final class TitleBar: NSView {
     var moved = false            // 这次按下以后，鼠标挪动有没有超过 3 点（超过就是在拖动盒子）
     override init(frame: NSRect) {
         super.init(frame: frame)
-        label.font = .systemFont(ofSize: 12.5, weight: .semibold)
-        label.textColor = NSColor.white.withAlphaComponent(0.92)
+        label.font = .systemFont(ofSize: 12.5, weight: .medium)
+        label.textColor = NSColor.white.withAlphaComponent(0.72)
+        label.alignment = .center
         label.lineBreakMode = .byTruncatingTail
         viewButton.isBordered = false
         viewButton.imagePosition = .imageOnly
@@ -356,7 +357,7 @@ final class TitleBar: NSView {
     override func layout() {
         super.layout()
         viewButton.frame = NSRect(x: bounds.width - 32, y: (bounds.height - 20) / 2, width: 20, height: 20)
-        label.frame = NSRect(x: 16, y: (bounds.height - 17) / 2, width: bounds.width - 52, height: 17)
+        label.frame = NSRect(x: 36, y: (bounds.height - 17) / 2, width: max(0, bounds.width - 72), height: 17)
     }
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
     override func hitTest(_ point: NSPoint) -> NSView? {
@@ -375,19 +376,21 @@ final class TitleBar: NSView {
             grab = (NSEvent.mouseLocation, window!.frame.origin)
         }
     }
-    // 位置取 10 的整数倍，几个盒子容易对齐；锁定了就不动
+    // 跟着鼠标挪盒子；锁定了就不动。挪的时候靠近别的盒子或屏幕的边、中线，或者和别的盒子间距相等 → 吸过去并画黄色辅助线（见 App.snapMove）
     override func mouseDragged(with event: NSEvent) {
         guard let g = grab, let w = window else { return }
         let m = NSEvent.mouseLocation
         if hypot(m.x - g.mouse.x, m.y - g.mouse.y) > 3 { moved = true }
-        guard box.info.locked != true else { return }
-        let snap = { (v: CGFloat) in (v / 10).rounded() * 10 }
-        let top = snap(g.origin.y + w.frame.height + m.y - g.mouse.y)
-        w.setFrameOrigin(NSPoint(x: snap(g.origin.x + m.x - g.mouse.x), y: top - w.frame.height))
+        guard box.info.locked != true, moved else { return }
+        let raw = NSRect(origin: NSPoint(x: g.origin.x + m.x - g.mouse.x, y: g.origin.y + m.y - g.mouse.y), size: w.frame.size)
+        let (f, lines) = box.app.snapMove(box, raw)
+        w.setFrameOrigin(f.origin)
+        box.app.guides.show(lines)
     }
     override func mouseUp(with event: NSEvent) {
         guard grab != nil else { return }
         grab = nil
+        box.app.guides.hide()
         if moved { box.saveFrame() } else if box.info.clickFold == true && event.clickCount < 2 { box.toggleCollapsed() }
     }
     override func menu(for event: NSEvent) -> NSMenu? { window?.makeKey(); return box.boxMenu() }
@@ -425,19 +428,30 @@ final class EdgeView: NSView {
         let e = edges(convert(event.locationInWindow, from: nil))
         grab = (NSEvent.mouseLocation, window!.frame, e.0, e.1, e.2, e.3)
     }
-    // 拖哪条边就动哪条边，对边不动；边的位置取 10 的整数倍；最小 180 × 110
+    // 拖哪条边就动哪条边，对边不动；最小 180 × 110
+    //   动的那条边靠近别的盒子或屏幕的边，或者宽、高接近别的盒子 → 吸过去，对齐的边画黄色辅助线（见 App.snapResize）
     override func mouseDragged(with event: NSEvent) {
         guard let g = grab else { return }
         let m = NSEvent.mouseLocation, dx = m.x - g.mouse.x, dy = m.y - g.mouse.y
-        let snap = { (v: CGFloat) in (v / 10).rounded() * 10 }
         var (x0, x1, y0, y1) = (g.frame.minX, g.frame.maxX, g.frame.minY, g.frame.maxY)
-        if g.left { x0 = min(snap(x0 + dx), x1 - 180) }
-        if g.right { x1 = max(snap(x1 + dx), x0 + 180) }
-        if g.bottom { y0 = min(snap(y0 + dy), y1 - 110) }
-        if g.top { y1 = max(snap(y1 + dy), y0 + 110) }
-        window?.setFrame(NSRect(x: x0, y: y0, width: x1 - x0, height: y1 - y0), display: true)
+        if g.left { x0 += dx }
+        if g.right { x1 += dx }
+        if g.bottom { y0 += dy }
+        if g.top { y1 += dy }
+        let (f, lines) = box.app.snapResize(box, NSRect(x: x0, y: y0, width: x1 - x0, height: y1 - y0), left: g.left, right: g.right, bottom: g.bottom, top: g.top)
+        var (a0, a1, b0, b1) = (f.minX, f.maxX, f.minY, f.maxY)
+        if g.left { a0 = min(a0, a1 - 180) }
+        if g.right { a1 = max(a1, a0 + 180) }
+        if g.bottom { b0 = min(b0, b1 - 110) }
+        if g.top { b1 = max(b1, b0 + 110) }
+        window?.setFrame(NSRect(x: a0, y: b0, width: a1 - a0, height: b1 - b0), display: true)
+        box.app.guides.show(lines)
     }
-    override func mouseUp(with event: NSEvent) { if grab != nil { box.saveFrame() }; grab = nil }
+    override func mouseUp(with event: NSEvent) {
+        if grab != nil { box.saveFrame() }
+        grab = nil
+        box.app.guides.hide()
+    }
     override func draw(_ dirtyRect: NSRect) {
         if !box.liquid {
             NSColor.white.withAlphaComponent(0.16).setStroke()
@@ -458,6 +472,58 @@ final class EdgeView: NSView {
 }
 
 // 滚动条一直用细的、浮在内容上面的那种，不占宽度；接着鼠标时系统默认会换成粗的
+// MARK: - 辅助线
+
+// 一条辅助线：从 a 到 b（屏幕坐标，左下角为原点）
+typealias Line = (a: CGPoint, b: CGPoint)
+
+// 每块屏幕一个透明窗口，鼠标点得穿，放在盒子上面，用来画黄色辅助线
+final class GuideView: NSView {
+    var lines: [Line] = []
+    override func draw(_ dirtyRect: NSRect) {
+        NSColor.systemYellow.setStroke()
+        for l in lines {
+            let p = NSBezierPath()
+            p.lineWidth = 1
+            p.move(to: l.a)
+            p.line(to: l.b)
+            p.stroke()
+        }
+    }
+}
+@MainActor
+final class Guides {
+    var windows: [NSPanel] = []
+    // 画这些线；level 是辅助线窗口的层，比盒子高一层
+    func show(_ lines: [Line]) {
+        let screens = NSScreen.screens
+        if windows.count != screens.count {
+            windows.forEach { $0.orderOut(nil) }
+            windows = screens.map { _ in
+                let w = NSPanel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+                w.isOpaque = false
+                w.backgroundColor = .clear
+                w.hasShadow = false
+                w.ignoresMouseEvents = true
+                w.collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle]
+                w.contentView = GuideView()
+                return w
+            }
+        }
+        let level = NSWindow.Level(rawValue: ((NSApp.delegate as? App)?.peeking == true ? NSWindow.Level.floating : deskLevel).rawValue + 1)
+        for (w, s) in zip(windows, screens) {
+            w.setFrame(s.frame, display: false)
+            w.level = level
+            let v = w.contentView as! GuideView
+            // 屏幕坐标 → 这块屏幕上窗口里的坐标
+            v.lines = lines.map { (CGPoint(x: $0.a.x - s.frame.minX, y: $0.a.y - s.frame.minY), CGPoint(x: $0.b.x - s.frame.minX, y: $0.b.y - s.frame.minY)) }
+            v.needsDisplay = true
+            if lines.isEmpty { w.orderOut(nil) } else { w.orderFrontRegardless() }
+        }
+    }
+    func hide() { windows.forEach { $0.orderOut(nil) } }
+}
+
 final class ThinScroll: NSScrollView {
     override var scrollerStyle: NSScroller.Style {
         get { .overlay }
@@ -1026,6 +1092,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
     var peeking = false
     // quickHidden：全部盒子是不是藏起来了；默认 false，每次打开程序都从 false 开始。双击桌面空白处 → 切换
     var quickHidden = false
+    let guides = Guides()
 
     func applicationDidFinishLaunching(_ n: Notification) {
         if let d = UserDefaults.standard.data(forKey: "saved"), let s = try? JSONDecoder().decode(Saved.self, from: d) { saved = s }
@@ -1165,6 +1232,113 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
             save(b.info)
         }
     }
+    // MARK: 辅助线和吸附
+
+    static let snapDistance: CGFloat = 6     // 离得不到 6 点就吸过去
+    // 除了 box 自己，屏幕上看得见的其他盒子现在的位置和大小
+    func otherFrames(_ box: Box) -> [NSRect] { boxes.values.filter { $0 !== box && $0.panel.isVisible }.map(\.panel.frame) }
+    // f 所在屏幕的可用区域（去掉菜单栏和程序坞）
+    func screenRect(_ f: NSRect) -> NSRect {
+        (NSScreen.screens.first { $0.frame.intersects(f) } ?? NSScreen.screens[0]).visibleFrame
+    }
+    // 一组候选的挪动距离里，挑绝对值最小、并且不超过 6 点的那个；一个都没有 → 0（不吸）
+    func nearest(_ ds: [CGFloat]) -> CGFloat { ds.filter { abs($0) <= App.snapDistance }.min { abs($0) < abs($1) } ?? 0 }
+    // 其他盒子两两之间已有的空隙：vertical = true 看上下摞着的（左右有重叠），false 看左右挨着的（上下有重叠）；只算 0 到 200 点之间的
+    func gaps(_ rs: [NSRect], vertical: Bool) -> [(g: CGFloat, a: NSRect, b: NSRect)] {
+        var out: [(CGFloat, NSRect, NSRect)] = []
+        for a in rs {
+            for b in rs where a != b {
+                if vertical, a.minX < b.maxX, b.minX < a.maxX, b.minY >= a.maxY, b.minY - a.maxY <= 200 { out.append((b.minY - a.maxY, a, b)) }
+                if !vertical, a.minY < b.maxY, b.minY < a.maxY, b.minX >= a.maxX, b.minX - a.maxX <= 200 { out.append((b.minX - a.maxX, a, b)) }
+            }
+        }
+        return out
+    }
+    // 拖着盒子挪到 f 这个位置时，吸附以后应该在哪里，以及要画的辅助线。按住 ⌘ → 不吸
+    //   对齐：box 的左边、中线、右边（上边、中线、下边）对上别的盒子或屏幕可用区域的左边、中线、右边（上边、中线、下边）
+    //   等间距：box 和旁边一个盒子之间的空隙，等于别的两个盒子之间已有的空隙
+    //   例："其他"和"图片"上下摞着、空隙 20 点；把"文档"拖到"图片"上面、空隙 23 点 → 吸成 20 点，两个空隙里各画一个黄色标记
+    func snapMove(_ box: Box, _ raw: NSRect) -> (NSRect, [Line]) {
+        if NSEvent.modifierFlags.contains(.command) { return (raw, []) }
+        let rs = otherFrames(box), scr = screenRect(raw)
+        let all = rs + [scr]
+        var f = raw
+        var dxs: [CGFloat] = [], dys: [CGFloat] = []
+        for r in all {
+            for a in [f.minX, f.midX, f.maxX] { for t in [r.minX, r.midX, r.maxX] { dxs.append(t - a) } }
+            for a in [f.minY, f.midY, f.maxY] { for t in [r.minY, r.midY, r.maxY] { dys.append(t - a) } }
+        }
+        let gx = gaps(rs, vertical: false), gy = gaps(rs, vertical: true)
+        for r in rs {
+            if r.minY < f.maxY && f.minY < r.maxY { for g in gx { dxs += [r.minX - g.g - f.maxX, r.maxX + g.g - f.minX] } }
+            if r.minX < f.maxX && f.minX < r.maxX { for g in gy { dys += [r.minY - g.g - f.maxY, r.maxY + g.g - f.minY] } }
+        }
+        f.origin.x += nearest(dxs)
+        f.origin.y += nearest(dys)
+        return (f, guideLines(f, rs, scr, gx, gy))
+    }
+    // 改大小拖到 f 时，吸附以后的大小和位置，以及要画的辅助线。按住 ⌘ → 不吸
+    //   动的那条边对上别的盒子或屏幕可用区域的边；或者宽、高等于别的盒子的宽、高
+    func snapResize(_ box: Box, _ raw: NSRect, left: Bool, right: Bool, bottom: Bool, top: Bool) -> (NSRect, [Line]) {
+        if NSEvent.modifierFlags.contains(.command) { return (raw, []) }
+        let rs = otherFrames(box), scr = screenRect(raw)
+        let all = rs + [scr]
+        var (x0, x1, y0, y1) = (raw.minX, raw.maxX, raw.minY, raw.maxY)
+        let xe = all.flatMap { [$0.minX, $0.maxX] }, ye = all.flatMap { [$0.minY, $0.maxY] }
+        if right { x1 += nearest(xe.map { $0 - x1 } + rs.map { x0 + $0.width - x1 }) }
+        if left { x0 += nearest(xe.map { $0 - x0 } + rs.map { x1 - $0.width - x0 }) }
+        if top { y1 += nearest(ye.map { $0 - y1 } + rs.map { y0 + $0.height - y1 }) }
+        if bottom { y0 += nearest(ye.map { $0 - y0 } + rs.map { y1 - $0.height - y0 }) }
+        let f = NSRect(x: x0, y: y0, width: x1 - x0, height: y1 - y0)
+        return (f, guideLines(f, rs, scr, [], []))
+    }
+    // 要画的辅助线：
+    //   f 的某条边或中线和别的盒子（或屏幕可用区域）的对上了 → 沿这条线画一条，从两个里靠外的一头画到另一头
+    //   f 和旁边盒子的空隙等于别的两个盒子之间的空隙 → 两个空隙中间各画一段，两头带短横
+    func guideLines(_ f: NSRect, _ rs: [NSRect], _ scr: NSRect, _ gx: [(g: CGFloat, a: NSRect, b: NSRect)], _ gy: [(g: CGFloat, a: NSRect, b: NSRect)]) -> [Line] {
+        var lines: [Line] = []
+        let same = { (a: CGFloat, b: CGFloat) in abs(a - b) < 0.5 }
+        for r in rs + [scr] {
+            for x in [r.minX, r.midX, r.maxX] where [f.minX, f.midX, f.maxX].contains(where: { same($0, x) }) {
+                lines.append((CGPoint(x: x, y: min(f.minY, r.minY)), CGPoint(x: x, y: max(f.maxY, r.maxY))))
+            }
+            for y in [r.minY, r.midY, r.maxY] where [f.minY, f.midY, f.maxY].contains(where: { same($0, y) }) {
+                lines.append((CGPoint(x: min(f.minX, r.minX), y: y), CGPoint(x: max(f.maxX, r.maxX), y: y)))
+            }
+        }
+        // 一段空隙的标记：上下空隙画竖线（x 在两个盒子左右重叠部分的中间），左右空隙画横线；两头各一小段短横
+        func mark(_ a: NSRect, _ b: NSRect, vertical: Bool) {
+            if vertical {
+                let x = (max(a.minX, b.minX) + min(a.maxX, b.maxX)) / 2
+                lines.append((CGPoint(x: x, y: a.maxY), CGPoint(x: x, y: b.minY)))
+                lines.append((CGPoint(x: x - 4, y: a.maxY), CGPoint(x: x + 4, y: a.maxY)))
+                lines.append((CGPoint(x: x - 4, y: b.minY), CGPoint(x: x + 4, y: b.minY)))
+            } else {
+                let y = (max(a.minY, b.minY) + min(a.maxY, b.maxY)) / 2
+                lines.append((CGPoint(x: a.maxX, y: y), CGPoint(x: b.minX, y: y)))
+                lines.append((CGPoint(x: a.maxX, y: y - 4), CGPoint(x: a.maxX, y: y + 4)))
+                lines.append((CGPoint(x: b.minX, y: y - 4), CGPoint(x: b.minX, y: y + 4)))
+            }
+        }
+        for r in rs {
+            if r.minX < f.maxX && f.minX < r.maxX {
+                let g = r.minY >= f.maxY ? r.minY - f.maxY : f.minY >= r.maxY ? f.minY - r.maxY : -1
+                if g > 0, let m = gy.first(where: { same($0.g, g) }) {
+                    if r.minY >= f.maxY { mark(f, r, vertical: true) } else { mark(r, f, vertical: true) }
+                    mark(m.a, m.b, vertical: true)
+                }
+            }
+            if r.minY < f.maxY && f.minY < r.maxY {
+                let g = r.minX >= f.maxX ? r.minX - f.maxX : f.minX >= r.maxX ? f.minX - r.maxX : -1
+                if g > 0, let m = gx.first(where: { same($0.g, g) }) {
+                    if r.minX >= f.maxX { mark(f, r, vertical: false) } else { mark(r, f, vertical: false) }
+                    mark(m.a, m.b, vertical: false)
+                }
+            }
+        }
+        return lines
+    }
+
     @objc func toggleQuickHide() { setQuickHidden(!quickHidden) }
     // 藏起来：全部盒子在 0.18 秒里淡出，再收走，桌面上什么都不显示（桌面图标照样藏着）
     // 显示：按现在的文件重新摆出来，再淡入

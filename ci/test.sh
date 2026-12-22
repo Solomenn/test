@@ -172,7 +172,7 @@ say "into 下载: in ~/Downloads $([ -f ~/Downloads/笔记.txt ] && echo yes), l
 
 # 改大小：拖"文档"的右下角
 P1=$(geo 文档); read X Y < <(at 文档 @corner); drag $X $Y $((X+40)) $((Y+40)); P2=$(geo 文档)
-say "resize 文档: $P1 -> $P2 (want 宽和高各多 40)"
+say "resize 文档: $P1 -> $P2 (want 宽和高各多 40；高吸成和最近使用一样的 210)"
 
 # ⌃⌥B：盒子放到所有窗口前面，再按一次放回去
 osascript -e 'tell application "Finder"
@@ -236,6 +236,14 @@ end tell'; sleep 2
 drag $(at 文档 新文件.md) 760 520 0.8; shot 17-drag-to-finder
 say "drag to Finder: in ~/Documents $([ -f ~/Documents/新文件.md ] && echo yes), left desktop $([ -e $D/新文件.md ] || echo yes), gone from 文档 $( [ "$(has 文档 新文件.md)" = no ] && echo yes) (want yes yes yes)"
 osascript -e 'tell application "Finder" to close every window'; sleep 1
+
+# 6. 辅助线：按住"文档"的标题往右挪 4 点、往下挪 3 点，停住截图（应该吸回原位，画出黄色辅助线），再松开
+G1=$(geo 文档); read X Y < <(at 文档 @title)
+$B/Mouse down $X $Y; for i in 1 2 3 4; do $B/Mouse move $((X+i)) $((Y+i*3/4)); done; sleep 0.8; shot 18-guides; $B/Mouse up $((X+4)) $((Y+3)); sleep 1
+say "nudge 文档 by 4,3: $G1 -> $(geo 文档) (want same 吸回原位)"
+# 拖着"文档"往右挪 60 点（附近没有可以对齐的东西）→ 不吸，挪 60
+read X Y < <(at 文档 @title); drag $X $Y $((X+60)) $Y; say "move 文档 right 60: $(geo 文档) (want x 加 60)"
+read X Y < <(at 文档 @title); drag $X $Y $((X-58)) $Y; say "move back 58: $(geo 文档) (want $G1 吸回)"
 
 # ===== 动画：放慢 8 倍，每隔 0.3 秒截一张 =====
 frames() { for i in $(seq 1 $2); do shot "anim-$1-$i"; sleep 0.3; done; }
