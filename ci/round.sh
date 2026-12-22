@@ -6,7 +6,9 @@ cd "$(dirname "$0")/.."
 # 上一轮留下的东西收走：退出程序，桌面图标恢复显示，设置清掉，上一轮的桌面文件和截图移到 /tmp/old-时间 里（不删除）
 osascript -e 'quit app id "com.solomenn.desktopboxes"' 2>/dev/null
 sleep 2
-pkill -x DesktopBoxes; pkill -x Snow; pkill -x TextEdit; pkill -x Preview; pkill -x Reminders
+pkill -x DesktopBoxes; pkill -x Snow
+# 上一轮可能误开的程序都关掉，免得窗口挡在桌面上
+for a in TextEdit Preview Reminders "System Settings" Calendar Notes Safari Mail Maps Photos Music; do pkill -x "$a"; done
 osascript -e 'tell application "Finder" to close every window' 2>/dev/null
 defaults write com.apple.WindowManager StandardHideDesktopIcons -bool false
 defaults delete com.apple.WindowManager EnableStandardClickToShowDesktop 2>/dev/null
