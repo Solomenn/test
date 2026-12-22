@@ -48,6 +48,7 @@ sleep 2; shot 00-before
 FILES=$(ls $D | wc -l | tr -d ' ')
 
 defaults write com.solomenn.desktopboxes dumpPath "$DUMP"
+defaults write com.solomenn.desktopboxes logKeys -bool true
 open /Applications/DesktopBoxes.app; sleep 6; shot 01-start
 say "running: $(pgrep -x DesktopBoxes | wc -l | tr -d ' ') processes (want 2: 主程序 + 守着它的小进程)"
 say "desktop icons hidden: $(hidden) (want 1)"
@@ -73,6 +74,8 @@ $B/Mouse key 36 0 0; sleep 0.8; shot 05-renaming
 say "front app while renaming file: $(lsappinfo info -only name $(lsappinfo front) 2>&1)"; typetext pen2; $B/Mouse key 36 0 0; sleep 1.5
 say "rename folder: $([ -d $D/pen2 ] && echo yes) $([ -d $D/pen ] && echo still-old) (want yes)"
 mv $D/简历.pdf $D/简历-新版.pdf; sleep 2
+log show --last 3m --predicate 'process == "DesktopBoxes" AND eventMessage CONTAINS "DesktopBoxes key"' --style compact > $S/keys.txt 2>&1
+say "keys seen by app: $(grep -c 'DesktopBoxes key' $S/keys.txt)"
 say "renamed outside, still in 面试: $(has 面试 简历-新版.pdf) (want yes)"
 
 $B/Mouse click $(at 图片 简历.png); sleep 0.5; $B/Mouse key 49 0 0; sleep 3; shot 06-quicklook; $B/Mouse key 49 0 0; sleep 1.5

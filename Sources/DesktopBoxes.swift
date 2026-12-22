@@ -264,6 +264,7 @@ final class FileList: NSCollectionView, QLPreviewPanelDataSource, QLPreviewPanel
         default: super.keyDown(with: event)
         }
     }
+    @objc func copy(_ sender: Any?) { box.copyFiles() }
     override func acceptsPreviewPanelControl(_ panel: QLPreviewPanel!) -> Bool { true }
     override func beginPreviewPanelControl(_ panel: QLPreviewPanel!) { panel.dataSource = self; panel.delegate = self }
     override func endPreviewPanelControl(_ panel: QLPreviewPanel!) { panel.dataSource = nil; panel.delegate = nil }
@@ -669,6 +670,14 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.delegate = self
         status.menu = menu
         Guard.start()
+        makeEditMenu()
+        // 测试用：设置里 logKeys = true 时，把程序收到的每个按键写进系统日志；平时没有这项设置，什么也不做
+        if UserDefaults.standard.bool(forKey: "logKeys") {
+            NSEvent.addLocalMonitorForEvents(matching: .keyDown) { e in
+                NSLog("DesktopBoxes key: code=%d chars=%@ window=%@ responder=%@", e.keyCode, e.characters ?? "", e.window?.className ?? "nil", String(describing: e.window?.firstResponder))
+                return e
+            }
+        }
         watch()
         startRecent()
         keepOnScreen()
@@ -682,6 +691,18 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
     }
     func applicationWillTerminate(_ n: Notification) { DesktopIcons.restore() }
+
+    // 程序不显示菜单栏菜单，但 ⌘X ⌘C ⌘V ⌘A ⌘Z 这些快捷键要靠"编辑"菜单才起作用（改名时粘贴、全选），所以建一个不显示出来的
+    func makeEditMenu() {
+        let main = NSMenu(), edit = NSMenu(title: "编辑")
+        let top = NSMenuItem()
+        top.submenu = edit
+        main.addItem(top)
+        for (t, a, k) in [("撤销", "undo:", "z"), ("剪切", "cut:", "x"), ("拷贝", "copy:", "c"), ("粘贴", "paste:", "v"), ("全选", "selectAll:", "a")] {
+            edit.addItem(NSMenuItem(title: t, action: Selector(a), keyEquivalent: k))
+        }
+        NSApp.mainMenu = main
+    }
 
     // MARK: 菜单栏
 
