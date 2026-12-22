@@ -19,7 +19,8 @@ defaults delete com.solomenn.desktopboxes 2>/dev/null
 OLD=/tmp/old-$(date +%s)
 mkdir -p "$OLD/Desktop"
 find ~/Desktop -mindepth 1 -maxdepth 1 -exec mv {} "$OLD/Desktop/" \;
-[ -e ~/Downloads/外面来的.txt ] && mv ~/Downloads/外面来的.txt "$OLD/"
+mkdir -p "$OLD/Downloads"
+find ~/Downloads -mindepth 1 -maxdepth 1 -exec mv {} "$OLD/Downloads/" \;
 [ -e /tmp/snow ] && mv /tmp/snow "$OLD/"
 [ -e shots ] && mv shots "$OLD/"
 mkdir -p shots

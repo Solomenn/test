@@ -1,5 +1,5 @@
 // 测试用：模拟鼠标
-// 用法：Mouse down x y / move x y / up x y / click x y / hover x y / dclick x y / rclick x y / mclick x y / scroll x y 行数 / key 键码 0 0 / ctrl 键码 0 0（按住 ⌃ 再按这个键）/ chord 键码 0 0（按住 ⌃⌥ 再按这个键）/ cmd 键码 0 0（按住 ⌘ 再按这个键）/ cmdshift 键码 0 0（按住 ⌘⇧ 再按这个键）
+// 用法：Mouse release 0 0（松开所有修饰键）/ down x y / move x y / up x y / click x y / hover x y / dclick x y / rclick x y / mclick x y / scroll x y 行数 / key 键码 0 0 / ctrl 键码 0 0（按住 ⌃ 再按这个键）/ chord 键码 0 0（按住 ⌃⌥ 再按这个键）/ cmd 键码 0 0（按住 ⌘ 再按这个键）/ cmdshift 键码 0 0（按住 ⌘⇧ 再按这个键）
 // （x、y 以主屏幕左上角为原点；scroll 的行数为负是往下滚）
 import CoreGraphics
 import Foundation
@@ -67,32 +67,46 @@ enum Main {
             CGEvent(keyboardEventSource: nil, virtualKey: code, keyDown: true)?.post(tap: .cghidEventTap)
             usleep(50_000)
             CGEvent(keyboardEventSource: nil, virtualKey: code, keyDown: false)?.post(tap: .cghidEventTap)
-        case "cmd", "cmdshift":     // 按住 ⌘（cmdshift：⌘⇧）再按键码 a[2] 那个键
+        case "cmd", "cmdshift", "ctrl", "chord":
+            // 先按下修饰键，再按这个键，最后松开修饰键；不发"松开"的话，系统会一直以为修饰键还按着，之后打的字都会变成快捷键
+            //   cmd：⌘    cmdshift：⌘⇧    ctrl：⌃    chord：⌃⌥
             let code = CGKeyCode(a[2])!
+            let mods: [(CGKeyCode, CGEventFlags)] = ["cmd": [(55, .maskCommand)], "cmdshift": [(55, .maskCommand), (56, .maskShift)],
+                                                    "ctrl": [(59, .maskControl)], "chord": [(59, .maskControl), (58, .maskAlternate)]][a[1]]!
+            var flags: CGEventFlags = []
+            for (m, f) in mods {
+                flags.insert(f)
+                let e = CGEvent(keyboardEventSource: nil, virtualKey: m, keyDown: true)
+                e?.type = .flagsChanged
+                e?.flags = flags
+                e?.post(tap: .cghidEventTap)
+                usleep(30_000)
+            }
+            var keyFlags = flags
+            // 方向键（键码 123 到 126）：真键盘按下时还带着 fn 和数字键盘两个标记，照样带上
+            if (123...126).contains(code) { keyFlags.formUnion([.maskSecondaryFn, .maskNumericPad]) }
             for down in [true, false] {
                 let e = CGEvent(keyboardEventSource: nil, virtualKey: code, keyDown: down)
-                e?.flags = a[1] == "cmd" ? .maskCommand : [.maskCommand, .maskShift]
+                e?.flags = keyFlags
                 e?.post(tap: .cghidEventTap)
                 usleep(50_000)
             }
-        case "ctrl":    // 按住 ⌃ 再按键码 a[2] 那个键（⌃→ ⌃← 是切换桌面）
-            let code = CGKeyCode(a[2])!
-            for down in [true, false] {
-                let e = CGEvent(keyboardEventSource: nil, virtualKey: code, keyDown: down)
-                e?.flags = [.maskControl]
-                if (123...126).contains(code) { e?.flags.formUnion([.maskSecondaryFn, .maskNumericPad]) }
+            for (m, f) in mods.reversed() {
+                flags.remove(f)
+                let e = CGEvent(keyboardEventSource: nil, virtualKey: m, keyDown: false)
+                e?.type = .flagsChanged
+                e?.flags = flags
                 e?.post(tap: .cghidEventTap)
-                usleep(50_000)
+                usleep(30_000)
             }
-        case "chord":   // 按住 ⌃⌥ 再按键码 a[2] 那个键
-            let code = CGKeyCode(a[2])!
-            for down in [true, false] {
-                let e = CGEvent(keyboardEventSource: nil, virtualKey: code, keyDown: down)
-                e?.flags = [.maskControl, .maskAlternate]
-                // 方向键（键码 123 到 126）：真键盘按下时还带着 fn 和数字键盘两个标记，照样带上
-                if (123...126).contains(code) { e?.flags.formUnion([.maskSecondaryFn, .maskNumericPad]) }
+        case "release":
+            // 把 ⌘ ⇧ ⌥ ⌃ 都发一次"松开"，清掉之前留下的"还按着"
+            for m: CGKeyCode in [55, 56, 58, 59] {
+                let e = CGEvent(keyboardEventSource: nil, virtualKey: m, keyDown: false)
+                e?.type = .flagsChanged
+                e?.flags = []
                 e?.post(tap: .cghidEventTap)
-                usleep(50_000)
+                usleep(30_000)
             }
         default:
             break

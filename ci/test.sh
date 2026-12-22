@@ -31,6 +31,10 @@ print(*[f\"{b['x']:.0f},{b['y']:.0f} {b['w']:.0f}x{b['h']:.0f}\" for b in json.l
 drag() { $B/Mouse down $1 $2; for i in 1 2 3 4 5 6 7 8 9 10; do $B/Mouse move $(( $1 + ($3-$1)*i/10 )) $(( $2 + ($4-$2)*i/10 )); done; sleep ${5:-0.4}; $B/Mouse up $3 $4; sleep 1.2; }
 hidden() { defaults read com.apple.WindowManager StandardHideDesktopIcons 2>/dev/null || echo 0; }
 
+# 输入文字：像键盘一样逐字输入
+typetext() { $B/Mouse type "$1"; sleep 0.3; }
+$B/Mouse release 0 0
+
 # 桌面：和用户截图一样的文件和文件夹，再加一张"截图.png"
 mkdir -p $D ~/Downloads
 for f in testvir 手写代码练习 limestart-extension snow-evening "neelnanda-thoughtmemo (1)" "neelnanda-thoughtmemo (2)" neelnanda-thoughtmemo 附件 面试文稿 QuickRecProjects 语音转文字 pen else; do mkdir -p "$D/$f"; done
@@ -121,6 +125,15 @@ say "after ⌃⌥B: level $(box 文档 level) (want 3)"
 $B/Mouse chord 11 0 0; sleep 1.5; shot 07c-unpeek
 say "after ⌃⌥B again: level $(box 文档 level) (want 3 以下)"
 osascript -e 'tell application "Finder" to close every window'; sleep 1
+
+# 改名：选中"pen"，回车，输入 pen2，回车 → 文件夹改名；再右键"其他"以外的盒子标题 → 新建盒子 → 输入"项目"
+$B/Mouse click $(at 文件夹 pen); sleep 0.8; $B/Mouse key 36 0 0; sleep 0.8; typetext pen2; shot 10-renaming; $B/Mouse key 36 0 0; sleep 1.5
+say "rename pen -> pen2: $([ -d $D/pen2 ] && echo yes) (want yes)"
+read X Y < <(at 文件夹 @title); $B/Mouse rclick $X $Y; sleep 1
+$B/Mouse click $((X+40)) $((Y+11+24*6+10)); sleep 1.5; typetext 项目; shot 11-new-box; $B/Mouse key 36 0 0; sleep 1.5
+say "new box 项目: $(geo 项目) (want a position)"
+drag $(at 文件夹 limestart-extension) $(at 项目 @blank); shot 12-into-new-box
+say "limestart-extension in 项目: $(has 项目 limestart-extension), still on desktop $([ -d $D/limestart-extension ] && echo yes) (want yes yes)"
 
 # 程序被强制结束 → 桌面图标回来；再打开 → 设置都在
 kill -9 $(ps -axo pid,args | grep "$EXE" | grep -v guard | grep -v grep | awk '{print $1}'); sleep 6
