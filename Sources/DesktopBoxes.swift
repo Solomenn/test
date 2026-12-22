@@ -32,7 +32,8 @@ func animTime(_ t: Double) -> Double {
         panels.forEach { $0.animator().alphaValue = 1 }
     }
 }
-let cornerRadius: CGFloat = 14
+// 圆角：展开时 18 点；收起时只剩 32 点高的标题，圆角取一半（16 点），两头是半圆，像一颗胶囊
+let cornerRadius: CGFloat = 18
 // 盒子平时所在的层：桌面图标那一层 + 3，在桌面图标上面、普通窗口下面
 let deskLevel = NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.desktopIconWindow)) + 3)
 
@@ -330,24 +331,31 @@ final class TitleBar: NSView {
     weak var box: Box!
     let label = NSTextField(labelWithString: "")
     let viewButton = NSButton()
+    let count = NSTextField(labelWithString: "")   // 收起时显示盒子里有几个文件
     var grab: (mouse: NSPoint, origin: NSPoint)?
     override init(frame: NSRect) {
         super.init(frame: frame)
-        label.font = .systemFont(ofSize: 13, weight: .semibold)
-        label.textColor = .white
+        label.font = .systemFont(ofSize: 12.5, weight: .semibold)
+        label.textColor = NSColor.white.withAlphaComponent(0.92)
         label.lineBreakMode = .byTruncatingTail
+        count.font = .monospacedDigitSystemFont(ofSize: 12, weight: .medium)
+        count.textColor = NSColor.white.withAlphaComponent(0.5)
+        count.alignment = .right
         viewButton.isBordered = false
         viewButton.imagePosition = .imageOnly
-        viewButton.contentTintColor = NSColor.white.withAlphaComponent(0.65)
+        viewButton.contentTintColor = NSColor.white.withAlphaComponent(0.7)
+        viewButton.alphaValue = 0
         addSubview(label)
+        addSubview(count)
         addSubview(viewButton)
         registerForDraggedTypes([.fileURL])
     }
     required init?(coder: NSCoder) { fatalError() }
     override func layout() {
         super.layout()
-        viewButton.frame = NSRect(x: bounds.width - 30, y: (bounds.height - 20) / 2, width: 20, height: 20)
-        label.frame = NSRect(x: 12, y: (bounds.height - 18) / 2, width: bounds.width - 48, height: 18)
+        viewButton.frame = NSRect(x: bounds.width - 32, y: (bounds.height - 20) / 2, width: 20, height: 20)
+        count.frame = NSRect(x: bounds.width - 60, y: (bounds.height - 16) / 2, width: 44, height: 16)
+        label.frame = NSRect(x: 16, y: (bounds.height - 17) / 2, width: bounds.width - 70, height: 17)
     }
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
     override func hitTest(_ point: NSPoint) -> NSView? {
@@ -374,7 +382,8 @@ final class TitleBar: NSView {
 }
 
 // 盖在盒子最上面的一层，做三件事：
-//   画边框，没锁定时在右下角画两道斜线，提示这里可以拖
+//   没有液态玻璃（macOS 26 以前）时画一圈细边框；液态玻璃自己有亮边，不画
+//   鼠标在盒子上、盒子展开、没锁定时，在右下角画两道斜线，提示这里可以拖
 //   边缘 6 点宽的一圈（右下角放宽到 20 点）：拖它改大小，中间的点击都让给下面的内容。
 //     右下角要放宽：盒子是圆角，最角落是透明的，点击会穿过去，所以要能在圆角里面一点的地方拖
 //   鼠标进出盒子时告诉盒子（自动收起要用）
@@ -397,8 +406,8 @@ final class EdgeView: NSView {
         trackingAreas.forEach { removeTrackingArea($0) }
         addTrackingArea(NSTrackingArea(rect: .zero, options: [.mouseEnteredAndExited, .activeAlways, .inVisibleRect], owner: self, userInfo: nil))
     }
-    override func mouseEntered(with event: NSEvent) { box.hover(true) }
-    override func mouseExited(with event: NSEvent) { box.hover(false) }
+    override func mouseEntered(with event: NSEvent) { box.setHot(true); box.hover(true) }
+    override func mouseExited(with event: NSEvent) { box.setHot(false); box.hover(false) }
     override func mouseDown(with event: NSEvent) {
         let e = edges(convert(event.locationInWindow, from: nil))
         grab = (NSEvent.mouseLocation, window!.frame, e.0, e.1, e.2, e.3)
@@ -417,12 +426,15 @@ final class EdgeView: NSView {
     }
     override func mouseUp(with event: NSEvent) { if grab != nil { box.saveFrame() }; grab = nil }
     override func draw(_ dirtyRect: NSRect) {
-        NSColor.white.withAlphaComponent(0.16).setStroke()
-        let border = NSBezierPath(roundedRect: bounds.insetBy(dx: 0.5, dy: 0.5), xRadius: cornerRadius, yRadius: cornerRadius)
-        border.lineWidth = 1
-        border.stroke()
-        guard !box.folded, box.info.locked != true else { return }
-        NSColor.white.withAlphaComponent(0.35).setStroke()
+        if !box.liquid {
+            NSColor.white.withAlphaComponent(0.16).setStroke()
+            let r = box.folded ? titleHeight / 2 : cornerRadius
+            let border = NSBezierPath(roundedRect: bounds.insetBy(dx: 0.5, dy: 0.5), xRadius: r, yRadius: r)
+            border.lineWidth = 1
+            border.stroke()
+        }
+        guard box.hot, !box.folded, box.info.locked != true else { return }
+        NSColor.white.withAlphaComponent(0.3).setStroke()
         for d in [5.0, 9.0] {
             let p = NSBezierPath()
             p.move(to: NSPoint(x: bounds.width - 5 - d, y: 5))
@@ -466,8 +478,12 @@ final class Box: NSObject, NSCollectionViewDataSource, NSCollectionViewDelegateF
     var info: BoxInfo
     unowned let app: App
     let panel: BoxPanel
-    let glass = NSVisualEffectView()
-    let tint = NSView()
+    let glass: NSView            // 盒子的底：macOS 26 起是液态玻璃（和程序坞一样），之前是磨砂玻璃
+    let content: NSView          // 盒子里的东西都放在这里面，铺满整个盒子
+    let tint = NSView()          // 磨砂玻璃上的底色（液态玻璃用它自己的 tintColor，不用这个）
+    var liquid: Bool { if #available(macOS 26.0, *) { return true } else { return false } }
+    // hot：鼠标是不是在盒子上；默认 false。在上面时，切换按钮和右下角的斜线淡入
+    var hot = false
     let title = TitleBar()
     let list = FileList()
     let scroll = ThinScroll()
@@ -490,6 +506,22 @@ final class Box: NSObject, NSCollectionViewDataSource, NSCollectionViewDelegateF
         self.info = info
         self.app = app
         panel = BoxPanel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+        let c = NSView()
+        content = c
+        if #available(macOS 26.0, *) {
+            let g = NSGlassEffectView()
+            g.cornerRadius = cornerRadius
+            g.contentView = c
+            glass = g
+        } else {
+            let v = NSVisualEffectView()
+            v.material = .hudWindow
+            v.blendingMode = .behindWindow
+            v.state = .active
+            v.maskImage = roundedMask()
+            v.addSubview(c)
+            glass = v
+        }
         super.init()
         panel.isOpaque = false
         panel.backgroundColor = .clear
@@ -501,11 +533,6 @@ final class Box: NSObject, NSCollectionViewDataSource, NSCollectionViewDelegateF
         panel.collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle]
         panel.delegate = self
 
-        // 磨砂玻璃：把盒子后面的壁纸模糊以后透出来
-        glass.material = .hudWindow
-        glass.blendingMode = .behindWindow
-        glass.state = .active
-        glass.maskImage = roundedMask()
         panel.contentView = glass
         tint.wantsLayer = true
         tint.layer?.cornerRadius = cornerRadius
@@ -537,7 +564,7 @@ final class Box: NSObject, NSCollectionViewDataSource, NSCollectionViewDelegateF
         scroll.hasVerticalScroller = true
         scroll.autohidesScrollers = true
         edge.box = self
-        [tint, scroll, title, edge].forEach { glass.addSubview($0) }
+        [tint, scroll, title, edge].forEach { content.addSubview($0) }
         applyLook()
         applyFrame()
     }
@@ -547,7 +574,11 @@ final class Box: NSObject, NSCollectionViewDataSource, NSCollectionViewDelegateF
     // 底色和切换按钮的图标跟着设置走
     func applyLook() {
         let c = colors.first { $0.0 == info.color }?.1
-        tint.layer?.backgroundColor = c?.withAlphaComponent(0.22).cgColor
+        if #available(macOS 26.0, *), let g = glass as? NSGlassEffectView {
+            g.tintColor = c?.withAlphaComponent(0.4)
+        } else {
+            tint.layer?.backgroundColor = c?.withAlphaComponent(0.22).cgColor
+        }
         // 按钮显示"点了会变成什么"：现在是列表 → 显示格子；现在是图标 → 显示列表
         title.viewButton.image = NSImage(systemSymbolName: mode == .list ? "square.grid.2x2" : "list.bullet", accessibilityDescription: mode == .list ? "图标" : "列表")
         title.viewButton.toolTip = mode == .list ? "用图标显示" : "用列表显示"
@@ -592,6 +623,12 @@ final class Box: NSObject, NSCollectionViewDataSource, NSCollectionViewDelegateF
     }
     func arrange() {
         guard let b = panel.contentView?.bounds else { return }
+        let fold = b.height <= titleHeight + 1
+        content.frame = b
+        if #available(macOS 26.0, *), let g = glass as? NSGlassEffectView { g.cornerRadius = fold ? titleHeight / 2 : cornerRadius }
+        tint.layer?.cornerRadius = fold ? titleHeight / 2 : cornerRadius
+        // 收起时标题右边显示文件个数；展开时不显示（看得见文件）
+        title.count.stringValue = fold && !entries.isEmpty ? "\(entries.count)" : ""
         tint.frame = b
         edge.frame = b
         edge.needsDisplay = true
@@ -614,6 +651,17 @@ final class Box: NSObject, NSCollectionViewDataSource, NSCollectionViewDelegateF
         app.save(info)
     }
 
+    // 鼠标进出盒子：切换按钮在 0.15 秒里淡入淡出；右下角的斜线跟着出现或消失
+    func setHot(_ v: Bool) {
+        guard hot != v else { return }
+        hot = v
+        NSAnimationContext.runAnimationGroup { c in
+            c.duration = animTime(0.15)
+            title.viewButton.animator().alphaValue = v ? 1 : 0
+        }
+        edge.needsDisplay = true
+    }
+
     // MARK: 自动收起
 
     // 鼠标进了盒子：展开，再每 0.3 秒看一次鼠标还在不在盒子上（盒子展开后尺寸变了，系统不一定会再告诉"鼠标离开"）
@@ -631,6 +679,7 @@ final class Box: NSObject, NSCollectionViewDataSource, NSCollectionViewDelegateF
                 guard away >= 2 else { return }
                 t.invalidate()
                 self.hovering = false
+                self.setHot(false)
                 self.applyFrame(animated: true)
             }
         }
@@ -660,6 +709,7 @@ final class Box: NSObject, NSCollectionViewDataSource, NSCollectionViewDelegateF
         let keep = Set(list.picked)
         entries = new
         list.reloadData()
+        arrange()
         list.selectionIndexPaths = Set(new.indices.filter { keep.contains(new[$0].url) }.map { IndexPath(item: $0, section: 0) })
     }
     func collectionView(_ c: NSCollectionView, numberOfItemsInSection s: Int) -> Int { entries.count }

@@ -88,6 +88,10 @@ say "double click the empty part of the menu bar: boxes $(nboxes) (want $N0)"
 say "double click a file in a box: boxes $(nboxes) (want $N0), front app $(lsappinfo info -only name $(lsappinfo front) | sed 's/.*=//')"
 osascript -e 'tell application "Preview" to quit' -e 'tell application "Reminders" to quit' 2>/dev/null; sleep 1
 
+# 鼠标移到"面试"盒子上 → 切换按钮和右下角斜线淡入（截图看样子）
+$B/Mouse hover $(at 面试 @blank); sleep 1; shot 01e-hover-look
+$B/Mouse hover 520 740; sleep 1
+
 # 标题右边的按钮：列表 → 图标 → 列表
 $B/Mouse click $(at 文档 @button); sleep 1.2; shot 02-icon-view
 say "文档 after button: $(box 文档 view) (want icon)"
