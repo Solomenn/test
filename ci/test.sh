@@ -115,11 +115,13 @@ say "图片 after mouse left: folded $(box 图片 folded) (want True)"
 
 # 右键菜单 → 展开方式 → 第 n 项（1 一直展开，2 鼠标移上去时展开，3 点击标题展开）：
 #   "展开方式"是菜单第四项，在点击处往下 11 + 24×3 点；鼠标停在上面，子菜单在右边打开，第 n 项和它同高再往下 24×(n−1) 点
+#   子菜单在右边放不下时（盒子靠屏幕右边），macOS 把它开在左边
 foldmode() { read X Y < <(at $1 @title); $B/Mouse rclick $X $Y; sleep 1; $B/Mouse hover $((X+30)) $((Y+83)); sleep 0.8
-  $B/Mouse hover $((X+150)) $((Y+83)); sleep 0.3; $B/Mouse hover $((X+250)) $((Y+83+24*($2-1))); sleep 0.4; $B/Mouse click $((X+250)) $((Y+83+24*($2-1))); sleep 1.2; }
+  if [ $((X+340)) -gt 1024 ]; then MID=$((X-10)); SX=$((X-80)); else MID=$((X+150)); SX=$((X+250)); fi
+  $B/Mouse hover $MID $((Y+83)); sleep 0.3; $B/Mouse hover $SX $((Y+83+24*($2-1))); sleep 0.4; shot "fold-menu-$1-$2"; $B/Mouse click $SX $((Y+83+24*($2-1))); sleep 1.2; }
 
 # 从右键菜单把"文件夹"盒子换成"鼠标移上去时展开"
-foldmode 文件夹 2; shot 04c0-fold-menu
+foldmode 文件夹 2
 say "文件夹 right after turning on 自动收起 (mouse still on it): folded $(box 文件夹 folded) (want False)"
 $B/Mouse hover 520 740; sleep 1.8; shot 04c-menu-auto-away
 say "文件夹 after mouse left: folded $(box 文件夹 folded) (want True)"

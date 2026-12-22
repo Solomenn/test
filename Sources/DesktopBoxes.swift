@@ -388,7 +388,7 @@ final class TitleBar: NSView {
     override func mouseUp(with event: NSEvent) {
         guard grab != nil else { return }
         grab = nil
-        if moved { box.saveFrame() } else if box.info.clickFold == true && event.clickCount == 1 { box.toggleCollapsed() }
+        if moved { box.saveFrame() } else if box.info.clickFold == true && event.clickCount < 2 { box.toggleCollapsed() }
     }
     override func menu(for event: NSEvent) -> NSMenu? { window?.makeKey(); return box.boxMenu() }
     override func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation { box.dragOver(); return [] }
