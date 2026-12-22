@@ -21,8 +21,9 @@ defaults delete com.solomenn.desktopboxes 2>/dev/null
 OLD=/tmp/old-$(date +%s)
 mkdir -p "$OLD/Desktop"
 find ~/Desktop -mindepth 1 -maxdepth 1 -exec mv {} "$OLD/Desktop/" \;
-mkdir -p "$OLD/Downloads"
-find ~/Downloads -mindepth 1 -maxdepth 1 -exec mv {} "$OLD/Downloads/" \;
+for d in Downloads Documents; do mkdir -p "$OLD/$d"; find ~/$d -mindepth 1 -maxdepth 1 -exec mv {} "$OLD/$d/" \; ; done
+# 重启访达：关掉上一轮可能留下的提示框（例如"要不要替换同名文件"）
+killall Finder; sleep 3
 [ -e /tmp/snow ] && mv /tmp/snow "$OLD/"
 [ -e shots ] && mv shots "$OLD/"
 mkdir -p shots
