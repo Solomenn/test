@@ -92,7 +92,7 @@ enum Guard {
     }
     static func run(_ pid: pid_t) {
         let q = kqueue()
-        var ev = kevent(ident: UInt(pid), filter: Int16(EVFILT_PROC), flags: UInt16(EV_ADD), fflags: UInt32(bitPattern: NOTE_EXIT), data: 0, udata: nil)
+        var ev = kevent(ident: UInt(pid), filter: Int16(EVFILT_PROC), flags: UInt16(EV_ADD), fflags: NOTE_EXIT, data: 0, udata: nil)
         var out = ev
         // 登记失败（主程序已经结束了）→ 直接往下走
         if kevent(q, &ev, 1, nil, 0, nil) == 0 { while kevent(q, nil, 0, &out, 1, nil) < 0 && errno == EINTR {} }
@@ -106,17 +106,17 @@ enum Guard {
 @MainActor
 enum Thumbs {
     static let cache = NSCache<NSString, NSImage>()
-    static func key(_ e: Entry) -> NSString { "\(e.url.path)|\(e.modified.timeIntervalSince1970)" as NSString }
+    static func key(_ e: Entry) -> String { "\(e.url.path)|\(e.modified.timeIntervalSince1970)" }
     // 先给系统图标；是图片或 PDF 这类有内容的文件，再在后台生成缩略图，好了以后调用 done
     static func load(_ e: Entry, done: @escaping (NSImage) -> Void) -> NSImage {
-        if let img = cache.object(forKey: key(e)) { return img }
+        if let img = cache.object(forKey: key(e) as NSString) { return img }
         let icon = NSWorkspace.shared.icon(forFile: e.url.path)
         if e.kind == .image || e.url.pathExtension.lowercased() == "pdf" {
             let k = key(e)
             let r = QLThumbnailGenerator.Request(fileAt: e.url, size: CGSize(width: 48, height: 48), scale: 2, representationTypes: .thumbnail)
             QLThumbnailGenerator.shared.generateBestRepresentation(for: r) { rep, _ in
                 guard let img = rep?.nsImage else { return }
-                DispatchQueue.main.async { cache.setObject(img, forKey: k); done(img) }
+                DispatchQueue.main.async { cache.setObject(img, forKey: k as NSString); done(img) }
             }
         }
         return icon
