@@ -1256,7 +1256,8 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
     // 拖着盒子挪到 f 这个位置时，吸附以后应该在哪里，以及要画的辅助线。按住 ⌘ → 不吸
     //   对齐：box 的左边、中线、右边（上边、中线、下边）对上别的盒子或屏幕可用区域的左边、中线、右边（上边、中线、下边）
-    //   等间距：box 和旁边一个盒子之间的空隙，等于别的两个盒子之间已有的空隙
+    //   等间距：box 和紧挨着的那个盒子之间的空隙，等于别的两个盒子之间已有的空隙
+    //   两种都够得着时，对齐优先：先看对齐，对不上任何边或中线，才看等间距
     //   例："其他"和"图片"上下摞着、空隙 20 点；把"文档"拖到"图片"上面、空隙 23 点 → 吸成 20 点，两个空隙里各画一个黄色标记
     func snapMove(_ box: Box, _ raw: NSRect) -> (NSRect, [Line]) {
         if NSEvent.modifierFlags.contains(.command) { return (raw, []) }
@@ -1269,12 +1270,26 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
             for a in [f.minY, f.midY, f.maxY] { for t in [r.minY, r.midY, r.maxY] { dys.append(t - a) } }
         }
         let gx = gaps(rs, vertical: false), gy = gaps(rs, vertical: true)
-        for r in rs {
-            if r.minY < f.maxY && f.minY < r.maxY { for g in gx { dxs += [r.minX - g.g - f.maxX, r.maxX + g.g - f.minX] } }
-            if r.minX < f.maxX && f.minX < r.maxX { for g in gy { dys += [r.minY - g.g - f.maxY, r.maxY + g.g - f.minY] } }
+        // 紧挨着的盒子：左右方向看上下有重叠的，取左边最近的一个、右边最近的一个；上下方向同理
+        let sideBySide = rs.filter { $0.minY < f.maxY && f.minY < $0.maxY }
+        let stacked = rs.filter { $0.minX < f.maxX && f.minX < $0.maxX }
+        let leftN = sideBySide.filter { $0.maxX <= f.minX + App.snapDistance }.max { $0.maxX < $1.maxX }
+        let rightN = sideBySide.filter { $0.minX >= f.maxX - App.snapDistance }.min { $0.minX < $1.minX }
+        let belowN = stacked.filter { $0.maxY <= f.minY + App.snapDistance }.max { $0.maxY < $1.maxY }
+        let aboveN = stacked.filter { $0.minY >= f.maxY - App.snapDistance }.min { $0.minY < $1.minY }
+        var gdx: [CGFloat] = [], gdy: [CGFloat] = []
+        for g in gx {
+            if let n = leftN { gdx.append(n.maxX + g.g - f.minX) }
+            if let n = rightN { gdx.append(n.minX - g.g - f.maxX) }
         }
-        f.origin.x += nearest(dxs)
-        f.origin.y += nearest(dys)
+        for g in gy {
+            if let n = belowN { gdy.append(n.maxY + g.g - f.minY) }
+            if let n = aboveN { gdy.append(n.minY - g.g - f.maxY) }
+        }
+        // 先对齐；对不上（nearest 给 0 并且没有正好对上的）再等间距
+        let canAlign = { (ds: [CGFloat]) in ds.contains { abs($0) <= App.snapDistance } }
+        f.origin.x += canAlign(dxs) ? nearest(dxs) : nearest(gdx)
+        f.origin.y += canAlign(dys) ? nearest(dys) : nearest(gdy)
         return (f, guideLines(f, rs, scr, gx, gy))
     }
     // 改大小拖到 f 时，吸附以后的大小和位置，以及要画的辅助线。按住 ⌘ → 不吸
