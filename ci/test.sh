@@ -33,7 +33,13 @@ mkdir -p $D ~/Downloads
 for f in testvir 手写代码练习 limestart-extension snow-evening "neelnanda-thoughtmemo (1)" "neelnanda-thoughtmemo (2)" neelnanda-thoughtmemo 附件 面试文稿 QuickRecProjects 语音转文字 pen else; do mkdir -p "$D/$f"; done
 echo hello > $D/笔记.txt
 for f in 代码-模型结构 ACM输入输出 手写代码汇总 QA-第三周整理 简历; do cupsfilter $D/笔记.txt > "$D/$f.pdf" 2>/dev/null; done
-cp /System/Library/CoreServices/DefaultDesktop.heic /tmp/w.heic 2>/dev/null
+python3 -c "
+import struct,zlib
+W,H=1024,768
+rows=b''.join(b'\0'+b''.join(bytes((60+x*90//W,80+y*90//H,110+(x*y)%50)) for x in range(W)) for y in range(H))
+c=lambda k,d: struct.pack('>I',len(d))+k+d+struct.pack('>I',zlib.crc32(k+d))
+open('/tmp/w.png','wb').write(b'\x89PNG\r\n\x1a\n'+c(b'IHDR',struct.pack('>IIBBBBB',W,H,8,2,0,0,0))+c(b'IDAT',zlib.compress(rows))+c(b'IEND',b''))"
+osascript -e 'tell application "System Events" to set picture of every desktop to "/tmp/w.png"'
 screencapture -x $D/简历.png; cp $D/简历.png $D/简历头像.png
 echo x > ~/Downloads/外面来的.txt
 sleep 2; shot 00-before
@@ -87,11 +93,18 @@ set current view of w to icon view
 set bounds of w to {20, 420, 330, 700}
 end tell' ; sleep 2; shot 10-finder
 osascript -e 'tell application "Finder" to set position of item "外面来的.txt" of (path to downloads folder) to {150, 90}'; sleep 1.5; shot 11-finder
-P=$(osascript -e 'tell application "System Events" to tell process "Finder" to get position of (first image of (entire contents of front window) whose name contains "外面")' 2>&1); echo "$P"
+drag 355 562 $(at 文件夹 @blank); shot 11b-from-finder
+say "dragged from Finder: on desktop $([ -f $D/外面来的.txt ] && echo yes), left Downloads $([ -e ~/Downloads/外面来的.txt ] || echo yes), in box $(has 文件夹 外面来的.txt) (want yes yes yes)"
 
 U=$(ps -o time= -p $(pgrep -x DesktopBoxes | head -1)); sleep 20; say "cpu time: $U -> $(ps -o time= -p $(pgrep -x DesktopBoxes | head -1)) after 20 s idle; memory $(ps -o rss= -p $(pgrep -x DesktopBoxes | head -1)) KB"
 
 osascript -e 'tell application "Finder" to close every window'
+# 和用户的雪花程序一起运行：雪在盒子后面，双击空白处以后盒子还在、还能点
+( cd /tmp && git clone -q --depth 1 https://github.com/Solomenn/snow-background snow && bash snow/app/build.sh ) ; SNOW=$(find /tmp/snow -name Snow.app -maxdepth 4 | head -1); echo "$SNOW"
+open "$SNOW"; sleep 8; shot 15-snow
+$B/Mouse dclick 130 200; sleep 2.5; shot 16-snow-cover
+$B/Mouse click $(at 文件夹 testvir); sleep 1; shot 17-snow-click
+$B/Mouse dclick 130 200; sleep 2; pkill -x Snow; sleep 1
 kill -9 $(ps -axo pid,args | grep "$EXE" | grep -v guard | grep -v grep | awk '{print $1}'); sleep 6
 say "after crash: desktop icons hidden $(hidden) (want 0)"; shot 12-after-crash
 open /Applications/DesktopBoxes.app; sleep 5
@@ -100,6 +113,6 @@ osascript -e 'quit app id "com.solomenn.desktopboxes"'; sleep 3
 say "after quit: hidden $(hidden), processes $(pgrep -x DesktopBoxes | wc -l | tr -d ' ') (want 0 0 之后小进程也退出)"
 sleep 3; say "guard left: $(pgrep -x DesktopBoxes | wc -l | tr -d ' ') (want 0)"
 shot 14-after-quit
-say "files: $FILES at start, $(ls $D | wc -l | tr -d ' ') now (want same)"
+say "files: $FILES at start, $(ls $D | wc -l | tr -d ' ') now (want 多 1 个：从访达拖来的)"
 cp ~/Library/Logs/DiagnosticReports/DesktopBoxes* $S/ 2>/dev/null
 log show --last 6m --predicate 'process == "DesktopBoxes"' --style compact 2>/dev/null | grep -iE "error|fault|exception" | head -60 > $S/app-log.txt

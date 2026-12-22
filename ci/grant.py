@@ -7,6 +7,7 @@ import time
 
 root = sys.argv[1]
 clients = [
+    "com.solomenn.snow",
     "com.solomenn.desktopboxes",
     "/Applications/DesktopBoxes.app/Contents/MacOS/DesktopBoxes",
     f"{root}/build/DesktopBoxes.app/Contents/MacOS/DesktopBoxes",

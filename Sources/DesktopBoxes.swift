@@ -155,13 +155,30 @@ class FileCell: NSCollectionViewItem {
         label.font = .systemFont(ofSize: 11.5)
         label.alignment = .center
         label.maximumNumberOfLines = 2
-        label.lineBreakMode = .byCharWrapping
-        label.cell?.truncatesLastVisibleLine = true
+        label.lineBreakMode = .byWordWrapping
+    }
+    // 名字两行放不下时，省略中间、留住开头和结尾，不然"xxx (1)"和"xxx (2)"看起来一样
+    //   例：neelnanda-thoughtmemo (2) → neelnanda-…tmemo (2)
+    func fit(_ name: String, width: CGFloat) -> String {
+        let ok = { (t: String) -> Bool in
+            let r = (t as NSString).boundingRect(with: NSSize(width: width - 5, height: 1000), options: [.usesLineFragmentOrigin], attributes: [.font: self.label.font!])
+            return r.height <= 31
+        }
+        if ok(name) { return name }
+        let c = Array(name)
+        var keep = c.count - 1
+        while keep > 4 {
+            let t = String(c.prefix(keep - keep / 2)) + "…" + String(c.suffix(keep / 2))
+            if ok(t) { return t }
+            keep -= 1
+        }
+        return name
     }
     func show(_ e: Entry) {
         entry = e
         label.stringValue = e.name
         view.toolTip = e.name
+        view.needsLayout = true
         icon.image = Thumbs.load(e) { [weak self] img in if self?.entry == e { self?.icon.image = img } }
     }
     override func viewDidLayout() {
@@ -170,6 +187,7 @@ class FileCell: NSCollectionViewItem {
         back.frame = b.insetBy(dx: 2, dy: 2)
         icon.frame = NSRect(x: (b.width - 48) / 2, y: b.height - 56, width: 48, height: 48)
         label.frame = NSRect(x: 4, y: 4, width: b.width - 8, height: 32)
+        if let e = entry, !label.isEditable { label.stringValue = fit(e.name, width: b.width - 8) }
     }
     override var isSelected: Bool {
         didSet { back.layer?.backgroundColor = isSelected ? NSColor.white.withAlphaComponent(0.22).cgColor : nil }
@@ -199,6 +217,7 @@ final class RecentCell: FileCell {
     }
     override func viewDidLayout() {
         super.viewDidLayout()
+        if let e = entry { label.stringValue = e.name }
         let b = view.bounds
         back.frame = b.insetBy(dx: 2, dy: 1)
         icon.frame = NSRect(x: 8, y: (b.height - 20) / 2, width: 20, height: 20)
@@ -282,6 +301,58 @@ final class TitleBar: NSView {
     override func menu(for event: NSEvent) -> NSMenu? { window?.makeKey(); return box.boxMenu() }
 }
 
+// 滚动条一直用细的、浮在内容上面的那种，不占宽度；接着鼠标时系统默认会换成粗的
+final class ThinScroll: NSScrollView {
+    override var scrollerStyle: NSScroller.Style {
+        get { .overlay }
+        set { super.scrollerStyle = .overlay }
+    }
+}
+
+// 盖在盒子最上面的一层，只管边缘 6 点宽的一圈：拖它改大小，中间的点击都让给下面的内容
+//   右下角画两道斜线，提示这里可以拖
+final class EdgeView: NSView {
+    weak var box: Box!
+    var grab: (mouse: NSPoint, frame: NSRect, left: Bool, right: Bool, top: Bool, bottom: Bool)?
+    func edges(_ p: NSPoint) -> (Bool, Bool, Bool, Bool) {
+        // 四个角放宽到 14 点，容易点中
+        let b = bounds, corner = p.x > b.width - 14 && p.y < 14
+        return (p.x < 6, p.x > b.width - 6 || corner, p.y > b.height - 6, p.y < 6 || corner)
+    }
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+    override func hitTest(_ point: NSPoint) -> NSView? {
+        let e = edges(convert(point, from: superview))
+        return !box.info.collapsed && bounds.contains(convert(point, from: superview)) && (e.0 || e.1 || e.2 || e.3) ? self : nil
+    }
+    override func mouseDown(with event: NSEvent) {
+        let e = edges(convert(event.locationInWindow, from: nil))
+        grab = (NSEvent.mouseLocation, window!.frame, e.0, e.1, e.2, e.3)
+    }
+    // 拖哪条边就动哪条边，对边不动；边的位置取 10 的整数倍；最小 180 × 110
+    override func mouseDragged(with event: NSEvent) {
+        guard let g = grab else { return }
+        let m = NSEvent.mouseLocation, dx = m.x - g.mouse.x, dy = m.y - g.mouse.y
+        let snap = { (v: CGFloat) in (v / 10).rounded() * 10 }
+        var (x0, x1, y0, y1) = (g.frame.minX, g.frame.maxX, g.frame.minY, g.frame.maxY)
+        if g.left { x0 = min(snap(x0 + dx), x1 - 180) }
+        if g.right { x1 = max(snap(x1 + dx), x0 + 180) }
+        if g.bottom { y0 = min(snap(y0 + dy), y1 - 110) }
+        if g.top { y1 = max(snap(y1 + dy), y0 + 110) }
+        window?.setFrame(NSRect(x: x0, y: y0, width: x1 - x0, height: y1 - y0), display: true)
+    }
+    override func mouseUp(with event: NSEvent) { if grab != nil { box.saveFrame() }; grab = nil }
+    override func draw(_ dirtyRect: NSRect) {
+        guard !box.info.collapsed else { return }
+        NSColor.white.withAlphaComponent(0.35).setStroke()
+        for d in [5.0, 9.0] {
+            let p = NSBezierPath()
+            p.move(to: NSPoint(x: bounds.width - 5 - d, y: 5))
+            p.line(to: NSPoint(x: bounds.width - 5, y: 5 + d))
+            p.stroke()
+        }
+    }
+}
+
 final class BoxPanel: NSPanel {
     override var canBecomeKey: Bool { true }
     // 不让系统自动把盒子推到菜单栏下面或别的位置，盒子放哪儿由用户定
@@ -297,7 +368,8 @@ final class Box: NSObject, NSCollectionViewDataSource, NSCollectionViewDelegateF
     let panel: BoxPanel
     let title = TitleBar()
     let list = FileList()
-    let scroll = NSScrollView()
+    let scroll = ThinScroll()
+    let edge = EdgeView()
     var entries: [Entry] = []
     var renaming: FileCell?      // 正在改名的那一格；默认 nil
     var cancelled = false        // 改名时按了 Esc → true，这次改名不算
@@ -305,7 +377,7 @@ final class Box: NSObject, NSCollectionViewDataSource, NSCollectionViewDelegateF
     init(_ info: BoxInfo, app: App) {
         self.info = info
         self.app = app
-        panel = BoxPanel(contentRect: .zero, styleMask: [.borderless, .resizable, .nonactivatingPanel], backing: .buffered, defer: false)
+        panel = BoxPanel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
         super.init()
         panel.isOpaque = false
         panel.backgroundColor = .clear
@@ -354,6 +426,8 @@ final class Box: NSObject, NSCollectionViewDataSource, NSCollectionViewDelegateF
         scroll.autohidesScrollers = true
         root.addSubview(scroll)
         root.addSubview(title)
+        edge.box = self
+        root.addSubview(edge)
         applyFrame()
         arrange()
     }
@@ -363,20 +437,19 @@ final class Box: NSObject, NSCollectionViewDataSource, NSCollectionViewDelegateF
     func applyFrame() {
         let top = info.y + info.h
         let h = info.collapsed ? Double(titleHeight) : info.h
-        panel.minSize = NSSize(width: 180, height: info.collapsed ? titleHeight : 110)
-        panel.maxSize = NSSize(width: 4000, height: info.collapsed ? titleHeight : 4000)
         scroll.isHidden = info.collapsed
         panel.setFrame(NSRect(x: info.x, y: top - h, width: info.w, height: h), display: true)
         arrange()
     }
     func arrange() {
         guard let b = panel.contentView?.bounds else { return }
+        edge.frame = b
+        edge.needsDisplay = true
         title.frame = NSRect(x: 0, y: b.height - titleHeight, width: b.width, height: titleHeight)
         scroll.frame = NSRect(x: 6, y: 6, width: max(0, b.width - 12), height: max(0, b.height - titleHeight - 6))
         list.collectionViewLayout?.invalidateLayout()
     }
     func windowDidResize(_ n: Notification) { arrange() }
-    func windowDidEndLiveResize(_ n: Notification) { saveFrame() }
     func saveFrame() {
         let f = panel.frame
         info.x = f.minX
@@ -495,7 +568,7 @@ final class Box: NSObject, NSCollectionViewDataSource, NSCollectionViewDelegateF
     @objc func moveTo(_ s: NSMenuItem) {
         if let b = app.saved.boxes.first(where: { $0.id == s.representedObject as? String }) { app.put(list.picked, into: b, copy: false) }
     }
-    @objc func open() { list.picked.forEach { NSWorkspace.shared.open($0) } }
+    @objc func open() { list.picked.forEach { NSWorkspace.shared.open($0) }; app.restartSoon() }
     @objc func reveal() { NSWorkspace.shared.activateFileViewerSelecting(list.picked) }
     @objc func copyFiles() {
         NSPasteboard.general.clearContents()
@@ -571,6 +644,8 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
     var watcher: DispatchSourceFileSystemObject?
     var pending: DispatchWorkItem?
     let query = NSMetadataQuery()
+    var recent: [Entry] = []     // 上一次查到的最近使用的文件；还没查完时是空的
+    var recentWork: DispatchWorkItem?
     // on：现在是不是用盒子显示桌面；默认 true。菜单栏里取消勾选 → false：盒子收走，桌面图标回来
     var on = true
     var readable = true          // 能不能读桌面文件夹；用户没允许时 false，这时不藏桌面图标
@@ -739,7 +814,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
             if !saved.boxes.contains(where: { $0.id == id }) { id = Kind.other.rawValue }
             groups[id, default: []].append(Entry(url: u, name: FileManager.default.displayName(atPath: u.path), kind: k, modified: r?.contentModificationDate ?? .distantPast))
         }
-        groups[Kind.recent.rawValue] = recentEntries()
+        groups[Kind.recent.rawValue] = recent.filter { FileManager.default.fileExists(atPath: $0.url.path) }
         for info in saved.boxes {
             let list = (groups[info.id] ?? [])
             let box = boxes[info.id] ?? Box(info, app: self)
@@ -811,13 +886,25 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
     func startRecent() {
         query.searchScopes = [NSMetadataQueryUserHomeScope]
         query.sortDescriptors = [NSSortDescriptor(key: "kMDItemLastUsedDate", ascending: false)]
-        query.notificationBatchingInterval = 1
-        for name in [NSNotification.Name.NSMetadataQueryDidFinishGathering, .NSMetadataQueryDidUpdate] {
-            NotificationCenter.default.addObserver(forName: name, object: query, queue: .main) { [weak self] _ in
-                MainActor.assumeIsolated { self?.refreshSoon() }
+        NotificationCenter.default.addObserver(forName: .NSMetadataQueryDidFinishGathering, object: query, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                self.query.stop()
+                self.recent = self.recentEntries()
+                self.refresh()
             }
         }
+        // "上次打开时间"变了 Spotlight 不会通知，所以每次有程序切到最前面，过 2 秒重新查一次（打开文件总会切换程序）
+        NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.restartSoon() }
+        }
         restartRecent()
+    }
+    func restartSoon() {
+        recentWork?.cancel()
+        let w = DispatchWorkItem { [weak self] in MainActor.assumeIsolated { self?.restartRecent() } }
+        recentWork = w
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2, execute: w)
     }
     func restartRecent() {
         query.stop()
@@ -826,8 +913,6 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
     // 最多 30 个，最近打开的排最前；不要文件夹、程序、资源库里的文件、隐藏文件和已经不在了的文件
     func recentEntries() -> [Entry] {
-        query.disableUpdates()
-        defer { query.enableUpdates() }
         var out: [Entry] = []
         let library = NSHomeDirectory() + "/Library/"
         for i in 0..<query.resultCount {
