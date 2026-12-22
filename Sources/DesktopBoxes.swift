@@ -883,9 +883,10 @@ final class Box: NSObject, NSCollectionViewDataSource, NSCollectionViewDelegateF
         panel.makeFirstResponder(f)
         f.currentEditor()?.selectedRange = select
     }
-    // 正在改名（盒子名或文件名）时，本程序不在最前面了（用户点了别处）→ 和访达一样，当作改完，保存新名字
+    // 正在改名（盒子名或文件名）时，用户点了别处（本程序不在最前面了，或者在别的程序里按下了鼠标）→ 和访达一样，当作改完，保存新名字
     func endEditing() {
-        if title.label.isEditable || renaming != nil { panel.makeFirstResponder(list) }
+        if title.label.isEditable { finish(title.label) } else if let c = renaming { finish(c.label) } else { return }
+        panel.makeFirstResponder(list)
     }
     @objc func renameBox() { edit(title.label, text: info.name, select: NSRange(location: 0, length: (info.name as NSString).length)) }
     @objc func renameFile() {
@@ -903,8 +904,14 @@ final class Box: NSObject, NSCollectionViewDataSource, NSCollectionViewDelegateF
         return false
     }
     func controlTextDidEndEditing(_ n: Notification) {
-        guard let f = n.object as? NSTextField, f.isEditable else { return }
-        let text = f.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let f = n.object as? NSTextField else { return }
+        finish(f)
+    }
+    // 结束改名：输入框里现在的文字就是新名字（按了 Esc → 不改），输入框变回普通的名字
+    //   输入框已经不在编辑（已经结束过一次）→ 什么也不做
+    func finish(_ f: NSTextField) {
+        guard f.isEditable else { return }
+        let text = (f.currentEditor()?.string ?? f.stringValue).trimmingCharacters(in: .whitespacesAndNewlines)
         f.isEditable = false
         f.isSelectable = false
         f.drawsBackground = false
@@ -1010,26 +1017,40 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     // MARK: 双击桌面空白处：隐藏或显示全部盒子
 
-    // 用户在别的程序上按下鼠标左键（本程序自己的盒子收不到这个通知）→ 是双击，并且在桌面空白处 → 切换
+    // 用户在别的程序上按下鼠标左键（本程序自己的盒子收不到这个通知）：
+    //   先把正在改的名字算改完（点了别处）
+    //   再看是不是双击：系统标了"第二下"；或者和上一次按下相隔不超过系统设定的双击间隔、位置相差不到 5 点
+    //     （有的情况下系统给的"第二下"标记会丢，所以自己也算一次）
+    //   是双击、并且在桌面空白处 → 隐藏或显示全部盒子
+    //   算成一次双击以后，忘掉这次按下，免得第三下又和第二下凑成一次双击
+    var lastDown: (time: TimeInterval, p: NSPoint)?
     func watchDoubleClick() {
         NSEvent.addGlobalMonitorForEvents(matching: .leftMouseDown) { [weak self] e in
             let p = NSEvent.mouseLocation
-            App.debug("click count=\(e.clickCount) at \(p)")
-            guard e.clickCount == 2 else { return }
             MainActor.assumeIsolated {
-                guard let self, self.onEmptyDesktop(p) else { return }
+                guard let self else { return }
+                self.boxes.values.forEach { $0.endEditing() }
+                var double = e.clickCount == 2
+                if let l = self.lastDown, e.timestamp - l.time <= NSEvent.doubleClickInterval, hypot(p.x - l.p.x, p.y - l.p.y) <= 5 { double = true }
+                self.lastDown = double ? nil : (e.timestamp, p)
+                App.debug("click count=\(e.clickCount) double=\(double) at \(p)")
+                guard double, self.onEmptyDesktop(p) else { return }
                 self.setQuickHidden(!self.quickHidden)
             }
         }
     }
     // 位置 p（左下角为原点）是不是桌面空白处：
     //   p 在屏幕可用区域（去掉菜单栏和程序坞以后的那块）外面 → 点的是菜单栏或程序坞 → 不是
-    //   在里面 → 从最上面往下找第一个盖住这一点的窗口：
-    //     找到的是普通窗口（层级 0 或以上）→ 不是
-    //     找到的是桌面图标那一层或壁纸（层级小于 0），或者一个也没有 → 是
-    //     找的时候跳过：本程序自己的盒子、完全透明的窗口、雪花程序的窗口（铺满屏幕，但鼠标点得穿）、
-    //       程序坞自己层级 0 以上的窗口（程序坞有一个铺满整个屏幕的透明窗口，可用区域里点到的不是程序坞）
-    //   例：双击访达窗口里的文件 → 最上面是访达窗口，层级 0 → 不是；双击桌面上没有盒子的地方 → 最上面是桌面那一层 → 是
+    //   在里面 → 从最上面往下，一个一个看盖住这一点的窗口：
+    //     本程序自己的盒子、完全透明的窗口 → 跳过
+    //     桌面图标那一层或壁纸（层级小于 0）→ 是空白处
+    //     普通程序（程序坞里有图标的，例如访达、Safari）的窗口 → 不是
+    //     后台程序（没有程序坞图标的，例如程序坞本身、雪花、各种悬浮小工具）的窗口：
+    //       铺满整个屏幕 → 这是看不见的透明窗口，鼠标点得穿 → 跳过
+    //       没铺满 → 是它的小窗口或弹出的列表 → 不是
+    //   都看完了也没碰到 → 是
+    //   例：双击访达窗口里的文件 → 不是；双击桌面上没有盒子的地方 → 是；
+    //       某个悬浮工具在屏幕上铺了一层透明窗口，再双击桌面没有盒子的地方 → 跳过那层，还是是
     func onEmptyDesktop(_ p: NSPoint) -> Bool {
         guard let top = NSScreen.screens.first?.frame.maxY,
               let screen = NSScreen.screens.first(where: { NSMouseInRect(p, $0.frame, false) }), NSMouseInRect(p, screen.visibleFrame, false),
@@ -1039,11 +1060,13 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
             guard let b = w[kCGWindowBounds as String] as? NSDictionary, let rect = CGRect(dictionaryRepresentation: b), rect.contains(q) else { continue }
             let pid = (w[kCGWindowOwnerPID as String] as? NSNumber)?.int32Value ?? 0
             if pid == getpid() || ((w[kCGWindowAlpha as String] as? NSNumber)?.doubleValue ?? 1) == 0 { continue }
-            let owner = NSRunningApplication(processIdentifier: pid)?.bundleIdentifier
             let layer = (w[kCGWindowLayer as String] as? NSNumber)?.intValue ?? 0
-            if owner == "com.solomenn.snow" || (owner == "com.apple.dock" && layer >= 0) { continue }
-            App.debug("top window owner=\((w[kCGWindowOwnerName as String] as? String) ?? "?") layer=\((w[kCGWindowLayer as String] as? NSNumber) ?? -1) bounds=\(rect)")
-            return layer < 0
+            let owner = (w[kCGWindowOwnerName as String] as? String) ?? "?"
+            if layer < 0 { App.debug("desktop under click: \(owner) layer \(layer)"); return true }
+            let regular = NSRunningApplication(processIdentifier: pid)?.activationPolicy == .regular
+            let fullScreen = rect.width >= screen.frame.width - 1 && rect.height >= screen.frame.height - 40
+            App.debug("window under click: \(owner) layer \(layer) regular \(regular) fullScreen \(fullScreen) \(rect)")
+            if regular || !fullScreen { return false }
         }
         return true
     }

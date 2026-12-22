@@ -12,6 +12,7 @@ clients = [
     "/Applications/DesktopBoxes.app/Contents/MacOS/DesktopBoxes",
     f"{root}/build/DesktopBoxes.app/Contents/MacOS/DesktopBoxes",
     f"{root}/build/Mouse",
+    f"{root}/build/Overlay",
     "/bin/bash",
     "/bin/sh",
     "/usr/sbin/screencapture",

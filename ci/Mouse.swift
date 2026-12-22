@@ -45,6 +45,10 @@ enum Main {
                     usleep(40_000)
                 }
             }
+        case "dclick2":
+            // 双击，但不标"第一下/第二下"，两下相隔 0.15 秒（模拟系统给的标记丢了的情况）
+            post(.mouseMoved); usleep(150_000)
+            for _ in 1...2 { post(.leftMouseDown); usleep(40_000); post(.leftMouseUp); usleep(150_000) }
         case "hover":
             post(.mouseMoved)
         case "rclick":

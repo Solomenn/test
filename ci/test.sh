@@ -182,6 +182,15 @@ $B/Mouse chord 11 0 0; sleep 1.5; shot 15-peek-after-hide
 say "hidden then ⌃⌥B: boxes $(nboxes) level $(box 文档 level) (want $N 3)"
 $B/Mouse chord 11 0 0; sleep 1.5
 
+# 3b. 有个后台小工具在屏幕上铺了一层看不见的透明窗口：双击桌面空白处照样能隐藏；
+#     再用一次不带"第二下"标记的双击（两下相隔 0.15 秒）显示回来
+$B/Overlay & OVL=$!; sleep 2
+$B/Mouse dclick 474 600; sleep 1.5
+say "with a full-screen overlay: double click hides: boxes $(nboxes) (want 0)"
+$B/Mouse dclick2 474 600; sleep 1.5
+say "double click without click count shows: boxes $(nboxes) (want $N)"
+kill $OVL; sleep 1
+
 # 4. 改文件名改到一半，单击桌面空白处 → 和访达一样，算改完
 $B/Mouse click $(at 文件夹 else); sleep 0.8; $B/Mouse key 36 0 0; sleep 0.8; typetext else2; sleep 0.3
 $B/Mouse click 474 600; sleep 1.5; shot 16-rename-click-away

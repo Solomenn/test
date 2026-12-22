@@ -12,3 +12,4 @@ lipo -create -output "$APP/Contents/MacOS/DesktopBoxes" build/arch-arm64 build/a
 cp Info.plist "$APP/Contents/Info.plist"
 codesign --force --deep -s - --identifier com.solomenn.desktopboxes "$APP"
 swiftc -O -parse-as-library ci/Mouse.swift -o build/Mouse
+swiftc -O -parse-as-library ci/Overlay.swift -o build/Overlay
