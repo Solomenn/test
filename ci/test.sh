@@ -27,6 +27,8 @@ import json,sys
 print(*[f\"{b['x']:.0f},{b['y']:.0f} {b['w']:.0f}x{b['h']:.0f}\" for b in json.load(open('$DUMP')) if b['name']=='$1'])"; }
 drag() { # x1 y1 x2 y2
   $B/Mouse down $1 $2; for i in 1 2 3 4 5 6 7 8 9 10; do $B/Mouse move $(( $1 + ($3-$1)*i/10 )) $(( $2 + ($4-$2)*i/10 )); done; sleep 0.4; $B/Mouse up $3 $4; sleep 1.2; }
+# 输入文字：放进剪贴板再按 ⌘V 粘贴（逐字发 Unicode 按键在这台测试 Mac 上跑过几轮后会失灵）
+typetext() { printf %s "$1" | pbcopy; sleep 0.3; $B/Mouse cmd 9 0 0; sleep 0.3; }
 hidden() { defaults read com.apple.WindowManager StandardHideDesktopIcons 2>/dev/null || echo 0; }
 
 mkdir -p $D ~/Downloads
@@ -59,7 +61,7 @@ say "front app before: $(lsappinfo info -only name $(lsappinfo front) 2>&1)"
 $B/Mouse rclick $(at 文档 @title); sleep 1; shot 02-box-menu
 $B/Mouse key 125 0 0; $B/Mouse key 36 0 0; sleep 1.5
 say "front app while renaming box: $(lsappinfo info -only name $(lsappinfo front) 2>&1)"
-$B/Mouse type 面试; sleep 0.5; shot 03-new-box; $B/Mouse key 36 0 0; sleep 1
+typetext 面试; sleep 0.5; shot 03-new-box; $B/Mouse key 36 0 0; sleep 1
 say "new box: $(geo 面试) (want a position)"
 
 drag $(at 文档 简历.pdf) $(at 面试 @blank)
@@ -68,7 +70,7 @@ say "dragged: $(has 面试 简历.pdf) $(has 面试 面试文稿) (want yes yes)
 
 $B/Mouse click $(at 文件夹 pen); sleep 1
 $B/Mouse key 36 0 0; sleep 0.8; shot 05-renaming
-say "front app while renaming file: $(lsappinfo info -only name $(lsappinfo front) 2>&1)"; $B/Mouse type pen2; $B/Mouse key 36 0 0; sleep 1.5
+say "front app while renaming file: $(lsappinfo info -only name $(lsappinfo front) 2>&1)"; typetext pen2; $B/Mouse key 36 0 0; sleep 1.5
 say "rename folder: $([ -d $D/pen2 ] && echo yes) $([ -d $D/pen ] && echo still-old) (want yes)"
 mv $D/简历.pdf $D/简历-新版.pdf; sleep 2
 say "renamed outside, still in 面试: $(has 面试 简历-新版.pdf) (want yes)"

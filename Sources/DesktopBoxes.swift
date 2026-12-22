@@ -72,8 +72,7 @@ enum DesktopIcons {
     static func hide() {
         let d = UserDefaults.standard
         if !hidden { d.set(true, forKey: "iconsHiddenByUs"); set(hideKey, true) }
-        // 对照实验：暂时不改"点按墙纸以显示桌面"
-        // if read(clickKey, default: true) { d.set(true, forKey: "clickOffByUs"); set(clickKey, false) }
+        if read(clickKey, default: true) { d.set(true, forKey: "clickOffByUs"); set(clickKey, false) }
     }
     static func restore() {
         let d = UserDefaults.standard
