@@ -130,7 +130,7 @@ osascript -e 'tell application "Finder" to close every window'; sleep 1
 $B/Mouse click $(at 文件夹 pen); sleep 0.8; $B/Mouse key 36 0 0; sleep 0.8; typetext pen2; shot 10-renaming; $B/Mouse key 36 0 0; sleep 1.5
 say "rename pen -> pen2: $([ -d $D/pen2 ] && echo yes) (want yes)"
 read X Y < <(at 文件夹 @title); $B/Mouse rclick $X $Y; sleep 1
-$B/Mouse click $((X+40)) $((Y+11+24*6+10)); sleep 1.5; typetext 项目; shot 11-new-box; $B/Mouse key 36 0 0; sleep 1.5
+$B/Mouse click $((X+40)) $((Y+11+24*4+35)); sleep 1.5; typetext 项目; shot 11-new-box; $B/Mouse key 36 0 0; sleep 1.5
 say "new box 项目: $(geo 项目) (want a position)"
 drag $(at 文件夹 limestart-extension) $(at 项目 @blank); shot 12-into-new-box
 say "limestart-extension in 项目: $(has 项目 limestart-extension), still on desktop $([ -d $D/limestart-extension ] && echo yes) (want yes yes)"
