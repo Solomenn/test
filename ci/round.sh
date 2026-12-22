@@ -10,6 +10,9 @@ pkill -x DesktopBoxes; pkill -x Snow; pkill -x TextEdit; pkill -x Preview
 osascript -e 'tell application "Finder" to close every window' 2>/dev/null
 defaults write com.apple.WindowManager StandardHideDesktopIcons -bool false
 defaults delete com.apple.WindowManager EnableStandardClickToShowDesktop 2>/dev/null
+# 重启管桌面的 WindowManager：上一轮点过壁纸时，它会一直停在"显示桌面项目"的状态，键盘输入会被它抢走
+killall WindowManager 2>/dev/null
+sleep 4
 defaults delete com.solomenn.desktopboxes 2>/dev/null
 OLD=/tmp/old-$(date +%s)
 mkdir -p "$OLD/Desktop"
