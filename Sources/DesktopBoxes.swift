@@ -954,8 +954,9 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
     // 用户在别的程序上按下鼠标左键（本程序自己的盒子收不到这个通知）→ 是双击，并且在桌面空白处 → 切换
     func watchDoubleClick() {
         NSEvent.addGlobalMonitorForEvents(matching: .leftMouseDown) { [weak self] e in
-            guard e.clickCount == 2 else { return }
             let p = NSEvent.mouseLocation
+            NSLog("DesktopBoxes click: count=%d at %@", e.clickCount, NSStringFromPoint(p))
+            guard e.clickCount == 2 else { return }
             MainActor.assumeIsolated {
                 guard let self, self.onEmptyDesktop(p) else { return }
                 self.setQuickHidden(!self.quickHidden)
@@ -976,6 +977,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
             let pid = (w[kCGWindowOwnerPID as String] as? NSNumber)?.int32Value ?? 0
             if pid == getpid() || ((w[kCGWindowAlpha as String] as? NSNumber)?.doubleValue ?? 1) == 0 { continue }
             if NSRunningApplication(processIdentifier: pid)?.bundleIdentifier == "com.solomenn.snow" { continue }
+            NSLog("DesktopBoxes top window: owner=%@ layer=%@ bounds=%@", (w[kCGWindowOwnerName as String] as? String) ?? "?", (w[kCGWindowLayer as String] as? NSNumber) ?? -1, NSStringFromRect(rect))
             return ((w[kCGWindowLayer as String] as? NSNumber)?.intValue ?? 0) < 0
         }
         return true

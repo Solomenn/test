@@ -78,6 +78,7 @@ say "图片 folded at start: $(box 图片 folded), height $(box 图片 h) (want 
 nboxes() { python3 -c "import json; print(len(json.load(open('$DUMP'))))"; }
 N0=$(nboxes); $B/Mouse dclick 474 600; sleep 1.5; shot 01b-quick-hidden
 say "double click empty desktop: boxes $N0 -> $(nboxes) (want 0)"
+log show --last 1m --predicate 'process == "DesktopBoxes" AND eventMessage CONTAINS "DesktopBoxes "' --style compact 2>&1 | grep -E "click|top window" | tee -a $S/result.txt
 $B/Mouse dclick 474 600; sleep 1.5; shot 01c-quick-shown
 say "double click again: boxes $(nboxes) (want $N0)"
 $B/Mouse dclick $(at 面试 简历.pdf); sleep 3; shot 01d-dclick-file
