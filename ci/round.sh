@@ -11,6 +11,8 @@ osascript -e 'tell application "Finder" to close every window' 2>/dev/null
 defaults write com.apple.WindowManager StandardHideDesktopIcons -bool false
 defaults delete com.apple.WindowManager EnableStandardClickToShowDesktop 2>/dev/null
 # 重启管桌面的 WindowManager：上一轮点过壁纸时，它会一直停在"显示桌面项目"的状态，键盘输入会被它抢走
+# 这台测试 Mac 默认开着"降低透明度"，磨砂玻璃会被画成实心色；关掉它，截图才是用户 Mac 上的样子
+defaults write com.apple.universalaccess reduceTransparency -bool false
 killall WindowManager 2>/dev/null
 sleep 4
 defaults delete com.solomenn.desktopboxes 2>/dev/null

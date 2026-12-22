@@ -547,6 +547,7 @@ final class Box: NSObject, NSCollectionViewDataSource, NSCollectionViewDelegateF
         scroll.isHidden = folded
         panel.setFrame(NSRect(x: info.x, y: top - h, width: info.w, height: h), display: true)
         arrange()
+        app.dump()
     }
     func arrange() {
         guard let b = panel.contentView?.bounds else { return }
