@@ -51,6 +51,7 @@ cp /tmp/w.png $D/简历.png; cp /tmp/w.png $D/简历头像.png; cp /tmp/w.png $D
 # 修改时间：ACM 最早，笔记居中，代码-模型结构最新（测按修改时间排序）
 touch -t 202612010900 $D/ACM输入输出.pdf; touch -t 202612100900 $D/笔记.txt; touch -t 202612200900 $D/代码-模型结构.pdf
 echo x > ~/Downloads/外面来的.txt
+( cd /tmp && echo z > z.txt && zip -q $D/压缩包.zip z.txt )
 sleep 2; shot 00-before
 
 # 盒子设置（屏幕 1024×768，坐标从屏幕左下角算）
@@ -59,7 +60,7 @@ import json,os
 def b(i,n,k,x,y,w,h,**o): return dict(id=i,name=n,kind=k,x=x,y=y,w=w,h=h,collapsed=False,**o)
 s=dict(boxes=[b("recent","最近使用","recent",664,520,340,210), b("folder","文件夹","folder",664,100,340,400),
   b("document","文档","document",304,560,340,170), b("image","图片","image",304,330,340,210,autoCollapse=True),
-  b("other","其他","other",304,100,340,200),
+  b("other","其他","other",304,40,340,240,autoCollapse=True),
   b("interview","面试","custom",20,450,264,280,rules=["简历","QA","手写代码"],color="蓝"),
   b("downloads","下载","portal",20,110,264,320,path=os.path.expanduser("~/Downloads"),view="icon",locked=True)], assign={}, inode={})
 open("/tmp/saved.hex","w").write(json.dumps(s,ensure_ascii=False).encode().hex())
@@ -160,6 +161,50 @@ $B/Mouse click $((X+40)) $((Y+11+24*4+35)); sleep 1.5; typetext 项目; shot 11-
 say "new box 项目: $(geo 项目) (want a position)"
 drag $(at 文件夹 limestart-extension) $(at 项目 @blank); shot 12-into-new-box
 say "limestart-extension in 项目: $(has 项目 limestart-extension), still on desktop $([ -d $D/limestart-extension ] && echo yes) (want yes yes)"
+
+# ===== 几段完整的用户操作 =====
+# 1. "其他"放在屏幕底部附近、开着自动收起：鼠标移上去展开 → 整个盒子要在屏幕可用区域里（往上挪），移开后回到原位
+G0=$(geo 其他); $B/Mouse hover $(at 其他 @title); sleep 1.2; shot 13-bottom-box-open
+say "bottom auto box: folded $(box 其他 folded), in screen $(box 其他 inScreen), $G0 -> $(geo 其他) (want False True, moved up)"
+$B/Mouse hover 520 740; sleep 1.8
+say "bottom auto box after mouse left: $(geo 其他) (want $G0)"
+
+# 2. 隐藏全部盒子 → 这时桌面上多了一个文件 → 再双击显示：盒子都回来，新文件在"文档"里
+N=$(nboxes); $B/Mouse dclick 474 600; sleep 1.5
+echo hi > $D/新文件.md; sleep 2
+say "hidden, new file arrived: boxes $(nboxes) (want 0)"
+$B/Mouse dclick 474 600; sleep 1.5; shot 14-shown-with-new-file
+say "shown again: boxes $(nboxes) (want $N), 文档 has 新文件.md $(has 文档 新文件.md) (want yes)"
+
+# 3. 隐藏全部盒子 → 按 ⌃⌥B：盒子回来并且放到最前面；再按一次放回桌面
+$B/Mouse dclick 474 600; sleep 1.5
+$B/Mouse chord 11 0 0; sleep 1.5; shot 15-peek-after-hide
+say "hidden then ⌃⌥B: boxes $(nboxes) level $(box 文档 level) (want $N 3)"
+$B/Mouse chord 11 0 0; sleep 1.5
+
+# 4. 改文件名改到一半，单击桌面空白处 → 和访达一样，算改完
+$B/Mouse click $(at 文件夹 else); sleep 0.8; $B/Mouse key 36 0 0; sleep 0.8; typetext else2; sleep 0.3
+$B/Mouse click 474 600; sleep 1.5; shot 16-rename-click-away
+say "rename then click away: else2 $([ -d $D/else2 ] && echo yes) (want yes)"
+
+# 5. 把文件从盒子拖进访达窗口（"文稿"文件夹）→ 文件离开桌面，盒子里也没有了
+osascript -e 'tell application "Finder"
+open (path to documents folder)
+set bounds of front Finder window to {330, 300, 1000, 700}
+end tell'; sleep 2
+drag $(at 文档 新文件.md) 760 520 0.8; shot 17-drag-to-finder
+say "drag to Finder: in ~/Documents $([ -f ~/Documents/新文件.md ] && echo yes), left desktop $([ -e $D/新文件.md ] || echo yes), gone from 文档 $( [ "$(has 文档 新文件.md)" = no ] && echo yes) (want yes yes yes)"
+osascript -e 'tell application "Finder" to close every window'; sleep 1
+
+# ===== 动画：放慢 8 倍，每隔 0.3 秒截一张 =====
+frames() { for i in $(seq 1 $2); do shot "anim-$1-$i"; sleep 0.3; done; }
+defaults write com.solomenn.desktopboxes slowAnimations -float 8; sleep 1
+$B/Mouse hover $(at 图片 @title); frames 1-expand 6; sleep 1
+$B/Mouse hover 520 740; sleep 0.6; frames 2-collapse 6; sleep 1
+$B/Mouse dclick 474 600; frames 3-hide 6; sleep 1
+$B/Mouse dclick 474 600; frames 4-show 6; sleep 1
+$B/Mouse click $(at 文档 @button); frames 5-view 4; sleep 1
+defaults delete com.solomenn.desktopboxes slowAnimations; sleep 1
 
 # 程序被强制结束 → 桌面图标回来；再打开 → 设置都在
 kill -9 $(ps -axo pid,args | grep "$EXE" | grep -v guard | grep -v grep | awk '{print $1}'); sleep 6

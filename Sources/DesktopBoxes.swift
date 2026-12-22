@@ -18,6 +18,20 @@ import ServiceManagement
 import UniformTypeIdentifiers
 
 let titleHeight: CGFloat = 32
+// 动画时长（秒）：盒子伸缩、淡入淡出
+//   测试用：设置里有 slowAnimations（例如 8）时，所有动画都放慢这么多倍，方便一帧一帧截图；平时没有这项设置，按原速
+func animTime(_ t: Double) -> Double {
+    let slow = UserDefaults.standard.double(forKey: "slowAnimations")
+    return t * (slow > 0 ? slow : 1)
+}
+// 淡入：先变透明，再在 0.18 秒里变回不透明
+@MainActor func fadeIn(_ panels: [NSPanel]) {
+    panels.forEach { $0.alphaValue = 0 }
+    NSAnimationContext.runAnimationGroup { c in
+        c.duration = animTime(0.18)
+        panels.forEach { $0.animator().alphaValue = 1 }
+    }
+}
 let cornerRadius: CGFloat = 14
 // 盒子平时所在的层：桌面图标那一层 + 3，在桌面图标上面、普通窗口下面
 let deskLevel = NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.desktopIconWindow)) + 3)
@@ -540,13 +554,41 @@ final class Box: NSObject, NSCollectionViewDataSource, NSCollectionViewDelegateF
         edge.needsDisplay = true
     }
     // 收起时只留标题，标题的位置不动，往上收
-    func applyFrame() {
+    // 展开时：
+    //   展开后底边会跑到屏幕可用区域下面（盒子放在屏幕底部附近）→ 整个盒子往上挪，刚好放得下；收起后回到原来的位置
+    //   这个盒子放到同一层的其他盒子上面，免得展开的部分被旁边的盒子盖住
+    // animated = true：在 0.22 秒里平滑地伸缩（先慢、中间快、最后慢）；false：直接跳到新大小（打开程序、换屏幕时）
+    func applyFrame(animated: Bool = false) {
         let top = info.y + info.h
-        let h = folded ? Double(titleHeight) : info.h
-        scroll.isHidden = folded
-        panel.setFrame(NSRect(x: info.x, y: top - h, width: info.w, height: h), display: true)
-        arrange()
-        app.dump()
+        let fold = folded
+        let h = fold ? Double(titleHeight) : info.h
+        var y = top - h
+        if !fold, let vf = (panel.screen ?? NSScreen.screens.first)?.visibleFrame, y < vf.minY { y = vf.minY }
+        let target = NSRect(x: info.x, y: y, width: info.w, height: h)
+        if !fold {
+            scroll.isHidden = false
+            if panel.isVisible { panel.orderFrontRegardless() }
+        }
+        guard animated, panel.isVisible else {
+            panel.setFrame(target, display: true)
+            scroll.isHidden = fold
+            arrange()
+            app.dump()
+            return
+        }
+        NSAnimationContext.runAnimationGroup({ c in
+            c.duration = animTime(0.22)
+            c.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+            panel.animator().setFrame(target, display: true)
+        }, completionHandler: { [weak self] in
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                // 动画中间状态又变了（例如鼠标刚移开又移回来）→ 以最后的状态为准，不在这里收
+                if self.folded == fold { self.scroll.isHidden = fold }
+                self.arrange()
+                self.app.dump()
+            }
+        })
     }
     func arrange() {
         guard let b = panel.contentView?.bounds else { return }
@@ -568,7 +610,7 @@ final class Box: NSObject, NSCollectionViewDataSource, NSCollectionViewDelegateF
     }
     func toggleCollapsed() {
         info.collapsed.toggle()
-        applyFrame()
+        applyFrame(animated: true)
         app.save(info)
     }
 
@@ -578,7 +620,7 @@ final class Box: NSObject, NSCollectionViewDataSource, NSCollectionViewDelegateF
     //   已经在看了（hoverTimer 还在走）→ 不再开第二个
     func hover(_ inside: Bool) {
         guard info.autoCollapse == true, inside else { return }
-        if !hovering { hovering = true; applyFrame() }
+        if !hovering { hovering = true; applyFrame(animated: true) }
         if hoverTimer?.isValid == true { return }
         var away = 0
         hoverTimer?.invalidate()
@@ -589,7 +631,7 @@ final class Box: NSObject, NSCollectionViewDataSource, NSCollectionViewDelegateF
                 guard away >= 2 else { return }
                 t.invalidate()
                 self.hovering = false
-                self.applyFrame()
+                self.applyFrame(animated: true)
             }
         }
     }
@@ -597,7 +639,7 @@ final class Box: NSObject, NSCollectionViewDataSource, NSCollectionViewDelegateF
     func dragOver() {
         guard folded, !info.collapsed else { return }
         dragging = true
-        applyFrame()
+        applyFrame(animated: true)
         dragTimer?.invalidate()
         dragTimer = Timer.scheduledTimer(withTimeInterval: 0.3, repeats: true) { [weak self] t in
             MainActor.assumeIsolated {
@@ -605,7 +647,7 @@ final class Box: NSObject, NSCollectionViewDataSource, NSCollectionViewDelegateF
                 if NSMouseInRect(NSEvent.mouseLocation, self.panel.frame, false) { return }
                 t.invalidate()
                 self.dragging = false
-                self.applyFrame()
+                self.applyFrame(animated: true)
             }
         }
     }
@@ -739,8 +781,17 @@ final class Box: NSObject, NSCollectionViewDataSource, NSCollectionViewDelegateF
     }
     @objc func toggleView() { info.view = mode == .list ? .icon : .list; viewChanged() }
     @objc func setView(_ s: NSMenuItem) { info.view = ViewMode(rawValue: s.representedObject as? String ?? "") ?? .list; viewChanged() }
+    // 下一次重画列表时，新内容淡入（0.18 秒），不是一下子跳过去
+    func fadeContent() {
+        scroll.wantsLayer = true
+        let t = CATransition()
+        t.type = .fade
+        t.duration = animTime(0.18)
+        scroll.layer?.add(t, forKey: "fade")
+    }
     func viewChanged() {
         applyLook()
+        fadeContent()
         list.reloadData()
         arrange()
         app.save(info)
@@ -748,6 +799,7 @@ final class Box: NSObject, NSCollectionViewDataSource, NSCollectionViewDelegateF
     @objc func setSort(_ s: NSMenuItem) {
         info.sort = SortKey(rawValue: s.representedObject as? String ?? "")
         app.save(info)
+        fadeContent()
         app.refresh()
     }
     @objc func setColor(_ s: NSMenuItem) {
@@ -763,7 +815,7 @@ final class Box: NSObject, NSCollectionViewDataSource, NSCollectionViewDelegateF
         hoverTimer?.invalidate()
         hovering = false
         app.save(info)
-        if info.autoCollapse == true && NSMouseInRect(NSEvent.mouseLocation, panel.frame, false) { hover(true) } else { applyFrame() }
+        if info.autoCollapse == true && NSMouseInRect(NSEvent.mouseLocation, panel.frame, false) { hover(true) } else { applyFrame(animated: true) }
     }
     @objc func toggleLock() {
         info.locked = info.locked == true ? nil : true
@@ -830,6 +882,10 @@ final class Box: NSObject, NSCollectionViewDataSource, NSCollectionViewDelegateF
         panel.makeKey()
         panel.makeFirstResponder(f)
         f.currentEditor()?.selectedRange = select
+    }
+    // 正在改名（盒子名或文件名）时，本程序不在最前面了（用户点了别处）→ 和访达一样，当作改完，保存新名字
+    func endEditing() {
+        if title.label.isEditable || renaming != nil { panel.makeFirstResponder(list) }
     }
     @objc func renameBox() { edit(title.label, text: info.name, select: NSRange(location: 0, length: (info.name as NSString).length)) }
     @objc func renameFile() {
@@ -918,7 +974,10 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
             MainActor.assumeIsolated { self?.restartRecent() }
         }
         nc.addObserver(forName: NSApplication.didResignActiveNotification, object: nil, queue: .main) { [weak self] _ in
-            MainActor.assumeIsolated { if self?.peeking == true { self?.setPeek(false) } }
+            MainActor.assumeIsolated {
+                self?.boxes.values.forEach { $0.endEditing() }
+                if self?.peeking == true { self?.setPeek(false) }
+            }
         }
     }
     func applicationWillTerminate(_ n: Notification) { DesktopIcons.restore() }
@@ -989,12 +1048,29 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
         return true
     }
     @objc func toggleQuickHide() { setQuickHidden(!quickHidden) }
-    // 藏起来：全部盒子收走，桌面上什么都不显示（桌面图标照样藏着）；显示：按现在的文件重新摆出来
+    // 藏起来：全部盒子在 0.18 秒里淡出，再收走，桌面上什么都不显示（桌面图标照样藏着）
+    // 显示：按现在的文件重新摆出来，再淡入
+    // 淡出还没完又双击了一次（要显示）→ 淡出结束时看到已经不藏了，就不收走
     func setQuickHidden(_ v: Bool) {
         guard on else { return }
         quickHidden = v
-        if v { boxes.values.forEach { $0.panel.orderOut(nil) } } else { refresh() }
-        dump()
+        let panels = boxes.values.map(\.panel)
+        if v {
+            NSAnimationContext.runAnimationGroup({ c in
+                c.duration = animTime(0.18)
+                panels.forEach { $0.animator().alphaValue = 0 }
+            }, completionHandler: { [weak self] in
+                MainActor.assumeIsolated {
+                    guard let self, self.quickHidden else { return }
+                    panels.forEach { $0.orderOut(nil); $0.alphaValue = 1 }
+                    self.dump()
+                }
+            })
+        } else {
+            refresh()
+            fadeIn(panels.filter(\.isVisible))
+            dump()
+        }
     }
     // 放到前面：盒子升到普通窗口上面，本程序到最前面（这样点别的窗口时能知道，好放回去）
     // 放回去：盒子回到桌面那一层
@@ -1006,6 +1082,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
             b.panel.level = v ? .floating : deskLevel
             if b.panel.isVisible { b.panel.orderFrontRegardless() }
         }
+        fadeIn(boxes.values.map(\.panel).filter(\.isVisible))
         if v { NSApp.activate(ignoringOtherApps: true) }
         dump()
     }
@@ -1041,6 +1118,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc func toggleOn() { on ? turnOff() : turnOn() }
     func turnOn() {
         on = true
+        quickHidden = false
         refresh()
         if readable { DesktopIcons.hide() }
     }
@@ -1105,6 +1183,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
     @objc func newBox() {
         if !on { turnOn() }
+        if quickHidden { setQuickHidden(false) }
         let s = freeSpot()
         let info = BoxInfo(id: UUID().uuidString, name: "新盒子", kind: .custom, x: s.minX, y: s.minY, w: s.width, h: s.height)
         saved.boxes.append(info)
@@ -1115,6 +1194,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
     // 选一个文件夹，在桌面上加一个显示这个文件夹的盒子，盒子的名字就是文件夹的名字
     @objc func newPortal() {
         if !on { turnOn() }
+        if quickHidden { setQuickHidden(false) }
         NSApp.activate(ignoringOtherApps: true)
         let p = NSOpenPanel()
         p.canChooseDirectories = true
@@ -1216,7 +1296,10 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
             boxes[info.id] = box
             box.show(list)
             // 全部盒子藏起来了，或者"其他"里没有文件 → 不显示这个盒子
-            if quickHidden || (info.kind == .other && list.isEmpty) { box.panel.orderOut(nil) } else if !box.panel.isVisible { box.panel.orderFrontRegardless() }
+            if quickHidden || (info.kind == .other && list.isEmpty) { box.panel.orderOut(nil) } else if !box.panel.isVisible {
+                box.panel.orderFrontRegardless()
+                fadeIn([box.panel])
+            }
         }
         write()
     }
@@ -1361,7 +1444,8 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 }
                 out.append(["name": info.name, "id": info.id, "x": f.minX, "y": top - f.maxY, "w": f.width, "h": f.height,
                             "items": items, "order": order, "view": b.mode.rawValue, "folded": b.folded,
-                            "level": b.panel.level.rawValue, "locked": info.locked == true, "color": info.color ?? ""])
+                            "level": b.panel.level.rawValue, "locked": info.locked == true, "color": info.color ?? "",
+                            "inScreen": NSScreen.screens.contains { $0.visibleFrame.insetBy(dx: -1, dy: -1).contains(f) }])
             }
             if let d = try? JSONSerialization.data(withJSONObject: out, options: [.prettyPrinted, .sortedKeys]) { try? d.write(to: URL(fileURLWithPath: path)) }
         }
