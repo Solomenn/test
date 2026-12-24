@@ -10,8 +10,8 @@ grant() { sudo sqlite3 "/Library/Application Support/com.apple.TCC/TCC.db" "INSE
 zh() { /Applications/Cardinal.app/Contents/MacOS/cardinal -AppleLanguages "(zh-Hans-CN)" -AppleLocale zh_CN > "$S/$1.log" 2>&1 & sleep $2; osascript -e 'tell application "Cardinal" to activate'; sleep 1; }
 quit() { osascript -e 'quit app "Cardinal"'; sleep 5; pkill -x cardinal; sleep 1; }
 mkdir -p ~/Library/Safari ~/Documents/t; for n in a b c; do echo "hello $n" > ~/Documents/t/qqgame-$n.txt; done
-# 查文件总数为什么变多：看挂了哪些卷、模拟器目录里有多少文件
-mount | grep -v "^map" ; date
-du -sh /Library/Developer/CoreSimulator/Volumes/* 2>/dev/null
-for d in /Library/Developer/CoreSimulator /Users /System /Applications /opt /usr; do echo "$d $(find $d -xdev 2>/dev/null | wc -l)"; done
-echo "模拟器目录连同挂载的卷 $(find /Library/Developer/CoreSimulator 2>/dev/null | wc -l)"
+# 用用户要粘贴的那一行命令装一遍线上的包
+rm -rf /Applications/Cardinal.app
+curl -fsSL https://raw.githubusercontent.com/Solomenn/test/cardinal-build/install.sh | bash; sleep 8; shot 90-installed; quit
+codesign --verify --deep --strict /Applications/Cardinal.app && echo 签名没问题
+unzip -p "$ROOT/build/Cardinal.zip" Cardinal.app/Contents/MacOS/cardinal | cmp - /Applications/Cardinal.app/Contents/MacOS/cardinal && echo 和测过的一样
