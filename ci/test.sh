@@ -10,15 +10,8 @@ grant() { sudo sqlite3 "/Library/Application Support/com.apple.TCC/TCC.db" "INSE
 zh() { /Applications/Cardinal.app/Contents/MacOS/cardinal -AppleLanguages "(zh-Hans-CN)" -AppleLocale zh_CN > "$S/$1.log" 2>&1 & sleep $2; osascript -e 'tell application "Cardinal" to activate'; sleep 1; }
 quit() { osascript -e 'quit app "Cardinal"'; sleep 5; pkill -x cardinal; sleep 1; }
 mkdir -p ~/Library/Safari ~/Documents/t; for n in a b c; do echo "hello $n" > ~/Documents/t/qqgame-$n.txt; done
-# 对照：拼音输入法在「文本编辑」、Cardinal 搜索框、Cardinal 选中文件后，三处各打一遍 ni + 空格
-quit; grant; zh run 45
-osascript -e 'tell application "TextEdit" to activate' -e 'tell application "TextEdit" to make new document'; sleep 2
-/tmp/ime com.apple.inputmethod.SCIM.ITABC; sleep 1
-ps aux | grep -i "SCIM" | grep -v grep | awk '{print $11}'
-osascript -e 'tell application "Finder" to activate'; sleep 1; osascript -e 'tell application "TextEdit" to activate'; sleep 2
-nih() { fast 'key code 45'; sleep 0.4; fast 'key code 34'; sleep 1.5; shot "$1-a"; fast 'key code 49'; sleep 1.5; shot "$1-b"; }
-nih 80-textedit
-osascript -e 'tell application "Cardinal" to activate'; sleep 2; fast 'keystroke "f" using command down'; sleep 0.5; key 51; sleep 1; nih 81-searchbox
-/tmp/ime com.apple.keylayout.ABC; sleep 1; fast 'keystroke "f" using command down'; sleep 0.5; typ qqga; key 125; key 125
-/tmp/ime com.apple.inputmethod.SCIM.ITABC; sleep 1; osascript -e 'tell application "Finder" to activate'; sleep 1; osascript -e 'tell application "Cardinal" to activate'; sleep 1.5; nih 82-selected
-/tmp/ime com.apple.keylayout.ABC; osascript -e 'tell application "TextEdit" to quit saving no'; quit
+# 查文件总数为什么变多：看挂了哪些卷、模拟器目录里有多少文件
+mount | grep -v "^map" ; date
+du -sh /Library/Developer/CoreSimulator/Volumes/* 2>/dev/null
+for d in /Library/Developer/CoreSimulator /Users /System /Applications /opt /usr; do echo "$d $(find $d -xdev 2>/dev/null | wc -l)"; done
+echo "模拟器目录连同挂载的卷 $(find /Library/Developer/CoreSimulator 2>/dev/null | wc -l)"
