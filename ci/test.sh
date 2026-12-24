@@ -14,10 +14,11 @@ let app = NSApplication.shared; app.setActivationPolicy(.regular)
 let mode = CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : "plain"
 let c = WKWebViewConfiguration()
 func off(_ k: String) { let s = NSSelectorFromString("_set\(k):"); print(k, c.preferences.responds(to: s)); if c.preferences.responds(to: s) { typealias F = @convention(c) (AnyObject, Selector, Bool) -> Void; unsafeBitCast(c.preferences.method(for: s), to: F.self)(c.preferences, s, false) } }
-if mode == "nogpu" { off("UseGPUProcessForDOMRenderingEnabled"); off("UseGPUProcessForCanvasRenderingEnabled"); off("AcceleratedDrawingEnabled") }
+if mode == "domonly" { off("UseGPUProcessForDOMRenderingEnabled") }
 let w = NSWindow(contentRect: NSRect(x: 100, y: 200, width: 600, height: 300), styleMask: [.titled, .resizable, .closable], backing: .buffered, defer: false)
 let v = WKWebView(frame: w.contentView!.bounds, configuration: c); w.contentView!.addSubview(v)
 v.loadHTMLString("<h1 style='color:blue'>\(mode)</h1><script>window.n=0;(function f(){window.n++;requestAnimationFrame(f)})()</script>", baseURL: nil)
+if mode.hasPrefix("late") { DispatchQueue.main.async { off("UseGPUProcessForDOMRenderingEnabled"); if mode == "latereload" { v.loadHTMLString("<h1 style='color:blue'>latereload</h1>", baseURL: nil) } } }
 w.makeKeyAndOrderFront(nil); app.activate(ignoringOtherApps: true)
 DispatchQueue.main.asyncAfter(deadline: .now() + 5) {
   print(mode, "occlusion visible", w.occlusionState.contains(.visible))
@@ -27,7 +28,8 @@ app.run()
 S
 swiftc -o /tmp/w2 /tmp/w2.swift 2>&1 | grep error
 run() { "$@" & sleep 9; shot "$N"; ps aux | grep -c "[W]ebKit.GPU"; pkill -x w2; sleep 1; }
-N=20-plain; run /tmp/w2 plain $S/20s.png
-N=21-nogpu; run /tmp/w2 nogpu $S/21s.png
-caffeinate -d -u -t 300 & N=22-caffeinate; run /tmp/w2 plain $S/22s.png
-pmset -g | head -20
+N=23-domonly; run /tmp/w2 domonly $S/x.png
+N=24-late; run /tmp/w2 late $S/x.png
+N=25-latereload; run /tmp/w2 latereload $S/x.png
+rm -f $S/x.png
+D=$(ls src-cardinal/cardinal/src-tauri/target/release/deps/libserde_derive-*.dylib | head -1); codesign -dv $D; otool -l $D | grep -A5 LC_BUILD; python3 -c "import ctypes,sys; ctypes.CDLL(sys.argv[1])" $PWD/$D 2>&1 | tail -3
