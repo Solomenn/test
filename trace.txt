@@ -1,0 +1,28 @@
++ S=/Users/runner/work/test/test/shots
++ ROOT=/Users/runner/work/test/test
++ mkdir -p /Users/runner/Library/Safari /Users/runner/Documents/t
++ for n in a b c
++ echo 'hello a'
++ for n in a b c
++ echo 'hello b'
++ for n in a b c
++ echo 'hello c'
++ rm -rf /Applications/Cardinal.app
++ curl -fsSL https://raw.githubusercontent.com/Solomenn/test/cardinal-build/install.sh
++ bash
+è£…å¥½äº†ï¼š/Applications/Cardinal.app
++ sleep 8
++ shot 90-installed
++ screencapture -x /Users/runner/work/test/test/shots/90-installed.png
++ quit
++ osascript -e 'quit app "Cardinal"'
++ sleep 5
++ pkill -x cardinal
++ sleep 1
++ codesign --verify --deep --strict /Applications/Cardinal.app
++ echo $'ç\255¾å\220\215æ²¡é\227®é¢\230'
+ç­¾åæ²¡é—®é¢˜
++ unzip -p /Users/runner/work/test/test/build/Cardinal.zip Cardinal.app/Contents/MacOS/cardinal
++ cmp - /Applications/Cardinal.app/Contents/MacOS/cardinal
++ echo $'å\222\214æµ\213è¿\207ç\232\204ä¸\200æ ·'
+å’Œæµ‹è¿‡çš„ä¸€æ ·
