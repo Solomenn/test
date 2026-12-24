@@ -1,3 +1,5 @@
+<img src="icon.png" width="96" alt="桌面盒子图标">
+
 # 桌面盒子（DesktopBoxes for Mac）
 
 在桌面上画几个盒子，把桌面上的文件和文件夹分到盒子里显示，再用一个盒子显示最近打开过的文件。
