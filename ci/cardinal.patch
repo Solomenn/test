@@ -55,7 +55,7 @@ index e07b166..701d6b7 100644
      if let Ok(true) = window.is_minimized()
          && let Err(err) = window.unminimize()
 diff --git a/cardinal/src/App.css b/cardinal/src/App.css
-index 5d6af38..86c70cd 100644
+index 5d6af38..23aeec0 100644
 --- a/cardinal/src/App.css
 +++ b/cardinal/src/App.css
 @@ -706,7 +706,8 @@ button:active:not(:disabled) {
@@ -113,13 +113,17 @@ index 5d6af38..86c70cd 100644
    pointer-events: none;
  }
  
-@@ -2051,3 +2074,146 @@ button:active:not(:disabled) {
+@@ -2051,3 +2074,150 @@ button:active:not(:disabled) {
    overflow-x: auto;
    overflow-y: hidden;
  }
 +
 +.preferences-card:focus {
 +  outline: none;
++}
++
++.search-bar--results-active #search-input {
++  caret-color: transparent;
 +}
 +
 +.sort-disabled-reason {
@@ -256,15 +260,80 @@ index 5d6af38..86c70cd 100644
 +  }
 +}
 +
-+.query-search-segment:focus-within {
++.search-bar:not(.search-bar--results-active) .query-search-segment:focus-within {
 +  border-color: rgba(var(--color-accent-rgb), 0.45);
 +  box-shadow: 0 0 0 3px rgba(var(--color-accent-rgb), 0.12);
 +}
 diff --git a/cardinal/src/App.tsx b/cardinal/src/App.tsx
-index 6a49e9a..8905d3f 100644
+index 6a49e9a..77b54e7 100644
 --- a/cardinal/src/App.tsx
 +++ b/cardinal/src/App.tsx
-@@ -218,7 +218,10 @@ function App() {
+@@ -1,4 +1,4 @@
+-import { useRef, useCallback, useEffect, useMemo } from 'react';
++import { useRef, useState, useCallback, useEffect, useMemo } from 'react';
+ import type { ChangeEvent, CSSProperties, MouseEvent as ReactMouseEvent } from 'react';
+ import './App.css';
+ import { FileRow } from './components/FileRow';
+@@ -97,15 +97,41 @@ function App() {
+     moveSelection,
+   } = useSelection(displayedResults, displayedResultsVersion, virtualListRef);
+ 
++  const [isResultsActive, setIsResultsActive] = useState(false);
+   const navigateFromSearchToResults = useCallback(() => {
+     if (displayedResults.length === 0) {
+       return;
+     }
+ 
+     selectSingleRow(0);
+-    searchInputRef.current?.blur();
++    setIsResultsActive(true);
+   }, [displayedResults.length, selectSingleRow]);
+ 
++  // While a file is selected the search box keeps focus with a hidden caret, so typing
++  // (also with a Chinese input method) continues the query from the first letter.
++  const resultsActive = isResultsActive && activeRowIndex !== null;
++  useEffect(() => {
++    if (!resultsActive) {
++      return;
++    }
++    const frame = requestAnimationFrame(() => {
++      const input = searchInputRef.current;
++      if (!input) return;
++      input.focus({ preventScroll: true });
++      input.setSelectionRange(input.value.length, input.value.length);
++    });
++    return () => cancelAnimationFrame(frame);
++  }, [resultsActive, activeRowIndex]);
++  const leaveResults = useCallback(() => setIsResultsActive(false), []);
++
++  const handleRowClickSelect = useCallback<typeof handleRowSelect>(
++    (rowIndex, options) => {
++      handleRowSelect(rowIndex, options);
++      setIsResultsActive(true);
++    },
++    [handleRowSelect],
++  );
++
+   const {
+     activeTab,
+     isSearchFocused,
+@@ -160,6 +186,7 @@ function App() {
+   } = useFullDiskAccessPermission();
+ 
+   const focusSearchInput = useCallback(() => {
++    setIsResultsActive(false);
+     requestAnimationFrame(() => {
+       const input = searchInputRef.current;
+       if (!input) return;
+@@ -168,6 +195,7 @@ function App() {
+   }, []);
+ 
+   const focusAndSelectSearchInput = useCallback(() => {
++    setIsResultsActive(false);
+     requestAnimationFrame(() => {
+       const input = searchInputRef.current;
+       if (!input) return;
+@@ -218,7 +246,11 @@ function App() {
    const navigateSelection = useStableEvent(moveSelection);
    const triggerQuickLook = useStableEvent(toggleQuickLook);
  
@@ -272,10 +341,42 @@ index 6a49e9a..8905d3f 100644
 +
    useAppHotkeys({
 +    enabled: !isOverlayOpen,
++    resultsActive,
      activeTab,
      activeRowIndex,
      selectedPaths,
-@@ -371,7 +374,12 @@ function App() {
+@@ -268,6 +300,7 @@ function App() {
+       const isRowSelected = selectedIndexSet.has(rowIndex);
+       if (!isRowSelected) {
+         selectSingleRow(rowIndex);
++        setIsResultsActive(true);
+       }
+       const targetPaths = isRowSelected && selectedPaths.length > 0 ? selectedPaths : [path];
+       showFilesContextMenu(event, targetPaths);
+@@ -305,14 +338,14 @@ function App() {
+           caseInsensitive={!caseSensitive}
+           highlightTerms={highlightTerms}
+           onContextMenu={handleRowContextMenu}
+-          onSelect={handleRowSelect}
++          onSelect={handleRowClickSelect}
+           onOpen={openResultPath}
+         />
+       );
+     },
+     [
+       handleRowContextMenu,
+-      handleRowSelect,
++      handleRowClickSelect,
+       highlightTerms,
+       caseSensitive,
+       selectedIndexSet,
+@@ -366,13 +399,20 @@ function App() {
+   ];
+   const openSettingsLabel = t('app.fullDiskAccess.openSettings');
+   const resultsContainerClassName = `results-container${
+-    isSearchFocused ? ' results-container--search-focused' : ''
++    isSearchFocused && !resultsActive ? ' results-container--search-focused' : ''
+   }`;
  
    return (
      <>
@@ -287,9 +388,12 @@ index 6a49e9a..8905d3f 100644
 +        {...(isOverlayOpen ? { inert: '' } : {})}
 +      >
          <SearchBar
++          resultsActive={resultsActive}
++          onEditQuery={leaveResults}
            inputRef={searchInputRef}
            placeholder={searchPlaceholder}
-@@ -435,8 +443,8 @@ function App() {
+           ariaLabel={searchAriaLabel}
+@@ -435,8 +475,8 @@ function App() {
            scannedFiles={scannedFiles}
            processedEvents={processedEvents}
            lifecycleState={lifecycleState}
@@ -300,6 +404,52 @@ index 6a49e9a..8905d3f 100644
            activeTab={activeTab}
            onTabChange={onTabChange}
            onRequestRescan={requestRescan}
+diff --git a/cardinal/src/__tests__/App.contextMenu.test.tsx b/cardinal/src/__tests__/App.contextMenu.test.tsx
+index 2a20b2f..3a3b24f 100644
+--- a/cardinal/src/__tests__/App.contextMenu.test.tsx
++++ b/cardinal/src/__tests__/App.contextMenu.test.tsx
+@@ -281,15 +281,11 @@ describe('App context menu regression', () => {
+     testState.selectedIndices = [0];
+     testState.selectedPaths = ['/stale-a', '/stale-b'];
+ 
+-    mocks.useContextMenuMock
+-      .mockReturnValueOnce({
+-        showContextMenu: mocks.showFilesContextMenu,
+-        showHeaderContextMenu: vi.fn(),
+-      })
+-      .mockReturnValueOnce({
+-        showContextMenu: mocks.showEventsContextMenu,
+-        showHeaderContextMenu: vi.fn(),
+-      });
++    // The files menu is the one that also receives a Quick Look callback.
++    mocks.useContextMenuMock.mockImplementation((_autoFit: unknown, onQuickLook?: unknown) => ({
++      showContextMenu: onQuickLook ? mocks.showFilesContextMenu : mocks.showEventsContextMenu,
++      showHeaderContextMenu: vi.fn(),
++    }));
+   });
+ 
+   it('uses clicked row path for context menu when row is not already selected', () => {
+diff --git a/cardinal/src/__tests__/App.searchNavigation.test.tsx b/cardinal/src/__tests__/App.searchNavigation.test.tsx
+index fd49492..bd53989 100644
+--- a/cardinal/src/__tests__/App.searchNavigation.test.tsx
++++ b/cardinal/src/__tests__/App.searchNavigation.test.tsx
+@@ -264,7 +264,7 @@ describe('App search result keyboard navigation', () => {
+     });
+   });
+ 
+-  it('selects the first result and blurs the search input when ArrowDown reaches the history tail', () => {
++  it('selects the first result and keeps typing ready when ArrowDown reaches the history tail', () => {
+     render(<App />);
+ 
+     const input = screen.getByTestId('search-input');
+@@ -285,6 +285,6 @@ describe('App search result keyboard navigation', () => {
+ 
+     expect(mocks.navigateSearchHistory).toHaveBeenCalledWith('newer');
+     expect(mocks.selectSingleRow).toHaveBeenCalledWith(0);
+-    expect(document.activeElement).not.toBe(input);
++    expect(document.activeElement).toBe(input);
+   });
+ });
 diff --git a/cardinal/src/components/ColumnHeader.tsx b/cardinal/src/components/ColumnHeader.tsx
 index 7de4f9a..218af41 100644
 --- a/cardinal/src/components/ColumnHeader.tsx
@@ -804,6 +954,72 @@ index 1b7e92b..95c1483 100644
            </button>
          </footer>
        </div>
+diff --git a/cardinal/src/components/SearchBar.tsx b/cardinal/src/components/SearchBar.tsx
+index 3bb190c..57a58b7 100644
+--- a/cardinal/src/components/SearchBar.tsx
++++ b/cardinal/src/components/SearchBar.tsx
+@@ -6,6 +6,9 @@ const MACOS_FOLDER_ICON =
+   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAAXNSR0IArs4c6QAAAERlWElmTU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAA6ABAAMAAAABAAEAAKACAAQAAAABAAAAIKADAAQAAAABAAAAIAAAAACshmLzAAADGUlEQVRYCe1XsW4TQRCdPZ9tEsuxiEmTABIFSijpKKClooiEhNKAlJJIFBRUfAEVEgW/QEoKkCiQKEAUNDRE0EBQFKBACbIT49z57pb39rx3Z0exneSiUGSsOe/tzs68ndmZ3RM5oWP2gMrYd9Eud7mQ6e9vRujwutzpH9zvuwVA47W7r78/Gps4fdsRXRqgKPK9ztsn16YWIPMH7IP1APmBQxZA7c7L1celanWR0lpraLRD6XzFXqWkgDGtvW/NlU/3l5euf4BEmEoNbFHOei+gpLVy7uarX18dkaJWWiKshyD6icYddLsQdAuOFCDr4KfYOYwgEumo7W01l5/Nzz2AeAMc0PWk8a22V6SBvVYfixExjAJ2AQ/+GwBDIkC9Xe+NSbGyeGP5i/tiYe4edDYsgMJ2G6FUWNoIZFesdKx46BSoJVACJpDIcW9hzkNwAkC1PWxo2tejgRhqtE+AoC1gtJht4xSxHpC/vi9n6xNyabouk9US4mu3R5+mA76G2FObW758/rkh65vb1GJSPQFQr47LlYvTRn0A4c6o+3pEQIxurVI2Nt6srHOWWWECYHbmjHgB0g87e9hGHNFmj5gK4xRmGGZnJuV9dzQBMHaqJF4YLxuiGI6B9Gg54AuzgKSERVSEtiwlALBsAUhTaLSOBa3QYf9tTbFpntWXAAgiFCYESkX5br6sMeNVhFgyC0wARPS+sT1CVevVuv+3jIkEQIj6q1S+rt8LmQ0Jx3sAAMFec/Ltz5wzPQCO1QORSZGjKcO73ZeG+j/yQBggCwfdxHav46A92qRcPDvxgOnToSlER3UiosjEF500AmkWBPSAOd/hBQdFIe9jmSlOtXhoXrm6ZD0Qtdo7UnZdhAGCuG4pVqu89iRU8ZCTEB6Aq73AXAfRm9aBnUajuVafqJw3wFiSc64Jpvh0S3Cj2VqDnR3aspWnjvaFy0/fPa+UyjPFYl5Lp4mUOp1IWr734+PS1Xn0roI3LACejwQxBa6BmQ4cs+NoHooYdDJPHN6Gf4M3wH7WAEHYL6M8jUOtIQvCfhfwg+aE5B+lBx09YnlGKQAAAABJRU5ErkJggg==';
+ 
+ type SearchBarProps = {
++  // True while keys act on the selected files, although the search box still has focus.
++  resultsActive?: boolean;
++  onEditQuery?: () => void;
+   inputRef: React.RefObject<HTMLInputElement>;
+   placeholder: string;
+   ariaLabel: string;
+@@ -36,6 +39,8 @@ const isCollapsedAtEnd = (input: HTMLInputElement): boolean => {
+ };
+ 
+ export function SearchBar({
++  resultsActive = false,
++  onEditQuery,
+   inputRef,
+   placeholder,
+   ariaLabel,
+@@ -66,6 +71,10 @@ export function SearchBar({
+ 
+   const handleQueryKeyDown = useCallback(
+     (event: React.KeyboardEvent<HTMLInputElement>) => {
++      if (resultsActive) {
++        return;
++      }
++
+       if (
+         directoryScopeEnabled &&
+         directoryScopeOpen &&
+@@ -83,7 +92,7 @@ export function SearchBar({
+ 
+       onKeyDown(event);
+     },
+-    [directoryScopeEnabled, directoryScopeOpen, onKeyDown],
++    [directoryScopeEnabled, directoryScopeOpen, onKeyDown, resultsActive],
+   );
+ 
+   const handleDirectoryKeyDown = useCallback(
+@@ -106,7 +115,7 @@ export function SearchBar({
+ 
+   return (
+     <div className="search-container">
+-      <div className="search-bar">
++      <div className={`search-bar${resultsActive ? ' search-bar--results-active' : ''}`}>
+         {directoryScopeEnabled ? (
+           <div className={`directory-scope-segment${directoryScopeOpen ? ' is-open' : ''}`}>
+             {directoryScopeOpen ? null : (
+@@ -163,7 +172,12 @@ export function SearchBar({
+             id="search-input"
+             ref={inputRef}
+             value={value}
+-            onChange={onChange}
++            onChange={(event) => {
++              onEditQuery?.();
++              onChange(event);
++            }}
++            onCompositionStart={onEditQuery}
++            onMouseDown={onEditQuery}
+             onKeyDown={handleQueryKeyDown}
+             placeholder={placeholder}
+             aria-label={ariaLabel}
 diff --git a/cardinal/src/components/ThemeSwitcher.tsx b/cardinal/src/components/ThemeSwitcher.tsx
 index c43cf76..6804c91 100644
 --- a/cardinal/src/components/ThemeSwitcher.tsx
@@ -1041,18 +1257,19 @@ index d47d153..74536b6 100644
    });
  });
 diff --git a/cardinal/src/hooks/__tests__/useAppHotkeys.test.ts b/cardinal/src/hooks/__tests__/useAppHotkeys.test.ts
-index ac323bb..4855c63 100644
+index ac323bb..d283452 100644
 --- a/cardinal/src/hooks/__tests__/useAppHotkeys.test.ts
 +++ b/cardinal/src/hooks/__tests__/useAppHotkeys.test.ts
-@@ -22,6 +22,7 @@ const mockedInvoke = vi.mocked(invoke);
+@@ -22,6 +22,8 @@ const mockedInvoke = vi.mocked(invoke);
  const mockedOpenResultPath = vi.mocked(openResultPath);
  
  type HookProps = {
 +  enabled?: boolean;
++  resultsActive?: boolean;
    activeTab: 'files' | 'events';
    activeRowIndex: number | null;
    selectedPaths: string[];
-@@ -119,6 +120,41 @@ describe('useAppHotkeys', () => {
+@@ -119,6 +121,67 @@ describe('useAppHotkeys', () => {
      });
    });
  
@@ -1076,6 +1293,32 @@ index ac323bb..4855c63 100644
 +    expect(writeText).toHaveBeenCalledWith('/tmp/a\n/tmp/b');
 +    expect(mockedInvoke).not.toHaveBeenCalled();
 +    vi.unstubAllGlobals();
++  });
++
++  it('acts on files, not on text, while the search box holds focus for the results', () => {
++    renderHotkeys({ resultsActive: true });
++    const input = document.createElement('input');
++    input.id = 'search-input';
++    document.body.appendChild(input);
++    const press = (init: KeyboardEventInit) => {
++      const event = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...init });
++      act(() => {
++        input.dispatchEvent(event);
++      });
++      return event.defaultPrevented;
++    };
++
++    expect(press({ key: 'ArrowDown' })).toBe(true);
++    expect(navigateSelection).toHaveBeenCalledWith(1, { extend: false });
++    expect(press({ key: ' ', code: 'Space' })).toBe(true);
++    expect(triggerQuickLook).toHaveBeenCalledTimes(1);
++    expect(press({ key: 'c', metaKey: true })).toBe(true);
++    expect(press({ key: 'ArrowLeft' })).toBe(true);
++    // Letters and input-method keys reach the search box.
++    expect(press({ key: 'g' })).toBe(false);
++    expect(press({ key: 'ArrowDown', isComposing: true })).toBe(false);
++    expect(navigateSelection).toHaveBeenCalledTimes(1);
++    input.remove();
 +  });
 +
 +  it('ignores every key while a panel covers the results', () => {
@@ -1252,27 +1495,73 @@ index 42c00d4..47d2da2 100644
  
    it('submits files query with history callback and routes event filter input on events tab', () => {
 diff --git a/cardinal/src/hooks/useAppHotkeys.ts b/cardinal/src/hooks/useAppHotkeys.ts
-index 59dc7a5..e2e84fb 100644
+index 59dc7a5..753b37d 100644
 --- a/cardinal/src/hooks/useAppHotkeys.ts
 +++ b/cardinal/src/hooks/useAppHotkeys.ts
-@@ -15,6 +15,8 @@ type MoveSelectionOptions = {
+@@ -15,6 +15,10 @@ type MoveSelectionOptions = {
  };
  
  type UseAppHotkeysOptions = {
 +  // False while a panel covers the results, so keys never act on the files behind it.
 +  enabled?: boolean;
++  // True while the search box has focus but keys act on the selected files.
++  resultsActive?: boolean;
    activeTab: StatusTabKey;
    activeRowIndex: number | null;
    selectedPaths: string[];
-@@ -37,6 +39,7 @@ const isEditableTarget = (target: EventTarget | null): boolean => {
+@@ -29,6 +33,9 @@ type UseAppHotkeysOptions = {
+ const QUICK_LOOK_KEYCODE_DOWN = 125;
+ const QUICK_LOOK_KEYCODE_UP = 126;
+ 
++const SEARCH_INPUT_ID = 'search-input';
++const CARET_KEYS = new Set(['ArrowLeft', 'ArrowRight', 'Home', 'End']);
++
+ const isEditableTarget = (target: EventTarget | null): boolean => {
+   const element = target as HTMLElement | null;
+   if (!element) return false;
+@@ -37,6 +44,8 @@ const isEditableTarget = (target: EventTarget | null): boolean => {
  };
  
  export function useAppHotkeys({
 +  enabled = true,
++  resultsActive = false,
    activeTab,
    activeRowIndex,
    selectedPaths,
-@@ -91,6 +94,10 @@ export function useAppHotkeys({
+@@ -57,6 +66,10 @@ export function useAppHotkeys({
+     keyboardStateRef.current.activeRowIndex = activeRowIndex;
+   }, [activeTab, activeRowIndex]);
+ 
++  const isTextTarget = (event: KeyboardEvent): boolean =>
++    isEditableTarget(event.target) &&
++    !(resultsActive && !event.isComposing && (event.target as HTMLElement).id === SEARCH_INPUT_ID);
++
+   const handleMetaShortcut = useStableEvent((event: KeyboardEvent, currentTab: StatusTabKey) => {
+     const key = event.key.toLowerCase();
+     if (key === 'f') {
+@@ -67,7 +80,7 @@ export function useAppHotkeys({
+ 
+     // Preserve native copy/edit behavior when focus is inside an editable control.
+     // Meta+F is intentionally handled above to focus the app search input.
+-    if (isEditableTarget(event.target)) {
++    if (isTextTarget(event)) {
+       return false;
+     }
+ 
+@@ -75,6 +88,12 @@ export function useAppHotkeys({
+       return false;
+     }
+ 
++    // Do not select the query text while its caret is hidden.
++    if (key === 'a' && resultsActive) {
++      event.preventDefault();
++      return true;
++    }
++
+     if (key === 'r' && selectedPaths.length > 0) {
+       event.preventDefault();
+       selectedPaths.forEach((path) => {
+@@ -91,6 +110,10 @@ export function useAppHotkeys({
  
      if (key === 'c' && selectedPaths.length > 0) {
        event.preventDefault();
@@ -1283,10 +1572,22 @@ index 59dc7a5..e2e84fb 100644
        void invoke('copy_files_to_clipboard', { paths: selectedPaths }).catch((error) => {
          console.error('Failed to copy files to clipboard', error);
        });
-@@ -106,6 +113,15 @@ export function useAppHotkeys({
+@@ -102,16 +125,35 @@ export function useAppHotkeys({
+ 
+   const handleFilesNavigation = useStableEvent((event: KeyboardEvent) => {
+     const target = event.target as HTMLElement | null;
+-    if (isEditableTarget(target)) {
++    // defaultPrevented: this same key press just moved from the search box into the results.
++    if (event.defaultPrevented || isTextTarget(event)) {
        return false;
      }
  
++    // The caret is hidden here, so keys that would move it do nothing.
++    if (resultsActive && CARET_KEYS.has(event.key)) {
++      event.preventDefault();
++      return true;
++    }
++
 +    if (event.key === 'Enter' && selectedPaths.length > 0) {
 +      if (event.repeat || hasModifierKey(event) || target?.closest?.('button')) {
 +        return false;
@@ -1298,8 +1599,18 @@ index 59dc7a5..e2e84fb 100644
 +
      const isSpaceKey = event.code === 'Space' || event.key === ' ';
      if (isSpaceKey) {
-       if (event.repeat || !selectedIndicesRef.current.length) {
-@@ -142,7 +158,7 @@ export function useAppHotkeys({
+-      if (event.repeat || !selectedIndicesRef.current.length) {
++      if (!selectedIndicesRef.current.length) {
+         return true;
+       }
+       event.preventDefault();
++      if (event.repeat) {
++        return true;
++      }
+       triggerQuickLook();
+       return true;
+     }
+@@ -142,7 +184,7 @@ export function useAppHotkeys({
    });
  
    useEffect(() => {
@@ -1308,7 +1619,7 @@ index 59dc7a5..e2e84fb 100644
        return;
      }
  
-@@ -164,7 +180,7 @@ export function useAppHotkeys({
+@@ -164,7 +206,7 @@ export function useAppHotkeys({
  
      window.addEventListener('keydown', handleKeyDown);
      return () => window.removeEventListener('keydown', handleKeyDown);
@@ -1414,7 +1725,7 @@ index 0000000..7f95d81
 +  return open || mounted;
 +}
 diff --git a/cardinal/src/hooks/useFilesTabState.ts b/cardinal/src/hooks/useFilesTabState.ts
-index 610528a..6caf6ad 100644
+index 610528a..9591679 100644
 --- a/cardinal/src/hooks/useFilesTabState.ts
 +++ b/cardinal/src/hooks/useFilesTabState.ts
 @@ -53,7 +53,6 @@ export function useFilesTabState({
@@ -1436,7 +1747,7 @@ index 610528a..6caf6ad 100644
        handleHistoryNavigation(event.key === 'ArrowUp' ? 'older' : 'newer');
      },
      [activeTab, handleHistoryNavigation, submitFilesQuery],
-@@ -121,13 +124,24 @@ export function useFilesTabState({
+@@ -121,13 +124,23 @@ export function useFilesTabState({
  
    const onDirectoryInputKeyDown = useCallback(
      (event: ReactKeyboardEvent<HTMLInputElement>) => {
@@ -1447,7 +1758,6 @@ index 610528a..6caf6ad 100644
 +
 +      if (event.key === 'ArrowDown' && !hasModifierKey(event)) {
 +        event.preventDefault();
-+        event.currentTarget.blur();
 +        onNavigateFromSearchToResults?.();
 +        return;
 +      }
@@ -1463,7 +1773,7 @@ index 610528a..6caf6ad 100644
    );
  
    const onQueryChange = useCallback(
-@@ -155,20 +169,13 @@ export function useFilesTabState({
+@@ -155,20 +168,13 @@ export function useFilesTabState({
      [activeTab, queueDirectorySearch],
    );
  
