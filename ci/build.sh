@@ -1,6 +1,8 @@
 #!/bin/bash
 # 编译 Cardinal.app（Apple 芯片）：用 Cardinal 作者 2026-12-10 的源码，再加上 ci/motion.patch 里的动画
 set -euxo pipefail
+# macOS 27 会拒绝加载被 strip 过的编译插件，所以编译插件不做 strip
+export CARGO_PROFILE_RELEASE_BUILD_OVERRIDE_DEBUG=1 CARGO_PROFILE_RELEASE_BUILD_OVERRIDE_STRIP=none
 rm -rf src-cardinal
 COMMIT=b3ab9da5c4ed1495b6e068db5df193e1294b9df2
 git clone -q https://github.com/cardisoft/cardinal src-cardinal

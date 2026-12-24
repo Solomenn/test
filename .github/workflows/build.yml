@@ -3,7 +3,7 @@ name: cardinal-build
 on:
   push:
     branches: [cardinal-build]
-    paths: [.github/workflows/build.yml, ci/build.sh]
+    paths: [.github/workflows/build.yml]
 
 permissions:
   contents: write

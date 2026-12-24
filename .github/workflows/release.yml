@@ -1,0 +1,20 @@
+name: cardinal-release
+
+on:
+  push:
+    branches: [cardinal-build]
+    paths: [ci/Cardinal.zip]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          gh release upload cardinal-build ci/Cardinal.zip --clobber
+          gh release edit cardinal-build --title "Cardinal（动画版）" --notes "Cardinal 作者 2026-12-10 的源码（cardisoft/cardinal b3ab9da，MIT 许可），加上 ci/motion.patch 里的动画，在 macOS 27 上编译，适用于 Apple 芯片。"
