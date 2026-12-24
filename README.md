@@ -1,3 +1,5 @@
+<img src="icon.png" width="96" alt="CloseToQuit 图标">
+
 # CloseToQuit
 
 点应用最后一个窗口左上角的红色 ×，就把这个应用整个退出（和按 ⌘Q 一样，没保存的文档照常会问要不要保存）。

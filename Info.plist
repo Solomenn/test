@@ -4,6 +4,7 @@
 <dict>
 	<key>CFBundleExecutable</key>
 	<string>CloseToQuit</string>
+	<key>CFBundleIconFile</key><string>AppIcon</string>
 	<key>CFBundleIdentifier</key>
 	<string>com.solomenn.closetoquit</string>
 	<key>CFBundleName</key>
