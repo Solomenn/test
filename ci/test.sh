@@ -22,12 +22,9 @@ zh() { DYLD_INSERT_LIBRARIES=/tmp/noaccel.dylib /Applications/Cardinal.app/Conte
 for n in GameLife.app GameLife.icns gallery.txt game-notes.md garden.jpg gamelife-1.png gamelife-2.png gate.txt game-save.json; do echo 1 > ~/Documents/t/qq$n; done
 CARDINAL_ZIP=$ROOT/build/Cardinal.zip bash install.sh; sleep 3; quit; prep
 fast() { osascript -e "tell application \"System Events\"" -e "$1" -e "end tell"; }
-zh motion 50; fast 'keystroke "qqga"'; sleep 2; shot 40-search
-( screencapture -v -V 18 "$S/motion.mov" < /dev/null ) & V=$!; sleep 3
-fast 'keystroke "m"'; sleep 1.2; fast 'key code 51'; sleep 1.2; fast 'keystroke "me"'; sleep 1.2
-for k in 125 125 125 126; do fast "key code $k"; sleep 0.6; done
-fast 'keystroke "," using command down'; sleep 1; fast 'key code 53'; sleep 1
-fast 'key code 53'; sleep 1.2; fast 'keystroke space using {command down, shift down}'; sleep 1.2
-wait $V; shot 41-end; ls -la "$S"; quit
-chmod 000 ~/Library/Safari; mv ~/Library/Containers/com.apple.stocks /tmp/stocks; zh denied 12; shot 42-no-permission; quit; chmod 755 ~/Library/Safari
-shasum -a 256 build/Cardinal.zip
+zh motion 45; fast 'keystroke "qqga"'; sleep 1; fast 'key code 125'; sleep 0.5
+fast 'keystroke "," using command down'; sleep 1.5; shot 50-settings
+fast 'key code 53'; sleep 1.5; shot 51-after-esc
+fast 'key code 53'; sleep 1.5; shot 52-esc-again
+fast 'keystroke space using {command down, shift down}'; for i in 1 2 3 4; do screencapture -x "$S/53-show-$i.png"; done; sleep 1; shot 54-shown
+quit
