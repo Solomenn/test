@@ -1,0 +1,500 @@
+diff --git a/cardinal/src-tauri/src/lib.rs b/cardinal/src-tauri/src/lib.rs
+index 920840c..88215b7 100644
+--- a/cardinal/src-tauri/src/lib.rs
++++ b/cardinal/src-tauri/src/lib.rs
+@@ -34,7 +34,7 @@ use std::{
+ use tauri::{Emitter, Manager, RunEvent, WindowEvent};
+ use tracing::{info, level_filters::LevelFilter, warn};
+ use tracing_subscriber::EnvFilter;
+-use window_controls::{activate_window, hide_window};
++use window_controls::{activate_window, enable_show_hide_animation, hide_window};
+ 
+ static DB_PATH: OnceCell<PathBuf> = OnceCell::new();
+ pub(crate) static LOGIC_START: OnceCell<Sender<LogicStartConfig>> = OnceCell::new();
+@@ -141,6 +141,12 @@ pub fn run() -> Result<()> {
+             set_tray_activation_policy,
+             copy_files_to_clipboard,
+         ])
++        .setup(|app| {
++            if let Some(window) = app.get_webview_window("main") {
++                enable_show_hide_animation(&window);
++            }
++            Ok(())
++        })
+         .build(tauri::generate_context!())
+         .expect("error while running tauri application");
+ 
+diff --git a/cardinal/src-tauri/src/window_controls.rs b/cardinal/src-tauri/src/window_controls.rs
+index e07b166..701d6b7 100644
+--- a/cardinal/src-tauri/src/window_controls.rs
++++ b/cardinal/src-tauri/src/window_controls.rs
+@@ -1,4 +1,5 @@
+ use crate::commands::SearchState;
++use objc2_app_kit::{NSWindow, NSWindowAnimationBehavior};
+ use tauri::{AppHandle, Emitter, Manager, Runtime, WebviewWindow};
+ use tracing::{error, info, warn};
+ 
+@@ -9,6 +10,19 @@ pub enum WindowToggle {
+     Failed,
+ }
+ 
++/// Lets macOS fade the window in and out when it is shown or hidden.
++/// Must be called on the main thread.
++pub fn enable_show_hide_animation<R: Runtime>(window: &WebviewWindow<R>) {
++    match window.ns_window() {
++        Ok(ptr) => {
++            // SAFETY: tauri returns the live NSWindow of `window`, and we are on the main thread.
++            let ns_window = unsafe { &*ptr.cast::<NSWindow>() };
++            ns_window.setAnimationBehavior(NSWindowAnimationBehavior::UtilityWindow);
++        }
++        Err(err) => error!(?err, "Failed to access the native window"),
++    }
++}
++
+ pub fn activate_window<R: Runtime>(window: &WebviewWindow<R>) {
+     if let Ok(true) = window.is_minimized()
+         && let Err(err) = window.unminimize()
+diff --git a/cardinal/src/App.css b/cardinal/src/App.css
+index 5d6af38..f10551e 100644
+--- a/cardinal/src/App.css
++++ b/cardinal/src/App.css
+@@ -911,11 +911,21 @@ button:active:not(:disabled) {
+ }
+ 
+ .row-selected {
+-  background-color: var(--row-selected-bg);
++  z-index: 1;
+   color: var(--row-selected-text);
+ }
+ 
+-.row-selected:hover {
++/* The highlight is its own layer so it can slide between rows (see FileRow). */
++.row-selected::before {
++  content: '';
++  position: absolute;
++  inset: 0;
++  z-index: -1;
++  border-radius: inherit;
++  background-color: var(--row-selected-bg);
++}
++
++.row-selected:hover::before {
+   background-color: var(--row-selected-hover-bg);
+ }
+ 
+@@ -2051,3 +2061,119 @@ button:active:not(:disabled) {
+   overflow-x: auto;
+   overflow-y: hidden;
+ }
++
++/* === Motion === */
++:root {
++  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
++  --ease-spring: cubic-bezier(0.34, 1.4, 0.5, 1);
++}
++
++@keyframes overlay-in {
++  from {
++    opacity: 0;
++  }
++}
++
++@keyframes card-in {
++  from {
++    opacity: 0;
++    transform: translateY(10px) scale(0.96);
++  }
++}
++
++@keyframes overlay-out {
++  to {
++    opacity: 0;
++  }
++}
++
++@keyframes card-out {
++  to {
++    opacity: 0;
++    transform: scale(0.98);
++  }
++}
++
++@media (prefers-reduced-motion: no-preference) {
++  .query-search-segment {
++    transition:
++      border-color 180ms ease,
++      box-shadow 180ms ease;
++  }
++
++  .row:not(.row-selected) {
++    transition: background-color 90ms ease;
++  }
++
++  .state-display,
++  .events-panel-wrapper {
++    animation: overlay-in 180ms ease;
++  }
++
++  .preferences-overlay,
++  .permission-overlay {
++    animation: overlay-in 180ms ease;
++  }
++
++  .preferences-card,
++  .permission-card {
++    animation: card-in 260ms var(--ease-out);
++  }
++
++  .preferences-overlay.is-closing {
++    animation: overlay-out 140ms ease forwards;
++    pointer-events: none;
++  }
++
++  .preferences-overlay.is-closing .preferences-card {
++    animation: card-out 140ms ease forwards;
++  }
++
++  .preferences-switch__track::after {
++    transition:
++      transform 260ms var(--ease-spring),
++      background-color 200ms ease;
++  }
++
++  .status-tabs-slider {
++    transition: all 280ms var(--ease-out);
++  }
++
++  .status-icon-button {
++    transition:
++      background-color 160ms ease,
++      color 160ms ease,
++      box-shadow 160ms ease,
++      transform 180ms var(--ease-spring);
++  }
++
++  .status-icon-button:active:not(:disabled) {
++    transform: scale(0.88);
++  }
++
++  .status-settings-button .status-icon-svg,
++  .status-rescan-icon {
++    transition: transform 420ms var(--ease-out);
++  }
++
++  .status-settings-button:hover .status-icon-svg {
++    transform: rotate(45deg);
++  }
++
++  .status-rescan-icon {
++    display: inline-block;
++  }
++
++  .status-rescan-button:hover:not(:disabled) .status-rescan-icon {
++    transform: rotate(180deg);
++  }
++
++  .readiness-indicator {
++    transition: color 240ms ease;
++  }
++}
++
++.query-search-segment:focus-within {
++  border-color: rgba(var(--color-accent-rgb), 0.45);
++  box-shadow: 0 0 0 3px rgba(var(--color-accent-rgb), 0.12);
++}
+diff --git a/cardinal/src/components/FileRow.tsx b/cardinal/src/components/FileRow.tsx
+index 695dba1..ed8e227 100644
+--- a/cardinal/src/components/FileRow.tsx
++++ b/cardinal/src/components/FileRow.tsx
+@@ -1,4 +1,4 @@
+-import React, { memo, useCallback, DragEvent, useRef } from 'react';
++import React, { memo, useCallback, DragEvent, useLayoutEffect, useRef } from 'react';
+ import type { CSSProperties, MouseEvent as ReactMouseEvent } from 'react';
+ import { MiddleEllipsisHighlight } from './MiddleEllipsisHighlight';
+ import { formatKB, formatTimestamp } from '../utils/format';
+@@ -6,6 +6,11 @@ import type { SearchResultItem } from '../types/search';
+ import { startNativeFileDrag } from '../utils/drag';
+ import { splitPath } from '../utils/path';
+ import { hasModifierKey } from '../utils/keyboard';
++import { EASE_OUT, canAnimate } from '../utils/motion';
++
++// While an arrow key is held down, rows change faster than this and the highlight jumps directly.
++const HIGHLIGHT_SLIDE_MIN_INTERVAL_MS = 120;
++let lastSelection = { rowIndex: -1, time: 0 };
+ 
+ type FileRowProps = {
+   item: SearchResultItem;
+@@ -41,6 +46,50 @@ export const FileRow = memo(function FileRow({
+     isCtrl: boolean;
+   } | null>(null);
+ 
++  const rowRef = useRef<HTMLDivElement | null>(null);
++  const wasSelectedRef = useRef(isSelected);
++
++  // Slide the highlight in from the neighbouring row when the selection moves by one row.
++  useLayoutEffect(() => {
++    const wasSelected = wasSelectedRef.current;
++    wasSelectedRef.current = isSelected;
++    if (!isSelected) {
++      if (wasSelected) {
++        // Forget this row unless another row took over the selection in the same update.
++        queueMicrotask(() => {
++          if (lastSelection.rowIndex === rowIndex) {
++            lastSelection = { rowIndex: -1, time: lastSelection.time };
++          }
++        });
++      }
++      return;
++    }
++    if (wasSelected) {
++      return;
++    }
++
++    const now = performance.now();
++    const previous = lastSelection;
++    lastSelection = { rowIndex, time: now };
++    const row = rowRef.current;
++    const offset = previous.rowIndex - rowIndex;
++    if (
++      !row ||
++      Math.abs(offset) !== 1 ||
++      now - previous.time < HIGHLIGHT_SLIDE_MIN_INTERVAL_MS ||
++      row.parentElement?.querySelectorAll('.row-selected').length !== 1 ||
++      !canAnimate()
++    ) {
++      return;
++    }
++
++    row.animate([{ transform: `translateY(${offset * 100}%)` }, { transform: 'none' }], {
++      duration: 150,
++      easing: EASE_OUT,
++      pseudoElement: '::before',
++    });
++  }, [isSelected, rowIndex]);
++
+   const path = item.path;
+   const pathParts = splitPath(path);
+   const filename = path === '/' ? '' : pathParts.name;
+@@ -136,6 +185,7 @@ export const FileRow = memo(function FileRow({
+ 
+   return (
+     <div
++      ref={rowRef}
+       style={style}
+       className={rowClassName}
+       data-row-path={path}
+diff --git a/cardinal/src/components/PreferencesOverlay.tsx b/cardinal/src/components/PreferencesOverlay.tsx
+index 1b7e92b..159b202 100644
+--- a/cardinal/src/components/PreferencesOverlay.tsx
++++ b/cardinal/src/components/PreferencesOverlay.tsx
+@@ -1,4 +1,5 @@
+ import React, { useCallback, useEffect, useState } from 'react';
++import { useExitTransition } from '../hooks/useExitTransition';
+ import { useTranslation } from 'react-i18next';
+ import { getWatchRootValidation, isPathInputValid } from '../utils/watchRoot';
+ import ThemeSwitcher from './ThemeSwitcher';
+@@ -46,6 +47,7 @@ export function PreferencesOverlay({
+   themeResetToken,
+ }: PreferencesOverlayProps): React.JSX.Element | null {
+   const { t } = useTranslation();
++  const mounted = useExitTransition(open, 140);
+   const [thresholdInput, setThresholdInput] = useState<string>(() => sortThreshold.toString());
+   const [watchRootInput, setWatchRootInput] = useState<string>(() => watchRoot);
+   const [ignorePathsInput, setIgnorePathsInput] = useState<string>(() => ignorePaths.join('\n'));
+@@ -152,7 +154,7 @@ export function PreferencesOverlay({
+     onReset();
+   };
+ 
+-  if (!open) {
++  if (!mounted) {
+     return null;
+   }
+ 
+@@ -164,7 +166,7 @@ export function PreferencesOverlay({
+ 
+   return (
+     <div
+-      className="preferences-overlay"
++      className={`preferences-overlay${open ? '' : ' is-closing'}`}
+       role="dialog"
+       aria-modal="true"
+       onClick={handleOverlayClick}
+diff --git a/cardinal/src/components/VirtualList.tsx b/cardinal/src/components/VirtualList.tsx
+index 838ac2a..63a264d 100644
+--- a/cardinal/src/components/VirtualList.tsx
++++ b/cardinal/src/components/VirtualList.tsx
+@@ -13,6 +13,7 @@ import type { CSSProperties, UIEvent as ReactUIEvent } from 'react';
+ import Scrollbar from './Scrollbar';
+ import { useDataLoader } from '../hooks/useDataLoader';
+ import { useFrozenViewport } from '../hooks/useFrozenViewport';
++import { useResultsTransition } from '../hooks/useResultsTransition';
+ import type { SearchResultItem } from '../types/search';
+ import type { SlabIndex } from '../types/slab';
+ import { useIconViewport } from '../hooks/useIconViewport';
+@@ -57,6 +58,7 @@ export const VirtualList = forwardRef<VirtualListHandle, VirtualListProps>(funct
+ ) {
+   // ----- refs -----
+   const containerRef = useRef<HTMLDivElement | null>(null);
++  const itemsRef = useRef<HTMLDivElement>(null);
+ 
+   // ----- state -----
+   const [scrollTop, setScrollTop] = useState(0);
+@@ -249,6 +251,13 @@ export const VirtualList = forwardRef<VirtualListHandle, VirtualListProps>(funct
+     viewportReady,
+   });
+ 
++  useResultsTransition({
++    itemsRef,
++    dataResultsVersion,
++    displayedResultsVersion,
++    settled: viewportHeight > 0 && viewportReady && !frozenViewport,
++  });
++
+   // ----- render -----
+   return (
+     <div
+@@ -259,7 +268,9 @@ export const VirtualList = forwardRef<VirtualListHandle, VirtualListProps>(funct
+       aria-rowcount={rowCount}
+     >
+       <div className="virtual-list-viewport" onScroll={handleHorizontalScroll}>
+-        <div className="virtual-list-items">{renderedItems}</div>
++        <div ref={itemsRef} className="virtual-list-items">
++          {renderedItems}
++        </div>
+         {frozenViewport ? (
+           // This sits above the live layer and visually "freezes" the previous viewport.
+           // The live layer keeps loading underneath; once the new viewport is ready we remove
+diff --git a/cardinal/src/hooks/useExitTransition.ts b/cardinal/src/hooks/useExitTransition.ts
+new file mode 100644
+index 0000000..7f95d81
+--- /dev/null
++++ b/cardinal/src/hooks/useExitTransition.ts
+@@ -0,0 +1,22 @@
++import { useEffect, useState } from 'react';
++import { canAnimate } from '../utils/motion';
++
++// Keeps a panel mounted for `durationMs` after `open` turns false, so it can fade out.
++export function useExitTransition(open: boolean, durationMs: number): boolean {
++  const [mounted, setMounted] = useState(open);
++
++  useEffect(() => {
++    if (open) {
++      setMounted(true);
++      return;
++    }
++    if (!canAnimate()) {
++      setMounted(false);
++      return;
++    }
++    const timer = window.setTimeout(() => setMounted(false), durationMs);
++    return () => window.clearTimeout(timer);
++  }, [open, durationMs]);
++
++  return open || mounted;
++}
+diff --git a/cardinal/src/hooks/useResultsTransition.ts b/cardinal/src/hooks/useResultsTransition.ts
+new file mode 100644
+index 0000000..6c4ec1e
+--- /dev/null
++++ b/cardinal/src/hooks/useResultsTransition.ts
+@@ -0,0 +1,86 @@
++import { useLayoutEffect, useRef } from 'react';
++import type { RefObject } from 'react';
++import { EASE_OUT, canAnimate } from '../utils/motion';
++
++const STAGGER_ROWS = 12;
++const STAGGER_MS = 10;
++
++type UseResultsTransitionArgs = {
++  itemsRef: RefObject<HTMLDivElement>;
++  dataResultsVersion: number;
++  displayedResultsVersion: number;
++  // True once the rows of the new result set are the ones on screen.
++  settled: boolean;
++};
++
++// When the results change, rows that stay glide to their new position and new rows fade in.
++// Scrolling never animates because it does not change displayedResultsVersion.
++export function useResultsTransition({
++  itemsRef,
++  dataResultsVersion,
++  displayedResultsVersion,
++  settled,
++}: UseResultsTransitionArgs): void {
++  const seenDataVersionRef = useRef(dataResultsVersion);
++  const animatedVersionRef = useRef<number | null>(null);
++  const previousTopsRef = useRef<Map<string, number>>(new Map());
++
++  useLayoutEffect(() => {
++    // The first commit of a new result set still renders cached rows that are about to be reset.
++    if (seenDataVersionRef.current !== dataResultsVersion) {
++      seenDataVersionRef.current = dataResultsVersion;
++      return;
++    }
++    if (!settled) {
++      return;
++    }
++
++    const rows = Array.from(
++      itemsRef.current?.querySelectorAll<HTMLElement>('[data-row-path]') ?? [],
++    );
++    const previousTops = previousTopsRef.current;
++    const nextTops = new Map<string, number>();
++    rows.forEach((row) => {
++      nextTops.set(row.dataset.rowPath ?? '', Number.parseFloat(row.style.top));
++    });
++    previousTopsRef.current = nextTops;
++
++    if (animatedVersionRef.current === displayedResultsVersion) {
++      return;
++    }
++    animatedVersionRef.current = displayedResultsVersion;
++    if (!canAnimate()) {
++      return;
++    }
++
++    let newRowCount = 0;
++    rows.forEach((row) => {
++      const path = row.dataset.rowPath ?? '';
++      const previousTop = previousTops.get(path);
++      if (previousTop === undefined) {
++        row.animate(
++          [
++            { opacity: 0, transform: 'translateY(6px)' },
++            { opacity: 1, transform: 'none' },
++          ],
++          {
++            duration: 180,
++            delay: Math.min(newRowCount, STAGGER_ROWS) * STAGGER_MS,
++            easing: EASE_OUT,
++            fill: 'backwards',
++          },
++        );
++        newRowCount += 1;
++        return;
++      }
++
++      const offset = previousTop - (nextTops.get(path) ?? previousTop);
++      if (offset !== 0) {
++        row.animate([{ transform: `translateY(${offset}px)` }, { transform: 'none' }], {
++          duration: 220,
++          easing: EASE_OUT,
++        });
++      }
++    });
++  });
++}
+diff --git a/cardinal/src/utils/motion.ts b/cardinal/src/utils/motion.ts
+new file mode 100644
+index 0000000..7288f05
+--- /dev/null
++++ b/cardinal/src/utils/motion.ts
+@@ -0,0 +1,8 @@
++export const EASE_OUT = 'cubic-bezier(0.22, 1, 0.36, 1)';
++
++// Animations are skipped when macOS "Reduce Motion" is on, or when the Web Animations API is missing.
++export const canAnimate = (): boolean =>
++  typeof window !== 'undefined' &&
++  typeof window.matchMedia === 'function' &&
++  typeof Element.prototype.animate === 'function' &&
++  !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
