@@ -1,0 +1,1358 @@
+diff --git a/cardinal/src-tauri/src/lib.rs b/cardinal/src-tauri/src/lib.rs
+index 920840c..88215b7 100644
+--- a/cardinal/src-tauri/src/lib.rs
++++ b/cardinal/src-tauri/src/lib.rs
+@@ -34,7 +34,7 @@ use std::{
+ use tauri::{Emitter, Manager, RunEvent, WindowEvent};
+ use tracing::{info, level_filters::LevelFilter, warn};
+ use tracing_subscriber::EnvFilter;
+-use window_controls::{activate_window, hide_window};
++use window_controls::{activate_window, enable_show_hide_animation, hide_window};
+ 
+ static DB_PATH: OnceCell<PathBuf> = OnceCell::new();
+ pub(crate) static LOGIC_START: OnceCell<Sender<LogicStartConfig>> = OnceCell::new();
+@@ -141,6 +141,12 @@ pub fn run() -> Result<()> {
+             set_tray_activation_policy,
+             copy_files_to_clipboard,
+         ])
++        .setup(|app| {
++            if let Some(window) = app.get_webview_window("main") {
++                enable_show_hide_animation(&window);
++            }
++            Ok(())
++        })
+         .build(tauri::generate_context!())
+         .expect("error while running tauri application");
+ 
+diff --git a/cardinal/src-tauri/src/window_controls.rs b/cardinal/src-tauri/src/window_controls.rs
+index e07b166..701d6b7 100644
+--- a/cardinal/src-tauri/src/window_controls.rs
++++ b/cardinal/src-tauri/src/window_controls.rs
+@@ -1,4 +1,5 @@
+ use crate::commands::SearchState;
++use objc2_app_kit::{NSWindow, NSWindowAnimationBehavior};
+ use tauri::{AppHandle, Emitter, Manager, Runtime, WebviewWindow};
+ use tracing::{error, info, warn};
+ 
+@@ -9,6 +10,19 @@ pub enum WindowToggle {
+     Failed,
+ }
+ 
++/// Lets macOS fade the window in and out when it is shown or hidden.
++/// Must be called on the main thread.
++pub fn enable_show_hide_animation<R: Runtime>(window: &WebviewWindow<R>) {
++    match window.ns_window() {
++        Ok(ptr) => {
++            // SAFETY: tauri returns the live NSWindow of `window`, and we are on the main thread.
++            let ns_window = unsafe { &*ptr.cast::<NSWindow>() };
++            ns_window.setAnimationBehavior(NSWindowAnimationBehavior::UtilityWindow);
++        }
++        Err(err) => error!(?err, "Failed to access the native window"),
++    }
++}
++
+ pub fn activate_window<R: Runtime>(window: &WebviewWindow<R>) {
+     if let Ok(true) = window.is_minimized()
+         && let Err(err) = window.unminimize()
+diff --git a/cardinal/src/App.css b/cardinal/src/App.css
+index 5d6af38..86c70cd 100644
+--- a/cardinal/src/App.css
++++ b/cardinal/src/App.css
+@@ -706,7 +706,8 @@ button:active:not(:disabled) {
+   background-color: transparent !important;
+ }
+ 
+-.sort-button:disabled {
++.sort-button:disabled,
++.sort-button[aria-disabled='true'] {
+   opacity: 0.75;
+   cursor: default;
+ }
+@@ -911,11 +912,21 @@ button:active:not(:disabled) {
+ }
+ 
+ .row-selected {
+-  background-color: var(--row-selected-bg);
++  z-index: 1;
+   color: var(--row-selected-text);
+ }
+ 
+-.row-selected:hover {
++/* The highlight is its own layer so it can slide between rows (see FileRow). */
++.row-selected::before {
++  content: '';
++  position: absolute;
++  inset: 0;
++  z-index: -1;
++  border-radius: inherit;
++  background-color: var(--row-selected-bg);
++}
++
++.row-selected:hover::before {
+   background-color: var(--row-selected-hover-bg);
+ }
+ 
+@@ -1513,7 +1524,19 @@ button:active:not(:disabled) {
+ }
+ 
+ .language-switcher__text,
+-.theme-switcher__icon {
++.theme-switcher__text {
++  pointer-events: none;
++}
++
++.language-switcher::after,
++.theme-switcher::after {
++  content: '';
++  width: 5px;
++  height: 5px;
++  margin: -3px 0 0 8px;
++  border-right: 1.5px solid var(--color-muted);
++  border-bottom: 1.5px solid var(--color-muted);
++  transform: rotate(45deg);
+   pointer-events: none;
+ }
+ 
+@@ -2051,3 +2074,146 @@ button:active:not(:disabled) {
+   overflow-x: auto;
+   overflow-y: hidden;
+ }
++
++.preferences-card:focus {
++  outline: none;
++}
++
++.sort-disabled-reason {
++  position: relative;
++  height: 0;
++  z-index: 3;
++}
++
++.sort-disabled-reason p {
++  position: absolute;
++  top: 8px;
++  left: 50%;
++  width: max-content;
++  max-width: 80%;
++  transform: translateX(-50%);
++  padding: 8px 14px;
++  border: 1px solid var(--color-border);
++  border-radius: 10px;
++  background: var(--color-elevated-bg);
++  color: var(--color-text);
++  line-height: 1.5;
++  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.18);
++}
++
++/* === Motion === */
++:root {
++  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
++  --ease-spring: cubic-bezier(0.34, 1.4, 0.5, 1);
++}
++
++@keyframes overlay-in {
++  from {
++    opacity: 0;
++  }
++}
++
++@keyframes card-in {
++  from {
++    opacity: 0;
++    transform: translateY(10px) scale(0.96);
++  }
++}
++
++@keyframes overlay-out {
++  to {
++    opacity: 0;
++  }
++}
++
++@keyframes card-out {
++  to {
++    opacity: 0;
++    transform: scale(0.98);
++  }
++}
++
++@media (prefers-reduced-motion: no-preference) {
++  .query-search-segment {
++    transition:
++      border-color 180ms ease,
++      box-shadow 180ms ease;
++  }
++
++  .row:not(.row-selected) {
++    transition: background-color 90ms ease;
++  }
++
++  .state-display,
++  .events-panel-wrapper {
++    animation: overlay-in 180ms ease;
++  }
++
++  .preferences-overlay,
++  .permission-overlay,
++  .sort-disabled-reason {
++    animation: overlay-in 180ms ease;
++  }
++
++  .preferences-card,
++  .permission-card {
++    animation: card-in 260ms var(--ease-out);
++  }
++
++  .preferences-overlay.is-closing {
++    animation: overlay-out 140ms ease forwards;
++    pointer-events: none;
++  }
++
++  .preferences-overlay.is-closing .preferences-card {
++    animation: card-out 140ms ease forwards;
++  }
++
++  .preferences-switch__track::after {
++    transition:
++      transform 260ms var(--ease-spring),
++      background-color 200ms ease;
++  }
++
++  .status-tabs-slider {
++    transition: all 280ms var(--ease-out);
++  }
++
++  .status-icon-button {
++    transition:
++      background-color 160ms ease,
++      color 160ms ease,
++      box-shadow 160ms ease,
++      transform 180ms var(--ease-spring);
++  }
++
++  .status-icon-button:active:not(:disabled) {
++    transform: scale(0.88);
++  }
++
++  .status-settings-button .status-icon-svg,
++  .status-rescan-icon {
++    transition: transform 420ms var(--ease-out);
++  }
++
++  .status-settings-button:hover .status-icon-svg {
++    transform: rotate(45deg);
++  }
++
++  .status-rescan-icon {
++    display: inline-block;
++  }
++
++  .status-rescan-button:hover:not(:disabled) .status-rescan-icon {
++    transform: rotate(180deg);
++  }
++
++  .readiness-indicator {
++    transition: color 240ms ease;
++  }
++}
++
++.query-search-segment:focus-within {
++  border-color: rgba(var(--color-accent-rgb), 0.45);
++  box-shadow: 0 0 0 3px rgba(var(--color-accent-rgb), 0.12);
++}
+diff --git a/cardinal/src/App.tsx b/cardinal/src/App.tsx
+index 6a49e9a..1982d7e 100644
+--- a/cardinal/src/App.tsx
++++ b/cardinal/src/App.tsx
+@@ -218,7 +218,10 @@ function App() {
+   const navigateSelection = useStableEvent(moveSelection);
+   const triggerQuickLook = useStableEvent(toggleQuickLook);
+ 
++  const isOverlayOpen = isPreferencesOpen || fullDiskAccessStatus === 'denied';
++
+   useAppHotkeys({
++    enabled: !isOverlayOpen,
+     activeTab,
+     activeRowIndex,
+     selectedPaths,
+@@ -371,7 +374,12 @@ function App() {
+ 
+   return (
+     <>
+-      <main className="container" aria-hidden={showFullDiskAccessOverlay || isPreferencesOpen}>
++      <main
++        className="container"
++        aria-hidden={isOverlayOpen}
++        // React 18 has no typed `inert` prop; it keeps focus and clicks out of the covered page.
++        {...(isOverlayOpen ? { inert: '' } : {})}
++      >
+         <SearchBar
+           inputRef={searchInputRef}
+           placeholder={searchPlaceholder}
+diff --git a/cardinal/src/components/ColumnHeader.tsx b/cardinal/src/components/ColumnHeader.tsx
+index 7de4f9a..218af41 100644
+--- a/cardinal/src/components/ColumnHeader.tsx
++++ b/cardinal/src/components/ColumnHeader.tsx
+@@ -1,4 +1,4 @@
+-import { forwardRef } from 'react';
++import { forwardRef, useEffect, useState } from 'react';
+ import type { MouseEvent as ReactMouseEvent } from 'react';
+ import type { ColumnKey } from '../constants';
+ import type { SortKey, SortState } from '../types/sort';
+@@ -36,55 +36,78 @@ export const ColumnHeader = forwardRef<HTMLDivElement, ColumnHeaderProps>(
+     ref,
+   ) => {
+     const { t } = useTranslation();
+-    return (
+-      <div ref={ref} className="header-row-container">
+-        <div className="header-row columns" onContextMenu={onContextMenu}>
+-          {columns.map(({ key, labelKey, className }) => {
+-            const label = t(labelKey);
+-            const sortKey = sortableColumns[key];
+-            const isActive = sortState?.key === sortKey;
+-            const indicatorClasses = ['sort-indicator'];
++    const [isReasonOpen, setIsReasonOpen] = useState(false);
++    const disabledReason = sortDisabled ? sortDisabledTooltip : null;
+ 
+-            if (isActive && sortState) {
+-              indicatorClasses.push(
+-                sortState.direction === 'asc' ? 'sort-indicator--asc' : 'sort-indicator--desc',
+-              );
+-            } else {
+-              indicatorClasses.push('sort-indicator--neutral');
+-            }
++    // The explanation closes with the next click or key press.
++    useEffect(() => {
++      if (!isReasonOpen) {
++        return;
++      }
++      const close = () => setIsReasonOpen(false);
++      window.addEventListener('mousedown', close);
++      window.addEventListener('keydown', close);
++      return () => {
++        window.removeEventListener('mousedown', close);
++        window.removeEventListener('keydown', close);
++      };
++    }, [isReasonOpen]);
+ 
+-            if (sortDisabled) {
+-              indicatorClasses.push('sort-indicator--disabled');
+-            } else if (isActive) {
+-              indicatorClasses.push('sort-indicator--active');
+-            }
++    return (
++      <>
++        <div ref={ref} className="header-row-container">
++          <div className="header-row columns" onContextMenu={onContextMenu}>
++            {columns.map(({ key, labelKey, className }) => {
++              const label = t(labelKey);
++              const sortKey = sortableColumns[key];
++              const isActive = sortState?.key === sortKey;
++              const indicatorClasses = ['sort-indicator'];
+ 
+-            const title = sortDisabled ? sortDisabledTooltip || undefined : undefined;
++              if (isActive && sortState) {
++                indicatorClasses.push(
++                  sortState.direction === 'asc' ? 'sort-indicator--asc' : 'sort-indicator--desc',
++                );
++              } else {
++                indicatorClasses.push('sort-indicator--neutral');
++              }
+ 
+-            return (
+-              <span key={key} className={`${className} header header-cell`}>
+-                <button
+-                  type="button"
+-                  className="sort-button"
+-                  onClick={() => onSortToggle(sortKey)}
+-                  disabled={sortDisabled}
+-                  aria-pressed={isActive && !sortDisabled}
+-                  title={title}
+-                >
+-                  <span className="sort-button__label">{label}</span>
+-                  <span className={indicatorClasses.join(' ')} aria-hidden="true" />
+-                </button>
+-                <span
+-                  className="col-resizer"
+-                  onMouseDown={onResizeStart(key)} // consume column-specific resize closures from the parent hook
+-                />
+-              </span>
+-            );
+-          })}
+-          {/* Spacer for scrollbar width alignment */}
+-          <span className="header-scrollbar-spacer" />
++              if (sortDisabled) {
++                indicatorClasses.push('sort-indicator--disabled');
++              } else if (isActive) {
++                indicatorClasses.push('sort-indicator--active');
++              }
++
++              return (
++                <span key={key} className={`${className} header header-cell`}>
++                  <button
++                    type="button"
++                    className="sort-button"
++                    onClick={() => (disabledReason ? setIsReasonOpen(true) : onSortToggle(sortKey))}
++                    disabled={sortDisabled && !disabledReason}
++                    aria-disabled={sortDisabled}
++                    aria-pressed={isActive && !sortDisabled}
++                    title={disabledReason ?? undefined}
++                  >
++                    <span className="sort-button__label">{label}</span>
++                    <span className={indicatorClasses.join(' ')} aria-hidden="true" />
++                  </button>
++                  <span
++                    className="col-resizer"
++                    onMouseDown={onResizeStart(key)} // consume column-specific resize closures from the parent hook
++                  />
++                </span>
++              );
++            })}
++            {/* Spacer for scrollbar width alignment */}
++            <span className="header-scrollbar-spacer" />
++          </div>
+         </div>
+-      </div>
++        {isReasonOpen && disabledReason ? (
++          <div className="sort-disabled-reason">
++            <p role="status">{disabledReason}</p>
++          </div>
++        ) : null}
++      </>
+     );
+   },
+ );
+diff --git a/cardinal/src/components/FileRow.tsx b/cardinal/src/components/FileRow.tsx
+index 695dba1..ed8e227 100644
+--- a/cardinal/src/components/FileRow.tsx
++++ b/cardinal/src/components/FileRow.tsx
+@@ -1,4 +1,4 @@
+-import React, { memo, useCallback, DragEvent, useRef } from 'react';
++import React, { memo, useCallback, DragEvent, useLayoutEffect, useRef } from 'react';
+ import type { CSSProperties, MouseEvent as ReactMouseEvent } from 'react';
+ import { MiddleEllipsisHighlight } from './MiddleEllipsisHighlight';
+ import { formatKB, formatTimestamp } from '../utils/format';
+@@ -6,6 +6,11 @@ import type { SearchResultItem } from '../types/search';
+ import { startNativeFileDrag } from '../utils/drag';
+ import { splitPath } from '../utils/path';
+ import { hasModifierKey } from '../utils/keyboard';
++import { EASE_OUT, canAnimate } from '../utils/motion';
++
++// While an arrow key is held down, rows change faster than this and the highlight jumps directly.
++const HIGHLIGHT_SLIDE_MIN_INTERVAL_MS = 120;
++let lastSelection = { rowIndex: -1, time: 0 };
+ 
+ type FileRowProps = {
+   item: SearchResultItem;
+@@ -41,6 +46,50 @@ export const FileRow = memo(function FileRow({
+     isCtrl: boolean;
+   } | null>(null);
+ 
++  const rowRef = useRef<HTMLDivElement | null>(null);
++  const wasSelectedRef = useRef(isSelected);
++
++  // Slide the highlight in from the neighbouring row when the selection moves by one row.
++  useLayoutEffect(() => {
++    const wasSelected = wasSelectedRef.current;
++    wasSelectedRef.current = isSelected;
++    if (!isSelected) {
++      if (wasSelected) {
++        // Forget this row unless another row took over the selection in the same update.
++        queueMicrotask(() => {
++          if (lastSelection.rowIndex === rowIndex) {
++            lastSelection = { rowIndex: -1, time: lastSelection.time };
++          }
++        });
++      }
++      return;
++    }
++    if (wasSelected) {
++      return;
++    }
++
++    const now = performance.now();
++    const previous = lastSelection;
++    lastSelection = { rowIndex, time: now };
++    const row = rowRef.current;
++    const offset = previous.rowIndex - rowIndex;
++    if (
++      !row ||
++      Math.abs(offset) !== 1 ||
++      now - previous.time < HIGHLIGHT_SLIDE_MIN_INTERVAL_MS ||
++      row.parentElement?.querySelectorAll('.row-selected').length !== 1 ||
++      !canAnimate()
++    ) {
++      return;
++    }
++
++    row.animate([{ transform: `translateY(${offset * 100}%)` }, { transform: 'none' }], {
++      duration: 150,
++      easing: EASE_OUT,
++      pseudoElement: '::before',
++    });
++  }, [isSelected, rowIndex]);
++
+   const path = item.path;
+   const pathParts = splitPath(path);
+   const filename = path === '/' ? '' : pathParts.name;
+@@ -136,6 +185,7 @@ export const FileRow = memo(function FileRow({
+ 
+   return (
+     <div
++      ref={rowRef}
+       style={style}
+       className={rowClassName}
+       data-row-path={path}
+diff --git a/cardinal/src/components/LanguageSwitcher.tsx b/cardinal/src/components/LanguageSwitcher.tsx
+index 247c3cb..d1bdc86 100644
+--- a/cardinal/src/components/LanguageSwitcher.tsx
++++ b/cardinal/src/components/LanguageSwitcher.tsx
+@@ -20,7 +20,9 @@ const LanguageSwitcher = ({ className }: LanguageSwitcherProps): React.JSX.Eleme
+     <div className={className}>
+       <span className="sr-only">{t('language.label')}</span>
+       <div className="language-switcher">
+-        <span className="language-switcher__text">{t('language.trigger')}</span>
++        <span className="language-switcher__text">
++          {LANGUAGE_OPTIONS.find((option) => option.code === currentCode)?.label}
++        </span>
+         <select
+           className="language-switcher__select"
+           value={currentCode}
+diff --git a/cardinal/src/components/PreferencesOverlay.tsx b/cardinal/src/components/PreferencesOverlay.tsx
+index 1b7e92b..5c3a0e4 100644
+--- a/cardinal/src/components/PreferencesOverlay.tsx
++++ b/cardinal/src/components/PreferencesOverlay.tsx
+@@ -1,5 +1,7 @@
+-import React, { useCallback, useEffect, useState } from 'react';
++import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+ import { useTranslation } from 'react-i18next';
++import { useExitTransition } from '../hooks/useExitTransition';
++import { useStableEvent } from '../hooks/useStableEvent';
+ import { getWatchRootValidation, isPathInputValid } from '../utils/watchRoot';
+ import ThemeSwitcher from './ThemeSwitcher';
+ import LanguageSwitcher from './LanguageSwitcher';
+@@ -46,26 +48,28 @@ export function PreferencesOverlay({
+   themeResetToken,
+ }: PreferencesOverlayProps): React.JSX.Element | null {
+   const { t } = useTranslation();
+-  const [thresholdInput, setThresholdInput] = useState<string>(() => sortThreshold.toString());
+-  const [watchRootInput, setWatchRootInput] = useState<string>(() => watchRoot);
+-  const [ignorePathsInput, setIgnorePathsInput] = useState<string>(() => ignorePaths.join('\n'));
+-  const [includePathsInput, setIncludePathsInput] = useState<string>(() => includePaths.join('\n'));
++  const mounted = useExitTransition(open, 140);
++  const cardRef = useRef<HTMLDivElement | null>(null);
++  const focusBeforeOpenRef = useRef<HTMLElement | null>(null);
+ 
++  // Move focus into the panel while it is open and give it back afterwards.
++  useLayoutEffect(() => {
++    if (open) {
++      focusBeforeOpenRef.current = document.activeElement as HTMLElement | null;
++    }
++  }, [open]);
+   useEffect(() => {
+     if (!open) {
+       return;
+     }
++    cardRef.current?.focus({ preventScroll: true });
++    return () => focusBeforeOpenRef.current?.focus({ preventScroll: true });
++  }, [open]);
+ 
+-    const handleKeyDown = (event: KeyboardEvent): void => {
+-      if (event.key === 'Escape') {
+-        onClose();
+-        event.preventDefault();
+-      }
+-    };
+-
+-    window.addEventListener('keydown', handleKeyDown);
+-    return () => window.removeEventListener('keydown', handleKeyDown);
+-  }, [open, onClose]);
++  const [thresholdInput, setThresholdInput] = useState<string>(() => sortThreshold.toString());
++  const [watchRootInput, setWatchRootInput] = useState<string>(() => watchRoot);
++  const [ignorePathsInput, setIgnorePathsInput] = useState<string>(() => ignorePaths.join('\n'));
++  const [includePathsInput, setIncludePathsInput] = useState<string>(() => includePaths.join('\n'));
+ 
+   useEffect(() => {
+     if (!open) {
+@@ -127,49 +131,77 @@ export function PreferencesOverlay({
+     return invalid ? t('includePaths.errors.absolute') : null;
+   })();
+ 
+-  const handleSave = (): void => {
+-    if (watchRootErrorMessage || ignorePathsErrorMessage || includePathsErrorMessage) {
+-      return;
+-    }
+-    commitThreshold();
+-    const trimmedWatchRoot = watchRootInput.trim();
++  // Applies every valid field; an invalid one keeps its last valid value.
++  const commitWatchConfig = (): void => {
+     onWatchConfigChange({
+-      watchRoot: trimmedWatchRoot,
+-      ignorePaths: parsedIgnorePaths,
+-      includePaths: parsedIncludePaths,
++      watchRoot: watchRootErrorMessage ? watchRoot : watchRootInput.trim(),
++      ignorePaths: ignorePathsErrorMessage ? ignorePaths : parsedIgnorePaths,
++      includePaths: includePathsErrorMessage ? includePaths : parsedIncludePaths,
+     });
+-    setWatchRootInput(trimmedWatchRoot);
+-    setIgnorePathsInput(parsedIgnorePaths.join('\n'));
+-    setIncludePathsInput(parsedIncludePaths.join('\n'));
+-    onClose();
+   };
+ 
++  const handleClose = useStableEvent((): void => {
++    commitThreshold();
++    commitWatchConfig();
++    onClose();
++  });
++
++  useEffect(() => {
++    if (!open) {
++      return;
++    }
++
++    const handleKeyDown = (event: KeyboardEvent): void => {
++      if (event.key === 'Escape') {
++        handleClose();
++        event.preventDefault();
++      }
++    };
++
++    window.addEventListener('keydown', handleKeyDown);
++    return () => window.removeEventListener('keydown', handleKeyDown);
++  }, [open, handleClose]);
++
++  const commitOnEnter =
++    (commit: () => void) =>
++    (event: React.KeyboardEvent<HTMLInputElement>): void => {
++      if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
++        commit();
++      }
++    };
++
+   const handleReset = (): void => {
+     setThresholdInput(defaultSortThreshold.toString());
+     setWatchRootInput(defaultWatchRoot);
+     setIgnorePathsInput(defaultIgnorePaths.join('\n'));
+     setIncludePathsInput(defaultIncludePaths.join('\n'));
++    onSortThresholdChange(defaultSortThreshold);
++    onWatchConfigChange({
++      watchRoot: defaultWatchRoot,
++      ignorePaths: defaultIgnorePaths,
++      includePaths: defaultIncludePaths,
++    });
+     onReset();
+   };
+ 
+-  if (!open) {
++  if (!mounted) {
+     return null;
+   }
+ 
+   const handleOverlayClick = (event: React.MouseEvent<HTMLDivElement>): void => {
+     if (event.target === event.currentTarget) {
+-      onClose();
++      handleClose();
+     }
+   };
+ 
+   return (
+     <div
+-      className="preferences-overlay"
++      className={`preferences-overlay${open ? '' : ' is-closing'}`}
+       role="dialog"
+       aria-modal="true"
+       onClick={handleOverlayClick}
+     >
+-      <div className="preferences-card">
++      <div ref={cardRef} className="preferences-card" tabIndex={-1}>
+         <header className="preferences-card__header">
+           <h1 className="preferences-card__title">{t('preferences.title')}</h1>
+         </header>
+@@ -210,6 +242,8 @@ export function PreferencesOverlay({
+                 pattern="[0-9]*"
+                 value={thresholdInput}
+                 onChange={handleThresholdChange}
++                onBlur={commitThreshold}
++                onKeyDown={commitOnEnter(commitThreshold)}
+                 aria-label={t('preferences.sortingLimit.label')}
+               />
+             </div>
+@@ -226,6 +260,8 @@ export function PreferencesOverlay({
+                 type="text"
+                 value={watchRootInput}
+                 onChange={(event) => setWatchRootInput(event.target.value)}
++                onBlur={commitWatchConfig}
++                onKeyDown={commitOnEnter(commitWatchConfig)}
+                 aria-label={t('watchRoot.label')}
+                 autoComplete="off"
+                 spellCheck={false}
+@@ -252,6 +288,7 @@ export function PreferencesOverlay({
+                 className="preferences-field preferences-textarea"
+                 value={ignorePathsInput}
+                 onChange={(event) => setIgnorePathsInput(event.target.value)}
++                onBlur={commitWatchConfig}
+                 aria-label={t('ignorePaths.label')}
+                 autoComplete="off"
+                 spellCheck={false}
+@@ -278,6 +315,7 @@ export function PreferencesOverlay({
+                 className="preferences-field preferences-textarea"
+                 value={includePathsInput}
+                 onChange={(event) => setIncludePathsInput(event.target.value)}
++                onBlur={commitWatchConfig}
+                 aria-label={t('includePaths.label')}
+                 autoComplete="off"
+                 spellCheck={false}
+@@ -295,15 +333,8 @@ export function PreferencesOverlay({
+           </div>
+         </div>
+         <footer className="preferences-card__footer">
+-          <button
+-            className="preferences-save"
+-            type="button"
+-            onClick={handleSave}
+-            disabled={Boolean(
+-              watchRootErrorMessage || ignorePathsErrorMessage || includePathsErrorMessage,
+-            )}
+-          >
+-            {t('preferences.save')}
++          <button className="preferences-save" type="button" onClick={handleClose}>
++            {t('preferences.close')}
+           </button>
+           <button className="preferences-reset" type="button" onClick={handleReset}>
+             {t('preferences.reset')}
+diff --git a/cardinal/src/components/ThemeSwitcher.tsx b/cardinal/src/components/ThemeSwitcher.tsx
+index c43cf76..6804c91 100644
+--- a/cardinal/src/components/ThemeSwitcher.tsx
++++ b/cardinal/src/components/ThemeSwitcher.tsx
+@@ -14,14 +14,13 @@ type ThemeSwitcherProps = {
+ 
+ type ThemeOption = {
+   value: ThemePreference;
+-  icon: string;
+   labelKey: string;
+ };
+ 
+ const THEME_OPTIONS: ThemeOption[] = [
+-  { value: 'system', icon: '🌓', labelKey: 'theme.options.system' },
+-  { value: 'light', icon: '🌕', labelKey: 'theme.options.light' },
+-  { value: 'dark', icon: '🌙', labelKey: 'theme.options.dark' },
++  { value: 'system', labelKey: 'theme.options.system' },
++  { value: 'light', labelKey: 'theme.options.light' },
++  { value: 'dark', labelKey: 'theme.options.dark' },
+ ];
+ 
+ const ThemeSwitcher = ({ className, resetToken }: ThemeSwitcherProps): React.JSX.Element => {
+@@ -50,7 +49,7 @@ const ThemeSwitcher = ({ className, resetToken }: ThemeSwitcherProps): React.JSX
+     <div className={className}>
+       <span className="sr-only">{t('theme.label')}</span>
+       <div className="theme-switcher">
+-        <span className="theme-switcher__icon">{activeOption.icon}</span>
++        <span className="theme-switcher__text">{t(activeOption.labelKey)}</span>
+         <select
+           className="theme-switcher__select"
+           value={preference}
+diff --git a/cardinal/src/components/VirtualList.tsx b/cardinal/src/components/VirtualList.tsx
+index 838ac2a..63a264d 100644
+--- a/cardinal/src/components/VirtualList.tsx
++++ b/cardinal/src/components/VirtualList.tsx
+@@ -13,6 +13,7 @@ import type { CSSProperties, UIEvent as ReactUIEvent } from 'react';
+ import Scrollbar from './Scrollbar';
+ import { useDataLoader } from '../hooks/useDataLoader';
+ import { useFrozenViewport } from '../hooks/useFrozenViewport';
++import { useResultsTransition } from '../hooks/useResultsTransition';
+ import type { SearchResultItem } from '../types/search';
+ import type { SlabIndex } from '../types/slab';
+ import { useIconViewport } from '../hooks/useIconViewport';
+@@ -57,6 +58,7 @@ export const VirtualList = forwardRef<VirtualListHandle, VirtualListProps>(funct
+ ) {
+   // ----- refs -----
+   const containerRef = useRef<HTMLDivElement | null>(null);
++  const itemsRef = useRef<HTMLDivElement>(null);
+ 
+   // ----- state -----
+   const [scrollTop, setScrollTop] = useState(0);
+@@ -249,6 +251,13 @@ export const VirtualList = forwardRef<VirtualListHandle, VirtualListProps>(funct
+     viewportReady,
+   });
+ 
++  useResultsTransition({
++    itemsRef,
++    dataResultsVersion,
++    displayedResultsVersion,
++    settled: viewportHeight > 0 && viewportReady && !frozenViewport,
++  });
++
+   // ----- render -----
+   return (
+     <div
+@@ -259,7 +268,9 @@ export const VirtualList = forwardRef<VirtualListHandle, VirtualListProps>(funct
+       aria-rowcount={rowCount}
+     >
+       <div className="virtual-list-viewport" onScroll={handleHorizontalScroll}>
+-        <div className="virtual-list-items">{renderedItems}</div>
++        <div ref={itemsRef} className="virtual-list-items">
++          {renderedItems}
++        </div>
+         {frozenViewport ? (
+           // This sits above the live layer and visually "freezes" the previous viewport.
+           // The live layer keeps loading underneath; once the new viewport is ready we remove
+diff --git a/cardinal/src/components/__tests__/PreferencesOverlay.test.tsx b/cardinal/src/components/__tests__/PreferencesOverlay.test.tsx
+index d47d153..38c8c51 100644
+--- a/cardinal/src/components/__tests__/PreferencesOverlay.test.tsx
++++ b/cardinal/src/components/__tests__/PreferencesOverlay.test.tsx
+@@ -38,14 +38,14 @@ const baseProps = {
+ };
+ 
+ describe('PreferencesOverlay', () => {
+-  it('saves watch root updates via onWatchConfigChange', () => {
++  it('applies watch root updates when the field loses focus', () => {
+     const onWatchConfigChange = vi.fn();
+     render(<PreferencesOverlay {...baseProps} onWatchConfigChange={onWatchConfigChange} />);
+ 
+     const watchRootInput = screen.getByLabelText('watchRoot.label');
+     fireEvent.change(watchRootInput, { target: { value: '/new/root' } });
+ 
+-    fireEvent.click(screen.getByText('preferences.save'));
++    fireEvent.blur(watchRootInput);
+ 
+     expect(onWatchConfigChange).toHaveBeenCalledWith({
+       watchRoot: '/new/root',
+@@ -54,14 +54,14 @@ describe('PreferencesOverlay', () => {
+     });
+   });
+ 
+-  it('saves ignore path updates via onWatchConfigChange', () => {
++  it('applies ignore path updates when the field loses focus', () => {
+     const onWatchConfigChange = vi.fn();
+     render(<PreferencesOverlay {...baseProps} onWatchConfigChange={onWatchConfigChange} />);
+ 
+     const ignorePathsInput = screen.getByLabelText('ignorePaths.label');
+     fireEvent.change(ignorePathsInput, { target: { value: '/tmp/one\n/tmp/two' } });
+ 
+-    fireEvent.click(screen.getByText('preferences.save'));
++    fireEvent.blur(ignorePathsInput);
+ 
+     expect(onWatchConfigChange).toHaveBeenCalledWith({
+       watchRoot: baseProps.watchRoot,
+@@ -70,7 +70,7 @@ describe('PreferencesOverlay', () => {
+     });
+   });
+ 
+-  it('saves include path updates via onWatchConfigChange', () => {
++  it('applies include path updates when the panel is closed', () => {
+     const onWatchConfigChange = vi.fn();
+     render(<PreferencesOverlay {...baseProps} onWatchConfigChange={onWatchConfigChange} />);
+ 
+@@ -79,7 +79,7 @@ describe('PreferencesOverlay', () => {
+       target: { value: '/Volumes/media\n/Volumes/work' },
+     });
+ 
+-    fireEvent.click(screen.getByText('preferences.save'));
++    fireEvent.click(screen.getByText('preferences.close'));
+ 
+     expect(onWatchConfigChange).toHaveBeenCalledWith({
+       watchRoot: baseProps.watchRoot,
+@@ -88,20 +88,23 @@ describe('PreferencesOverlay', () => {
+     });
+   });
+ 
+-  it('blocks save when an include path is not absolute', () => {
++  it('keeps the last valid value when an include path is not absolute', () => {
+     const onWatchConfigChange = vi.fn();
+     render(<PreferencesOverlay {...baseProps} onWatchConfigChange={onWatchConfigChange} />);
+ 
+     const includePathsInput = screen.getByLabelText('includePaths.label');
+     fireEvent.change(includePathsInput, { target: { value: 'relative/path' } });
++    fireEvent.blur(includePathsInput);
+ 
+-    const saveButton = screen.getByText('preferences.save') as HTMLButtonElement;
+-    expect(saveButton.disabled).toBe(true);
+-    fireEvent.click(saveButton);
+-    expect(onWatchConfigChange).not.toHaveBeenCalled();
++    expect(screen.getByText('includePaths.errors.absolute')).toBeInTheDocument();
++    expect(onWatchConfigChange).toHaveBeenCalledWith({
++      watchRoot: baseProps.watchRoot,
++      ignorePaths: baseProps.ignorePaths,
++      includePaths: baseProps.includePaths,
++    });
+   });
+ 
+-  it('resets inputs to defaults before invoking onReset', () => {
++  it('resets every setting immediately', () => {
+     const onReset = vi.fn();
+     const onWatchConfigChange = vi.fn();
+     const onSortThresholdChange = vi.fn();
+@@ -127,24 +130,6 @@ describe('PreferencesOverlay', () => {
+       baseProps.defaultIncludePaths.join('\n'),
+     );
+     expect(onReset).toHaveBeenCalledTimes(1);
+-    expect(onSortThresholdChange).not.toHaveBeenCalled();
+-    expect(onWatchConfigChange).not.toHaveBeenCalled();
+-  });
+-
+-  it('applies staged reset values when saved', () => {
+-    const onWatchConfigChange = vi.fn();
+-    const onSortThresholdChange = vi.fn();
+-    render(
+-      <PreferencesOverlay
+-        {...baseProps}
+-        onWatchConfigChange={onWatchConfigChange}
+-        onSortThresholdChange={onSortThresholdChange}
+-      />,
+-    );
+-
+-    fireEvent.click(screen.getByText('preferences.reset'));
+-    fireEvent.click(screen.getByText('preferences.save'));
+-
+     expect(onSortThresholdChange).toHaveBeenCalledWith(baseProps.defaultSortThreshold);
+     expect(onWatchConfigChange).toHaveBeenCalledWith({
+       watchRoot: baseProps.defaultWatchRoot,
+@@ -153,14 +138,24 @@ describe('PreferencesOverlay', () => {
+     });
+   });
+ 
+-  it('closes preferences on Escape while editing a field', () => {
++  it('keeps an edit when Escape closes the panel', () => {
+     const onClose = vi.fn();
+-    render(<PreferencesOverlay {...baseProps} onClose={onClose} />);
++    const onWatchConfigChange = vi.fn();
++    render(
++      <PreferencesOverlay
++        {...baseProps}
++        onClose={onClose}
++        onWatchConfigChange={onWatchConfigChange}
++      />,
++    );
+ 
+     const includePathsInput = screen.getByLabelText('includePaths.label');
+     fireEvent.change(includePathsInput, { target: { value: '/tmp/changed' } });
+     fireEvent.keyDown(includePathsInput, { key: 'Escape' });
+ 
+     expect(onClose).toHaveBeenCalledTimes(1);
++    expect(onWatchConfigChange).toHaveBeenCalledWith(
++      expect.objectContaining({ includePaths: ['/tmp/changed'] }),
++    );
+   });
+ });
+diff --git a/cardinal/src/hooks/__tests__/useAppHotkeys.test.ts b/cardinal/src/hooks/__tests__/useAppHotkeys.test.ts
+index ac323bb..4855c63 100644
+--- a/cardinal/src/hooks/__tests__/useAppHotkeys.test.ts
++++ b/cardinal/src/hooks/__tests__/useAppHotkeys.test.ts
+@@ -22,6 +22,7 @@ const mockedInvoke = vi.mocked(invoke);
+ const mockedOpenResultPath = vi.mocked(openResultPath);
+ 
+ type HookProps = {
++  enabled?: boolean;
+   activeTab: 'files' | 'events';
+   activeRowIndex: number | null;
+   selectedPaths: string[];
+@@ -119,6 +120,41 @@ describe('useAppHotkeys', () => {
+     });
+   });
+ 
++  it('opens the selected files with Enter', () => {
++    renderHotkeys();
++    act(() => {
++      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', cancelable: true }));
++    });
++    expect(mockedOpenResultPath.mock.calls).toEqual([['/tmp/a'], ['/tmp/b']]);
++  });
++
++  it('copies paths, not files, with Meta+Shift+C', () => {
++    const writeText = vi.fn().mockResolvedValue(undefined);
++    vi.stubGlobal('navigator', { ...navigator, clipboard: { writeText } });
++    renderHotkeys();
++    act(() => {
++      window.dispatchEvent(
++        new KeyboardEvent('keydown', { key: 'C', metaKey: true, shiftKey: true }),
++      );
++    });
++    expect(writeText).toHaveBeenCalledWith('/tmp/a\n/tmp/b');
++    expect(mockedInvoke).not.toHaveBeenCalled();
++    vi.unstubAllGlobals();
++  });
++
++  it('ignores every key while a panel covers the results', () => {
++    renderHotkeys({ enabled: false });
++    act(() => {
++      ['Enter', 'ArrowDown', ' '].forEach((key) =>
++        window.dispatchEvent(new KeyboardEvent('keydown', { key })),
++      );
++      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'o', metaKey: true }));
++    });
++    expect(mockedOpenResultPath).not.toHaveBeenCalled();
++    expect(navigateSelection).not.toHaveBeenCalled();
++    expect(triggerQuickLook).not.toHaveBeenCalled();
++  });
++
+   it('does not override native copy shortcuts inside editable fields', () => {
+     renderHotkeys();
+ 
+diff --git a/cardinal/src/hooks/__tests__/useFilesTabState.test.ts b/cardinal/src/hooks/__tests__/useFilesTabState.test.ts
+index 42c00d4..47d2da2 100644
+--- a/cardinal/src/hooks/__tests__/useFilesTabState.test.ts
++++ b/cardinal/src/hooks/__tests__/useFilesTabState.test.ts
+@@ -99,27 +99,27 @@ describe('useFilesTabState', () => {
+     expect(result.current.isSearchFocused).toBe(false);
+   });
+ 
+-  it('routes tab changes and performs tab-specific side effects', () => {
++  it('keeps each tab query when switching back and forth', () => {
+     const { result } = renderFilesTabState();
+ 
+     act(() => {
+       result.current.onTabChange('events');
+     });
+     expect(result.current.activeTab).toBe('events');
+-    expect(result.current.eventFilterQuery).toBe('');
+-    expect(resetCursorToTail).toHaveBeenCalledTimes(1);
+-
+-    resetCursorToTail.mockClear();
+-    queueSearch.mockClear();
+-    ensureTailValue.mockClear();
++    act(() => {
++      result.current.setEventFilterQuery('download');
++    });
+ 
+     act(() => {
+       result.current.onTabChange('files');
+     });
+     expect(result.current.activeTab).toBe('files');
+-    expect(ensureTailValue).toHaveBeenCalledWith('');
+-    expect(queueSearch).toHaveBeenCalledWith('', { immediate: true });
+-    expect(resetCursorToTail).not.toHaveBeenCalled();
++    expect(queueSearch).not.toHaveBeenCalled();
++
++    act(() => {
++      result.current.onTabChange('events');
++    });
++    expect(result.current.searchInputValue).toBe('download');
+   });
+ 
+   it('submits files query with history callback and routes event filter input on events tab', () => {
+diff --git a/cardinal/src/hooks/useAppHotkeys.ts b/cardinal/src/hooks/useAppHotkeys.ts
+index 59dc7a5..e2e84fb 100644
+--- a/cardinal/src/hooks/useAppHotkeys.ts
++++ b/cardinal/src/hooks/useAppHotkeys.ts
+@@ -15,6 +15,8 @@ type MoveSelectionOptions = {
+ };
+ 
+ type UseAppHotkeysOptions = {
++  // False while a panel covers the results, so keys never act on the files behind it.
++  enabled?: boolean;
+   activeTab: StatusTabKey;
+   activeRowIndex: number | null;
+   selectedPaths: string[];
+@@ -37,6 +39,7 @@ const isEditableTarget = (target: EventTarget | null): boolean => {
+ };
+ 
+ export function useAppHotkeys({
++  enabled = true,
+   activeTab,
+   activeRowIndex,
+   selectedPaths,
+@@ -91,6 +94,10 @@ export function useAppHotkeys({
+ 
+     if (key === 'c' && selectedPaths.length > 0) {
+       event.preventDefault();
++      if (event.shiftKey) {
++        void navigator.clipboard?.writeText(selectedPaths.join('\n'));
++        return true;
++      }
+       void invoke('copy_files_to_clipboard', { paths: selectedPaths }).catch((error) => {
+         console.error('Failed to copy files to clipboard', error);
+       });
+@@ -106,6 +113,15 @@ export function useAppHotkeys({
+       return false;
+     }
+ 
++    if (event.key === 'Enter' && selectedPaths.length > 0) {
++      if (event.repeat || hasModifierKey(event) || target?.closest?.('button')) {
++        return false;
++      }
++      event.preventDefault();
++      selectedPaths.forEach((path) => openResultPath(path));
++      return true;
++    }
++
+     const isSpaceKey = event.code === 'Space' || event.key === ' ';
+     if (isSpaceKey) {
+       if (event.repeat || !selectedIndicesRef.current.length) {
+@@ -142,7 +158,7 @@ export function useAppHotkeys({
+   });
+ 
+   useEffect(() => {
+-    if (typeof window === 'undefined') {
++    if (typeof window === 'undefined' || !enabled) {
+       return;
+     }
+ 
+@@ -164,7 +180,7 @@ export function useAppHotkeys({
+ 
+     window.addEventListener('keydown', handleKeyDown);
+     return () => window.removeEventListener('keydown', handleKeyDown);
+-  }, [handleMetaShortcut, handleFilesNavigation]);
++  }, [enabled, handleMetaShortcut, handleFilesNavigation]);
+ 
+   const handleQuickLookKeydown = useStableEvent((payload: QuickLookKeydownPayload) => {
+     if (keyboardStateRef.current.activeTab !== 'files') {
+diff --git a/cardinal/src/hooks/useExitTransition.ts b/cardinal/src/hooks/useExitTransition.ts
+new file mode 100644
+index 0000000..7f95d81
+--- /dev/null
++++ b/cardinal/src/hooks/useExitTransition.ts
+@@ -0,0 +1,22 @@
++import { useEffect, useState } from 'react';
++import { canAnimate } from '../utils/motion';
++
++// Keeps a panel mounted for `durationMs` after `open` turns false, so it can fade out.
++export function useExitTransition(open: boolean, durationMs: number): boolean {
++  const [mounted, setMounted] = useState(open);
++
++  useEffect(() => {
++    if (open) {
++      setMounted(true);
++      return;
++    }
++    if (!canAnimate()) {
++      setMounted(false);
++      return;
++    }
++    const timer = window.setTimeout(() => setMounted(false), durationMs);
++    return () => window.clearTimeout(timer);
++  }, [open, durationMs]);
++
++  return open || mounted;
++}
+diff --git a/cardinal/src/hooks/useFilesTabState.ts b/cardinal/src/hooks/useFilesTabState.ts
+index 610528a..87dab71 100644
+--- a/cardinal/src/hooks/useFilesTabState.ts
++++ b/cardinal/src/hooks/useFilesTabState.ts
+@@ -53,7 +53,6 @@ export function useFilesTabState({
+   const {
+     handleInputChange: updateHistoryFromInput,
+     navigate: navigateSearchHistory,
+-    ensureTailValue: ensureHistoryBuffer,
+     resetCursorToTail,
+   } = useSearchHistory({ maxEntries: maxSearchHistoryEntries });
+ 
+@@ -155,20 +154,13 @@ export function useFilesTabState({
+     [activeTab, queueDirectorySearch],
+   );
+ 
++  // Each tab keeps its own query, so coming back never loses what was typed.
+   const onTabChange = useCallback(
+     (nextTab: StatusTabKey) => {
+       setActiveTab(nextTab);
+-
+-      if (nextTab === 'events') {
+-        setEventFilterQuery('');
+-        resetCursorToTail();
+-        return;
+-      }
+-
+-      ensureHistoryBuffer('');
+-      queueSearch('', { immediate: true });
++      resetCursorToTail();
+     },
+-    [ensureHistoryBuffer, queueSearch, resetCursorToTail, setEventFilterQuery],
++    [resetCursorToTail],
+   );
+ 
+   const searchInputValue = activeTab === 'events' ? eventFilterQuery : searchQuery;
+diff --git a/cardinal/src/hooks/useFullDiskAccessPermission.ts b/cardinal/src/hooks/useFullDiskAccessPermission.ts
+index c435347..3cea258 100644
+--- a/cardinal/src/hooks/useFullDiskAccessPermission.ts
++++ b/cardinal/src/hooks/useFullDiskAccessPermission.ts
+@@ -39,6 +39,16 @@ export function useFullDiskAccessPermission(): UseFullDiskAccessPermissionResult
+     void refreshStatus();
+   }, [refreshStatus]);
+ 
++  // Check again when the user comes back from System Settings.
++  useEffect(() => {
++    if (status !== 'denied') {
++      return;
++    }
++    const handleFocus = () => void refreshStatus();
++    window.addEventListener('focus', handleFocus);
++    return () => window.removeEventListener('focus', handleFocus);
++  }, [status, refreshStatus]);
++
+   const requestPermission = useCallback(async () => {
+     try {
+       await requestNativeFullDiskAccessPermission();
+diff --git a/cardinal/src/hooks/useResultsTransition.ts b/cardinal/src/hooks/useResultsTransition.ts
+new file mode 100644
+index 0000000..6c4ec1e
+--- /dev/null
++++ b/cardinal/src/hooks/useResultsTransition.ts
+@@ -0,0 +1,86 @@
++import { useLayoutEffect, useRef } from 'react';
++import type { RefObject } from 'react';
++import { EASE_OUT, canAnimate } from '../utils/motion';
++
++const STAGGER_ROWS = 12;
++const STAGGER_MS = 10;
++
++type UseResultsTransitionArgs = {
++  itemsRef: RefObject<HTMLDivElement>;
++  dataResultsVersion: number;
++  displayedResultsVersion: number;
++  // True once the rows of the new result set are the ones on screen.
++  settled: boolean;
++};
++
++// When the results change, rows that stay glide to their new position and new rows fade in.
++// Scrolling never animates because it does not change displayedResultsVersion.
++export function useResultsTransition({
++  itemsRef,
++  dataResultsVersion,
++  displayedResultsVersion,
++  settled,
++}: UseResultsTransitionArgs): void {
++  const seenDataVersionRef = useRef(dataResultsVersion);
++  const animatedVersionRef = useRef<number | null>(null);
++  const previousTopsRef = useRef<Map<string, number>>(new Map());
++
++  useLayoutEffect(() => {
++    // The first commit of a new result set still renders cached rows that are about to be reset.
++    if (seenDataVersionRef.current !== dataResultsVersion) {
++      seenDataVersionRef.current = dataResultsVersion;
++      return;
++    }
++    if (!settled) {
++      return;
++    }
++
++    const rows = Array.from(
++      itemsRef.current?.querySelectorAll<HTMLElement>('[data-row-path]') ?? [],
++    );
++    const previousTops = previousTopsRef.current;
++    const nextTops = new Map<string, number>();
++    rows.forEach((row) => {
++      nextTops.set(row.dataset.rowPath ?? '', Number.parseFloat(row.style.top));
++    });
++    previousTopsRef.current = nextTops;
++
++    if (animatedVersionRef.current === displayedResultsVersion) {
++      return;
++    }
++    animatedVersionRef.current = displayedResultsVersion;
++    if (!canAnimate()) {
++      return;
++    }
++
++    let newRowCount = 0;
++    rows.forEach((row) => {
++      const path = row.dataset.rowPath ?? '';
++      const previousTop = previousTops.get(path);
++      if (previousTop === undefined) {
++        row.animate(
++          [
++            { opacity: 0, transform: 'translateY(6px)' },
++            { opacity: 1, transform: 'none' },
++          ],
++          {
++            duration: 180,
++            delay: Math.min(newRowCount, STAGGER_ROWS) * STAGGER_MS,
++            easing: EASE_OUT,
++            fill: 'backwards',
++          },
++        );
++        newRowCount += 1;
++        return;
++      }
++
++      const offset = previousTop - (nextTops.get(path) ?? previousTop);
++      if (offset !== 0) {
++        row.animate([{ transform: `translateY(${offset}px)` }, { transform: 'none' }], {
++          duration: 220,
++          easing: EASE_OUT,
++        });
++      }
++    });
++  });
++}
+diff --git a/cardinal/src/i18n/resources/en-US.json b/cardinal/src/i18n/resources/en-US.json
+index 1a41e56..1c237b7 100644
+--- a/cardinal/src/i18n/resources/en-US.json
++++ b/cardinal/src/i18n/resources/en-US.json
+@@ -129,7 +129,7 @@
+     "language": "Language",
+     "languageHint": "Switch the interface language instantly.",
+     "trayIcon": {
+-      "label": "Show tray icon"
++      "label": "Show only in menu bar"
+     },
+     "sortingLimit": {
+       "label": "Sorting limit"
+diff --git a/cardinal/src/i18n/resources/zh-CN.json b/cardinal/src/i18n/resources/zh-CN.json
+index 74eace4..cec7fda 100644
+--- a/cardinal/src/i18n/resources/zh-CN.json
++++ b/cardinal/src/i18n/resources/zh-CN.json
+@@ -28,7 +28,7 @@
+     "created": "创建时间"
+   },
+   "sorting": {
+-    "disabled": "排序已禁用。结果超过 {{limit}} 个可能影响性能。您可以在偏好设置中调整阈值。"
++    "disabled": "结果超过 {{limit}} 个，暂时不能排序。输入搜索词缩小范围后就能排序，也可以在偏好设置的“超过多少个不排序”里调大。"
+   },
+   "events": {
+     "columns": {
+@@ -128,10 +128,10 @@
+     "language": "语言",
+     "languageHint": "立即切换界面语言。",
+     "trayIcon": {
+-      "label": "显示托盘图标"
++      "label": "只在菜单栏显示"
+     },
+     "sortingLimit": {
+-      "label": "排序上限"
++      "label": "超过多少个不排序"
+     },
+     "save": "保存",
+     "reset": "恢复默认设置",
+@@ -155,13 +155,13 @@
+     "quit": "退出 Cardinal"
+   },
+   "watchRoot": {
+-    "label": "监控根路径",
++    "label": "搜索哪个文件夹",
+     "help": "更改该路径会重新构建新目录的索引。",
+     "errors": {
+       "required": "请输入路径。",
+       "absolute": "请输入以“/”或“~”开头的绝对路径。"
+     },
+-    "title": "选择监控根路径",
++    "title": "选择搜索哪个文件夹",
+     "description": "Cardinal 将只索引并监控该目录下的文件。你之后可以在偏好设置中更改。",
+     "action": "开始初始化"
+   },
+diff --git a/cardinal/src/i18n/resources/zh-TW.json b/cardinal/src/i18n/resources/zh-TW.json
+index ea865ce..6812ac3 100644
+--- a/cardinal/src/i18n/resources/zh-TW.json
++++ b/cardinal/src/i18n/resources/zh-TW.json
+@@ -128,7 +128,7 @@
+     "language": "語言",
+     "languageHint": "立即切換介面語言。",
+     "trayIcon": {
+-      "label": "顯示托盤圖示"
++      "label": "只在選單列顯示"
+     },
+     "sortingLimit": {
+       "label": "排序上限"
+diff --git a/cardinal/src/utils/motion.ts b/cardinal/src/utils/motion.ts
+new file mode 100644
+index 0000000..7288f05
+--- /dev/null
++++ b/cardinal/src/utils/motion.ts
+@@ -0,0 +1,8 @@
++export const EASE_OUT = 'cubic-bezier(0.22, 1, 0.36, 1)';
++
++// Animations are skipped when macOS "Reduce Motion" is on, or when the Web Animations API is missing.
++export const canAnimate = (): boolean =>
++  typeof window !== 'undefined' &&
++  typeof window.matchMedia === 'function' &&
++  typeof Element.prototype.animate === 'function' &&
++  !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
