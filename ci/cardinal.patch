@@ -261,7 +261,7 @@ index 5d6af38..86c70cd 100644
 +  box-shadow: 0 0 0 3px rgba(var(--color-accent-rgb), 0.12);
 +}
 diff --git a/cardinal/src/App.tsx b/cardinal/src/App.tsx
-index 6a49e9a..1982d7e 100644
+index 6a49e9a..8905d3f 100644
 --- a/cardinal/src/App.tsx
 +++ b/cardinal/src/App.tsx
 @@ -218,7 +218,10 @@ function App() {
@@ -289,6 +289,17 @@ index 6a49e9a..1982d7e 100644
          <SearchBar
            inputRef={searchInputRef}
            placeholder={searchPlaceholder}
+@@ -435,8 +443,8 @@ function App() {
+           scannedFiles={scannedFiles}
+           processedEvents={processedEvents}
+           lifecycleState={lifecycleState}
+-          searchDurationMs={durationMs}
+-          resultCount={resultCount}
++          searchDurationMs={activeTab === 'events' ? null : durationMs}
++          resultCount={activeTab === 'events' ? filteredEvents.length : resultCount}
+           activeTab={activeTab}
+           onTabChange={onTabChange}
+           onRequestRescan={requestRescan}
 diff --git a/cardinal/src/components/ColumnHeader.tsx b/cardinal/src/components/ColumnHeader.tsx
 index 7de4f9a..218af41 100644
 --- a/cardinal/src/components/ColumnHeader.tsx
@@ -422,6 +433,26 @@ index 7de4f9a..218af41 100644
      );
    },
  );
+diff --git a/cardinal/src/components/FSEventsPanel.tsx b/cardinal/src/components/FSEventsPanel.tsx
+index bda1fda..89bc468 100644
+--- a/cardinal/src/components/FSEventsPanel.tsx
++++ b/cardinal/src/components/FSEventsPanel.tsx
+@@ -264,6 +264,15 @@ const FSEventsPanel = forwardRef<FSEventsPanelHandle, FSEventsPanelProps>(
+         </div>
+         <div className="flex-fill">
+           <div className="events-list-container" ref={listContainerRef}>
++            {events.length === 0 ? (
++              <div className="events-empty">
++                <div className="state-title">
++                  {searchQuery
++                    ? t('stateDisplay.emptyTitle', { query: searchQuery })
++                    : t('events.empty.title')}
++                </div>
++              </div>
++            ) : null}
+             <List
+               listRef={attachScrollContainer}
+               rowComponent={EventRowBase}
 diff --git a/cardinal/src/components/FileRow.tsx b/cardinal/src/components/FileRow.tsx
 index 695dba1..ed8e227 100644
 --- a/cardinal/src/components/FileRow.tsx
@@ -519,7 +550,7 @@ index 247c3cb..d1bdc86 100644
            className="language-switcher__select"
            value={currentCode}
 diff --git a/cardinal/src/components/PreferencesOverlay.tsx b/cardinal/src/components/PreferencesOverlay.tsx
-index 1b7e92b..5c3a0e4 100644
+index 1b7e92b..95c1483 100644
 --- a/cardinal/src/components/PreferencesOverlay.tsx
 +++ b/cardinal/src/components/PreferencesOverlay.tsx
 @@ -1,5 +1,7 @@
@@ -531,7 +562,17 @@ index 1b7e92b..5c3a0e4 100644
  import { getWatchRootValidation, isPathInputValid } from '../utils/watchRoot';
  import ThemeSwitcher from './ThemeSwitcher';
  import LanguageSwitcher from './LanguageSwitcher';
-@@ -46,26 +48,28 @@ export function PreferencesOverlay({
+@@ -23,7 +25,8 @@ type PreferencesOverlayProps = {
+   defaultIgnorePaths: string[];
+   includePaths: string[];
+   defaultIncludePaths: string[];
+-  onReset: () => void;
++  // Returns a function that puts the previous values back.
++  onReset: () => () => void;
+   themeResetToken: number;
+ };
+ 
+@@ -46,26 +49,35 @@ export function PreferencesOverlay({
    themeResetToken,
  }: PreferencesOverlayProps): React.JSX.Element | null {
    const { t } = useTranslation();
@@ -540,6 +581,12 @@ index 1b7e92b..5c3a0e4 100644
 -  const [ignorePathsInput, setIgnorePathsInput] = useState<string>(() => ignorePaths.join('\n'));
 -  const [includePathsInput, setIncludePathsInput] = useState<string>(() => includePaths.join('\n'));
 +  const mounted = useExitTransition(open, 140);
++  // Set right after a reset, until the next edit or until the panel closes.
++  const [undoValues, setUndoValues] = useState<{
++    previousThreshold: number;
++    previousConfig: { watchRoot: string; ignorePaths: string[]; includePaths: string[] };
++    undoGeneral: () => void;
++  } | null>(null);
 +  const cardRef = useRef<HTMLDivElement | null>(null);
 +  const focusBeforeOpenRef = useRef<HTMLElement | null>(null);
  
@@ -553,6 +600,7 @@ index 1b7e92b..5c3a0e4 100644
      if (!open) {
        return;
      }
++    setUndoValues(null);
 +    cardRef.current?.focus({ preventScroll: true });
 +    return () => focusBeforeOpenRef.current?.focus({ preventScroll: true });
 +  }, [open]);
@@ -574,7 +622,7 @@ index 1b7e92b..5c3a0e4 100644
  
    useEffect(() => {
      if (!open) {
-@@ -127,49 +131,77 @@ export function PreferencesOverlay({
+@@ -127,49 +139,101 @@ export function PreferencesOverlay({
      return invalid ? t('includePaths.errors.absolute') : null;
    })();
  
@@ -597,13 +645,12 @@ index 1b7e92b..5c3a0e4 100644
 -    setWatchRootInput(trimmedWatchRoot);
 -    setIgnorePathsInput(parsedIgnorePaths.join('\n'));
 -    setIncludePathsInput(parsedIncludePaths.join('\n'));
--    onClose();
-   };
- 
++  };
++
 +  const handleClose = useStableEvent((): void => {
 +    commitThreshold();
 +    commitWatchConfig();
-+    onClose();
+     onClose();
 +  });
 +
 +  useEffect(() => {
@@ -630,21 +677,45 @@ index 1b7e92b..5c3a0e4 100644
 +      }
 +    };
 +
++  const applyAll = (
++    threshold: number,
++    config: { watchRoot: string; ignorePaths: string[]; includePaths: string[] },
++  ): void => {
++    setThresholdInput(threshold.toString());
++    setWatchRootInput(config.watchRoot);
++    setIgnorePathsInput(config.ignorePaths.join('\n'));
++    setIncludePathsInput(config.includePaths.join('\n'));
++    onSortThresholdChange(threshold);
++    onWatchConfigChange(config);
+   };
+ 
    const handleReset = (): void => {
-     setThresholdInput(defaultSortThreshold.toString());
-     setWatchRootInput(defaultWatchRoot);
-     setIgnorePathsInput(defaultIgnorePaths.join('\n'));
-     setIncludePathsInput(defaultIncludePaths.join('\n'));
-+    onSortThresholdChange(defaultSortThreshold);
-+    onWatchConfigChange({
+-    setThresholdInput(defaultSortThreshold.toString());
+-    setWatchRootInput(defaultWatchRoot);
+-    setIgnorePathsInput(defaultIgnorePaths.join('\n'));
+-    setIncludePathsInput(defaultIncludePaths.join('\n'));
+-    onReset();
++    const previousThreshold = sortThreshold;
++    const previousConfig = { watchRoot, ignorePaths, includePaths };
++    applyAll(defaultSortThreshold, {
 +      watchRoot: defaultWatchRoot,
 +      ignorePaths: defaultIgnorePaths,
 +      includePaths: defaultIncludePaths,
 +    });
-     onReset();
++    const undoGeneral = onReset();
++    setUndoValues({ previousThreshold, previousConfig, undoGeneral });
    };
  
 -  if (!open) {
++  const handleUndoReset = (): void => {
++    if (!undoValues) {
++      return;
++    }
++    applyAll(undoValues.previousThreshold, undoValues.previousConfig);
++    undoValues.undoGeneral();
++    setUndoValues(null);
++  };
++
 +  if (!mounted) {
      return null;
    }
@@ -665,11 +736,16 @@ index 1b7e92b..5c3a0e4 100644
        onClick={handleOverlayClick}
      >
 -      <div className="preferences-card">
-+      <div ref={cardRef} className="preferences-card" tabIndex={-1}>
++      <div
++        ref={cardRef}
++        className="preferences-card"
++        tabIndex={-1}
++        onChange={() => setUndoValues(null)}
++      >
          <header className="preferences-card__header">
            <h1 className="preferences-card__title">{t('preferences.title')}</h1>
          </header>
-@@ -210,6 +242,8 @@ export function PreferencesOverlay({
+@@ -210,6 +274,8 @@ export function PreferencesOverlay({
                  pattern="[0-9]*"
                  value={thresholdInput}
                  onChange={handleThresholdChange}
@@ -678,7 +754,7 @@ index 1b7e92b..5c3a0e4 100644
                  aria-label={t('preferences.sortingLimit.label')}
                />
              </div>
-@@ -226,6 +260,8 @@ export function PreferencesOverlay({
+@@ -226,6 +292,8 @@ export function PreferencesOverlay({
                  type="text"
                  value={watchRootInput}
                  onChange={(event) => setWatchRootInput(event.target.value)}
@@ -687,7 +763,7 @@ index 1b7e92b..5c3a0e4 100644
                  aria-label={t('watchRoot.label')}
                  autoComplete="off"
                  spellCheck={false}
-@@ -252,6 +288,7 @@ export function PreferencesOverlay({
+@@ -252,6 +320,7 @@ export function PreferencesOverlay({
                  className="preferences-field preferences-textarea"
                  value={ignorePathsInput}
                  onChange={(event) => setIgnorePathsInput(event.target.value)}
@@ -695,7 +771,7 @@ index 1b7e92b..5c3a0e4 100644
                  aria-label={t('ignorePaths.label')}
                  autoComplete="off"
                  spellCheck={false}
-@@ -278,6 +315,7 @@ export function PreferencesOverlay({
+@@ -278,6 +347,7 @@ export function PreferencesOverlay({
                  className="preferences-field preferences-textarea"
                  value={includePathsInput}
                  onChange={(event) => setIncludePathsInput(event.target.value)}
@@ -703,24 +779,31 @@ index 1b7e92b..5c3a0e4 100644
                  aria-label={t('includePaths.label')}
                  autoComplete="off"
                  spellCheck={false}
-@@ -295,15 +333,8 @@ export function PreferencesOverlay({
+@@ -295,18 +365,15 @@ export function PreferencesOverlay({
            </div>
          </div>
          <footer className="preferences-card__footer">
--          <button
++          <button className="preferences-save" type="button" onClick={handleClose}>
++            {t('preferences.close')}
++          </button>
+           <button
 -            className="preferences-save"
--            type="button"
++            className="preferences-reset"
+             type="button"
 -            onClick={handleSave}
 -            disabled={Boolean(
 -              watchRootErrorMessage || ignorePathsErrorMessage || includePathsErrorMessage,
 -            )}
--          >
++            onClick={undoValues ? handleUndoReset : handleReset}
+           >
 -            {t('preferences.save')}
-+          <button className="preferences-save" type="button" onClick={handleClose}>
-+            {t('preferences.close')}
+-          </button>
+-          <button className="preferences-reset" type="button" onClick={handleReset}>
+-            {t('preferences.reset')}
++            {undoValues ? t('menu.undo') : t('preferences.reset')}
            </button>
-           <button className="preferences-reset" type="button" onClick={handleReset}>
-             {t('preferences.reset')}
+         </footer>
+       </div>
 diff --git a/cardinal/src/components/ThemeSwitcher.tsx b/cardinal/src/components/ThemeSwitcher.tsx
 index c43cf76..6804c91 100644
 --- a/cardinal/src/components/ThemeSwitcher.tsx
@@ -798,10 +881,17 @@ index 838ac2a..63a264d 100644
            // This sits above the live layer and visually "freezes" the previous viewport.
            // The live layer keeps loading underneath; once the new viewport is ready we remove
 diff --git a/cardinal/src/components/__tests__/PreferencesOverlay.test.tsx b/cardinal/src/components/__tests__/PreferencesOverlay.test.tsx
-index d47d153..38c8c51 100644
+index d47d153..74536b6 100644
 --- a/cardinal/src/components/__tests__/PreferencesOverlay.test.tsx
 +++ b/cardinal/src/components/__tests__/PreferencesOverlay.test.tsx
-@@ -38,14 +38,14 @@ const baseProps = {
+@@ -32,20 +32,20 @@ const baseProps = {
+   defaultIgnorePaths: ['/default/ignore'],
+   includePaths: ['/include/a'],
+   defaultIncludePaths: [] as string[],
+-  onReset: vi.fn(),
++  onReset: vi.fn(() => vi.fn()),
+   themeResetToken: 0,
+   onWatchConfigChange: vi.fn(),
  };
  
  describe('PreferencesOverlay', () => {
@@ -853,7 +943,7 @@ index d47d153..38c8c51 100644
  
      expect(onWatchConfigChange).toHaveBeenCalledWith({
        watchRoot: baseProps.watchRoot,
-@@ -88,20 +88,23 @@ describe('PreferencesOverlay', () => {
+@@ -88,21 +88,25 @@ describe('PreferencesOverlay', () => {
      });
    });
  
@@ -879,11 +969,14 @@ index d47d153..38c8c51 100644
    });
  
 -  it('resets inputs to defaults before invoking onReset', () => {
+-    const onReset = vi.fn();
 +  it('resets every setting immediately', () => {
-     const onReset = vi.fn();
++    const undoGeneral = vi.fn();
++    const onReset = vi.fn(() => undoGeneral);
      const onWatchConfigChange = vi.fn();
      const onSortThresholdChange = vi.fn();
-@@ -127,24 +130,6 @@ describe('PreferencesOverlay', () => {
+     render(
+@@ -127,40 +131,43 @@ describe('PreferencesOverlay', () => {
        baseProps.defaultIncludePaths.join('\n'),
      );
      expect(onReset).toHaveBeenCalledTimes(1);
@@ -908,8 +1001,20 @@ index d47d153..38c8c51 100644
      expect(onSortThresholdChange).toHaveBeenCalledWith(baseProps.defaultSortThreshold);
      expect(onWatchConfigChange).toHaveBeenCalledWith({
        watchRoot: baseProps.defaultWatchRoot,
-@@ -153,14 +138,24 @@ describe('PreferencesOverlay', () => {
+       ignorePaths: baseProps.defaultIgnorePaths,
+       includePaths: baseProps.defaultIncludePaths,
      });
++
++    fireEvent.click(screen.getByText('menu.undo'));
++
++    expect(onSortThresholdChange).toHaveBeenLastCalledWith(baseProps.sortThreshold);
++    expect(onWatchConfigChange).toHaveBeenLastCalledWith({
++      watchRoot: baseProps.watchRoot,
++      ignorePaths: baseProps.ignorePaths,
++      includePaths: baseProps.includePaths,
++    });
++    expect(undoGeneral).toHaveBeenCalledTimes(1);
++    expect(screen.getByText('preferences.reset')).toBeInTheDocument();
    });
  
 -  it('closes preferences on Escape while editing a field', () => {
@@ -989,6 +1094,121 @@ index ac323bb..4855c63 100644
    it('does not override native copy shortcuts inside editable fields', () => {
      renderHotkeys();
  
+diff --git a/cardinal/src/hooks/__tests__/useAppPreferences.test.ts b/cardinal/src/hooks/__tests__/useAppPreferences.test.ts
+index 7e3d1ea..422a3b3 100644
+--- a/cardinal/src/hooks/__tests__/useAppPreferences.test.ts
++++ b/cardinal/src/hooks/__tests__/useAppPreferences.test.ts
+@@ -39,6 +39,7 @@ vi.mock('../../tray', () => ({
+ 
+ vi.mock('../../theme', () => ({
+   applyThemePreference: vi.fn(),
++  getStoredThemePreference: vi.fn(() => 'dark'),
+   persistThemePreference: vi.fn(),
+ }));
+ 
+@@ -100,7 +101,7 @@ describe('useAppPreferences', () => {
+         fullDiskAccessStatus: 'granted' as const,
+         isCheckingFullDiskAccess: false,
+         refreshSearchResults,
+-        i18n: { changeLanguage },
++        i18n: { changeLanguage, language: 'zh-CN' },
+       },
+     });
+ 
+@@ -116,7 +117,7 @@ describe('useAppPreferences', () => {
+       fullDiskAccessStatus: 'granted' as const,
+       isCheckingFullDiskAccess: false,
+       refreshSearchResults,
+-      i18n: { changeLanguage },
++      i18n: { changeLanguage, language: 'zh-CN' },
+     });
+ 
+     expect(mockedInvoke).toHaveBeenCalledTimes(1);
+@@ -128,7 +129,7 @@ describe('useAppPreferences', () => {
+         fullDiskAccessStatus: 'granted',
+         isCheckingFullDiskAccess: false,
+         refreshSearchResults,
+-        i18n: { changeLanguage },
++        i18n: { changeLanguage, language: 'zh-CN' },
+       }),
+     );
+ 
+@@ -167,7 +168,7 @@ describe('useAppPreferences', () => {
+         fullDiskAccessStatus: 'granted',
+         isCheckingFullDiskAccess: false,
+         refreshSearchResults,
+-        i18n: { changeLanguage },
++        i18n: { changeLanguage, language: 'zh-CN' },
+       }),
+     );
+ 
+@@ -204,7 +205,7 @@ describe('useAppPreferences', () => {
+         fullDiskAccessStatus: 'granted',
+         isCheckingFullDiskAccess: false,
+         refreshSearchResults,
+-        i18n: { changeLanguage },
++        i18n: { changeLanguage, language: 'zh-CN' },
+       }),
+     );
+ 
+@@ -245,7 +246,7 @@ describe('useAppPreferences', () => {
+         fullDiskAccessStatus: 'granted',
+         isCheckingFullDiskAccess: false,
+         refreshSearchResults,
+-        i18n: { changeLanguage },
++        i18n: { changeLanguage, language: 'zh-CN' },
+       }),
+     );
+ 
+@@ -294,7 +295,7 @@ describe('useAppPreferences', () => {
+         fullDiskAccessStatus: 'granted',
+         isCheckingFullDiskAccess: false,
+         refreshSearchResults,
+-        i18n: { changeLanguage },
++        i18n: { changeLanguage, language: 'zh-CN' },
+       }),
+     );
+ 
+@@ -333,7 +334,7 @@ describe('useAppPreferences', () => {
+         fullDiskAccessStatus: 'granted',
+         isCheckingFullDiskAccess: false,
+         refreshSearchResults,
+-        i18n: { changeLanguage },
++        i18n: { changeLanguage, language: 'zh-CN' },
+       }),
+     );
+ 
+@@ -374,7 +375,7 @@ describe('useAppPreferences', () => {
+         fullDiskAccessStatus: 'denied',
+         isCheckingFullDiskAccess: false,
+         refreshSearchResults,
+-        i18n: { changeLanguage },
++        i18n: { changeLanguage, language: 'zh-CN' },
+       }),
+     );
+ 
+@@ -396,8 +397,9 @@ describe('useAppPreferences', () => {
+     expect(result.current.isPreferencesOpen).toBe(false);
+ 
+     const initialToken = result.current.preferencesResetToken;
++    let undo = () => {};
+     act(() => {
+-      result.current.handleResetPreferences();
++      undo = result.current.handleResetPreferences();
+     });
+ 
+     await waitFor(() => {
+@@ -408,5 +410,10 @@ describe('useAppPreferences', () => {
+     expect(mockedApplyThemePreference).toHaveBeenCalledWith('system');
+     expect(changeLanguage).toHaveBeenCalledWith('fr-FR');
+     expect(result.current.preferencesResetToken).toBe(initialToken + 1);
++
++    act(() => undo());
++    expect(result.current.trayIconEnabled).toBe(true);
++    expect(mockedPersistThemePreference).toHaveBeenLastCalledWith('dark');
++    expect(changeLanguage).toHaveBeenLastCalledWith('zh-CN');
+   });
+ });
 diff --git a/cardinal/src/hooks/__tests__/useFilesTabState.test.ts b/cardinal/src/hooks/__tests__/useFilesTabState.test.ts
 index 42c00d4..47d2da2 100644
 --- a/cardinal/src/hooks/__tests__/useFilesTabState.test.ts
@@ -1097,6 +1317,74 @@ index 59dc7a5..e2e84fb 100644
  
    const handleQuickLookKeydown = useStableEvent((payload: QuickLookKeydownPayload) => {
      if (keyboardStateRef.current.activeTab !== 'files') {
+diff --git a/cardinal/src/hooks/useAppPreferences.ts b/cardinal/src/hooks/useAppPreferences.ts
+index 9a0c8e9..9fcf8f7 100644
+--- a/cardinal/src/hooks/useAppPreferences.ts
++++ b/cardinal/src/hooks/useAppPreferences.ts
+@@ -3,7 +3,12 @@ import { invoke } from '@tauri-apps/api/core';
+ import type { i18n as I18nInstance } from 'i18next';
+ import { OPEN_PREFERENCES_EVENT } from '../constants/appEvents';
+ import { getBrowserLanguage } from '../i18n/config';
+-import { applyThemePreference, persistThemePreference } from '../theme';
++import {
++  applyThemePreference,
++  getStoredThemePreference,
++  persistThemePreference,
++  type ThemePreference,
++} from '../theme';
+ import { setTrayEnabled } from '../tray';
+ import { getStoredTrayIconEnabled, persistTrayIconEnabled } from '../trayIconPreference';
+ import { setWatchConfig } from '../utils/watchConfig';
+@@ -22,7 +27,7 @@ type UseAppPreferencesOptions = {
+   fullDiskAccessStatus: FullDiskAccessStatus;
+   isCheckingFullDiskAccess: boolean;
+   refreshSearchResults: () => void;
+-  i18n: Pick<I18nInstance, 'changeLanguage'>;
++  i18n: Pick<I18nInstance, 'changeLanguage' | 'language'>;
+ };
+ 
+ type UseAppPreferencesResult = {
+@@ -38,7 +43,8 @@ type UseAppPreferencesResult = {
+   defaultIncludePaths: string[];
+   preferencesResetToken: number;
+   handleWatchConfigChange: (next: WatchConfigChangePayload) => void;
+-  handleResetPreferences: () => void;
++  // Returns a function that puts the previous values back.
++  handleResetPreferences: () => () => void;
+ };
+ 
+ const areStringArraysEqual = (left: string[], right: string[]): boolean =>
+@@ -136,14 +142,23 @@ export function useAppPreferences({
+     [applyWatchConfig],
+   );
+ 
++  const applyGeneralPreferences = useCallback(
++    (trayEnabled: boolean, theme: ThemePreference, language: string) => {
++      setTrayIconEnabled(trayEnabled);
++      persistThemePreference(theme);
++      applyThemePreference(theme);
++      void i18n.changeLanguage(language);
++      setPreferencesResetToken((token) => token + 1);
++    },
++    [i18n],
++  );
++
+   const handleResetPreferences = useCallback(() => {
+-    setTrayIconEnabled(false);
+-    persistThemePreference('system');
+-    applyThemePreference('system');
+-    const nextLanguage = getBrowserLanguage();
+-    void i18n.changeLanguage(nextLanguage);
+-    setPreferencesResetToken((token) => token + 1);
+-  }, [i18n]);
++    const previousTheme = getStoredThemePreference();
++    const previousLanguage = i18n.language;
++    applyGeneralPreferences(false, 'system', getBrowserLanguage());
++    return () => applyGeneralPreferences(trayIconEnabled, previousTheme, previousLanguage);
++  }, [applyGeneralPreferences, i18n, trayIconEnabled]);
+ 
+   const closePreferences = useCallback(() => setIsPreferencesOpen(false), []);
+ 
 diff --git a/cardinal/src/hooks/useExitTransition.ts b/cardinal/src/hooks/useExitTransition.ts
 new file mode 100644
 index 0000000..7f95d81
@@ -1126,7 +1414,7 @@ index 0000000..7f95d81
 +  return open || mounted;
 +}
 diff --git a/cardinal/src/hooks/useFilesTabState.ts b/cardinal/src/hooks/useFilesTabState.ts
-index 610528a..87dab71 100644
+index 610528a..6caf6ad 100644
 --- a/cardinal/src/hooks/useFilesTabState.ts
 +++ b/cardinal/src/hooks/useFilesTabState.ts
 @@ -53,7 +53,6 @@ export function useFilesTabState({
@@ -1137,7 +1425,45 @@ index 610528a..87dab71 100644
      resetCursorToTail,
    } = useSearchHistory({ maxEntries: maxSearchHistoryEntries });
  
-@@ -155,20 +154,13 @@ export function useFilesTabState({
+@@ -114,6 +113,10 @@ export function useFilesTabState({
+       }
+ 
+       event.preventDefault();
++      // Holding Up in the results lands here; the repeats must not go on to replace the query.
++      if (event.repeat) {
++        return;
++      }
+       handleHistoryNavigation(event.key === 'ArrowUp' ? 'older' : 'newer');
+     },
+     [activeTab, handleHistoryNavigation, submitFilesQuery],
+@@ -121,13 +124,24 @@ export function useFilesTabState({
+ 
+   const onDirectoryInputKeyDown = useCallback(
+     (event: ReactKeyboardEvent<HTMLInputElement>) => {
+-      if (activeTab !== 'files' || event.key !== 'Enter') {
++      if (activeTab !== 'files') {
++        return;
++      }
++
++      if (event.key === 'ArrowDown' && !hasModifierKey(event)) {
++        event.preventDefault();
++        event.currentTarget.blur();
++        onNavigateFromSearchToResults?.();
++        return;
++      }
++
++      if (event.key !== 'Enter') {
+         return;
+       }
+ 
+       queueDirectorySearch(event.currentTarget.value, { immediate: true });
+     },
+-    [activeTab, queueDirectorySearch],
++    [activeTab, onNavigateFromSearchToResults, queueDirectorySearch],
+   );
+ 
+   const onQueryChange = useCallback(
+@@ -155,20 +169,13 @@ export function useFilesTabState({
      [activeTab, queueDirectorySearch],
    );
  
@@ -1275,9 +1601,29 @@ index 0000000..6c4ec1e
 +  });
 +}
 diff --git a/cardinal/src/i18n/resources/en-US.json b/cardinal/src/i18n/resources/en-US.json
-index 1a41e56..1c237b7 100644
+index 1a41e56..81bd9ec 100644
 --- a/cardinal/src/i18n/resources/en-US.json
 +++ b/cardinal/src/i18n/resources/en-US.json
+@@ -6,8 +6,8 @@
+       "directory": "Folder scope..."
+     },
+     "options": {
+-      "caseSensitive": "Toggle case-sensitive matching",
+-      "directoryScope": "Toggle folder scope"
++      "caseSensitive": "Match case",
++      "directoryScope": "Search in one folder only"
+     },
+     "aria": {
+       "searchInput": "Search input"
+@@ -89,7 +89,7 @@
+       "description": "Cardinal needs macOS Full Disk Access to index and monitor files across your system. Please enable Full Disk Access for Cardinal in System Settings.",
+       "steps": {
+         "one": "Open System Settings > Privacy & Security > Full Disk Access.",
+-        "two": "Click the lock to make changes and enable Cardinal.",
++        "two": "Turn on the switch next to Cardinal.",
+         "three": "When prompted, allow macOS to restart Cardinal."
+       },
+       "status": {
 @@ -129,7 +129,7 @@
      "language": "Language",
      "languageHint": "Switch the interface language instantly.",
@@ -1288,9 +1634,20 @@ index 1a41e56..1c237b7 100644
      "sortingLimit": {
        "label": "Sorting limit"
 diff --git a/cardinal/src/i18n/resources/zh-CN.json b/cardinal/src/i18n/resources/zh-CN.json
-index 74eace4..cec7fda 100644
+index 74eace4..07a4295 100644
 --- a/cardinal/src/i18n/resources/zh-CN.json
 +++ b/cardinal/src/i18n/resources/zh-CN.json
+@@ -6,8 +6,8 @@
+       "directory": "限定文件夹范围…"
+     },
+     "options": {
+-      "caseSensitive": "切换区分大小写匹配",
+-      "directoryScope": "切换文件夹范围"
++      "caseSensitive": "区分大小写",
++      "directoryScope": "只在某个文件夹里搜索"
+     },
+     "aria": {
+       "searchInput": "搜索输入"
 @@ -28,7 +28,7 @@
      "created": "创建时间"
    },
@@ -1300,6 +1657,21 @@ index 74eace4..cec7fda 100644
    },
    "events": {
      "columns": {
+@@ -88,12 +88,12 @@
+       "description": "Cardinal 需要 macOS 的完全磁盘访问权限才能索引并监控系统中的文件。请在系统设置中为 Cardinal 启用完全磁盘访问。",
+       "steps": {
+         "one": "打开 系统设置 > 隐私与安全性 > 完全磁盘访问。",
+-        "two": "点击锁形图标以允许更改，并启用 Cardinal。",
++        "two": "打开 Cardinal 旁边的开关。",
+         "three": "按提示允许 macOS 重新启动 Cardinal。"
+       },
+       "status": {
+         "checking": "正在检查权限状态…",
+-        "disabled": "完全磁盘访问权限已禁用。"
++        "disabled": "完全磁盘访问权限还没打开。"
+       },
+       "openSettings": "打开系统设置"
+     }
 @@ -128,10 +128,10 @@
      "language": "语言",
      "languageHint": "立即切换界面语言。",
@@ -1330,9 +1702,29 @@ index 74eace4..cec7fda 100644
      "action": "开始初始化"
    },
 diff --git a/cardinal/src/i18n/resources/zh-TW.json b/cardinal/src/i18n/resources/zh-TW.json
-index ea865ce..6812ac3 100644
+index ea865ce..d718464 100644
 --- a/cardinal/src/i18n/resources/zh-TW.json
 +++ b/cardinal/src/i18n/resources/zh-TW.json
+@@ -6,8 +6,8 @@
+       "directory": "限定資料夾範圍…"
+     },
+     "options": {
+-      "caseSensitive": "切換區分大小寫比對",
+-      "directoryScope": "切換資料夾範圍"
++      "caseSensitive": "區分大小寫",
++      "directoryScope": "只在某個資料夾裡搜尋"
+     },
+     "aria": {
+       "searchInput": "搜尋輸入"
+@@ -88,7 +88,7 @@
+       "description": "Cardinal 需要 macOS 的「完整磁碟存取」權限才能索引並監控系統中的檔案。請在系統設定中為 Cardinal 啟用完整磁碟存取。",
+       "steps": {
+         "one": "打開 系統設定 > 隱私權與安全性 > 完整磁碟存取。",
+-        "two": "點擊鎖頭圖示以允許變更，並啟用 Cardinal。",
++        "two": "打開 Cardinal 旁邊的開關。",
+         "three": "依提示允許 macOS 重新啟動 Cardinal。"
+       },
+       "status": {
 @@ -128,7 +128,7 @@
      "language": "語言",
      "languageHint": "立即切換介面語言。",

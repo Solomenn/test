@@ -14,6 +14,7 @@ mkdir -p ~/Library/Safari ~/Documents/t; for n in a b c; do echo "hello $n" > ~/
 cp build/Cardinal.zip "$S/"; shasum -a 256 build/Cardinal.zip
 CARDINAL_ZIP=$ROOT/build/Cardinal.zip bash install.sh; sleep 3; quit; grant; zh run 60; shot 70-open
 typ qqgame; key 125; key 125; shot 71-selected
+for i in 1 2 3 4 5 6; do osascript -e 'tell application "System Events" to key code 126'; done; sleep 0.5; shot 71b-up-to-search; key 125; key 125
 fast 'keystroke "c" using {command down, shift down}'; sleep 0.6; echo "复制路径得到：$(pbpaste)"
 fast 'keystroke "c" using command down'; sleep 0.6; osascript -e 'clipboard info' | head -c 300; echo
 key 36; sleep 4; shot 72-enter-opened; osascript -e 'quit app "TextEdit"'; sleep 1; osascript -e 'tell application "Cardinal" to activate'; sleep 1
