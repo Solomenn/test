@@ -1,0 +1,25 @@
+name: cardinal-build
+
+on:
+  push:
+    branches: [cardinal-build]
+    paths: [.github/workflows/build.yml]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 100
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: 编译
+        run: |
+          mkdir -p shots; sw_vers > shots/machine.txt
+          bash ci/build.sh > shots/build.txt 2>&1 || echo "BUILD FAILED" >> shots/build.txt
+          tail -5 shots/build.txt
+      - name: 一直开着：ci/test.sh 有变化就跑，结果推到 cardinal-build-shots；出现 ci/stop 就结束
+        run: bash ci/loop.sh
