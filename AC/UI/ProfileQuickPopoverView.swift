@@ -151,7 +151,7 @@ struct ProfileQuickPopoverView: View {
                     .foregroundStyle(Color.acTextPrimary)
                 Spacer(minLength: 0)
                 if !active.isDefault {
-                    Button("end") {
+                    Button("结束") {
                         controller.endActiveProfile(announce: true)
                         controller.markAllChatMessagesRead()
                     }

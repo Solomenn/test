@@ -160,7 +160,7 @@ struct SettingsView: View {
                 Button {
                     withAnimation(.acSnap) { selectedTab = tab }
                 } label: {
-                    Text(tab.rawValue)
+                    Text(tab.title)
                         .font(.ac(11, weight: selectedTab == tab ? .semibold : .medium))
                         .foregroundStyle(selectedTab == tab ? accent : Color.acTextPrimary.opacity(0.55))
                         .padding(.horizontal, 12)
@@ -193,4 +193,14 @@ enum SettingsTab: String, CaseIterable {
     case ai       = "ai"
     case controls = "controls"
     case you      = "you"
+
+    var title: String {
+        switch self {
+        case .profiles: return "模式"
+        case .look: return "外观"
+        case .ai: return "AI"
+        case .controls: return "提醒"
+        case .you: return "你"
+        }
+    }
 }

@@ -80,7 +80,9 @@ struct PanelFooterView: View {
     }
 
     private var statusLine: String {
-        let assessment = controller.state.algorithmState.llmPolicy.distraction.lastAssessment?.rawValue ?? "observing"
+        let names = ["focused": "在做事", "tolerated": "可以接受", "distracted": "走神", "unclear": "不确定"]
+        let assessment = controller.state.algorithmState.llmPolicy.distraction.lastAssessment
+            .map { names[$0.rawValue] ?? $0.rawValue } ?? "正在看"
         let lastCheck = controller.lastMonitoringCheckAt.map { timeAgo($0) } ?? "—"
         return "\(assessment) · \(lastCheck)"
     }

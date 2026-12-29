@@ -125,7 +125,7 @@ struct ProfileBarView: View {
                 }
                 .buttonStyle(ProfileBarQuietButton())
 
-                Button("end") {
+                Button("结束") {
                     controller.endActiveProfile(announce: true)
                     controller.markAllChatMessagesRead()
                 }

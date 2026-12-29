@@ -318,6 +318,9 @@ struct OverlayView: View {
         let cleanedFallback = fallback.cleanedSingleLine.lowercased()
         let genericTitles = [
             "submit",
+            "提交",
+            "写下想法",
+            "说说理由",
             "explain",
             "我来解释",
             "说说你的理由",

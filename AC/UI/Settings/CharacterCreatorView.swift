@@ -197,14 +197,14 @@ struct CharacterCreatorView: View {
                     Circle()
                         .stroke(isSelected ? accent.opacity(0.75) : Color.acHairline, lineWidth: isSelected ? 1.5 : 1)
                 )
-                Text(expression == .neutral ? "main" : expression.displayName)
+                Text(expression == .neutral ? "主头像" : expression.displayName)
                     .font(.ac(8, weight: isSelected ? .semibold : .medium))
                     .foregroundStyle(isSelected ? accent : .secondary)
             }
             .frame(width: 48)
         }
         .buttonStyle(.plain)
-        .help(expression == .neutral ? "主头像" : "\(expression.displayName) pose")
+        .help(expression == .neutral ? "主头像" : "\(expression.displayName)")
     }
 
     // MARK: - Name

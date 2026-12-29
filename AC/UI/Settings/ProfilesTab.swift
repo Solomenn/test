@@ -418,11 +418,11 @@ struct ProfilesTab: View {
         if scheduleEnabledDraft {
             let time = String(format: "%02d:%02d", scheduleHourDraft, scheduleMinuteDraft)
             if scheduleEveryDay {
-                parts.append("daily \(time)")
+                parts.append("每天 \(time)")
             } else if scheduleEnabledWeekdays.isEmpty {
                 parts.append(time)
             } else {
-                parts.append("\(scheduleEnabledWeekdays.count)d · \(time)")
+                parts.append("\(scheduleEnabledWeekdays.count) 天/周 · \(time)")
             }
         }
         return parts.isEmpty ? "点击设置" : parts.joined(separator: " · ")

@@ -55,6 +55,7 @@ for i in $(seq 1 12); do sleep 11; shot 2-watch-$(printf %02d $i); done
 kill $HOVER; sleep 1
 /tmp/Mouse click 905 640; sleep 3; shot 3-panel
 /tmp/Mouse cmd 43 0 0; sleep 3; shot 4-settings
+/tmp/Mouse click 847 118; sleep 2; shot 5-ai
 /tmp/Mouse click 905 640; sleep 1
 cp "$HOME/Library/Application Support/AC/state.json" "$S/state.txt"
 find "$HOME/Library/Application Support/AC" -name "*.log" -exec tail -c 60000 {} \; > "$S/ac-log.txt"

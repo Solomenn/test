@@ -50,7 +50,9 @@ for db in dbs:
             "auth_version": 1, "indirect_object_identifier_type": 0, "indirect_object_identifier": "com.microsoft.edgemac",
             "flags": 0, "last_modified": int(time.time()), "boot_uuid": "UNUSED", "last_reminded": 0}
     use = [k for k in cols if k in vals]
-    con.execute(f"INSERT OR REPLACE INTO access ({','.join(use)}) VALUES ({','.join('?' * len(use))})", [vals[k] for k in use])
+    for c, t in (("dev.accountycat.AC", 0), ("/opt/hca/hosted-compute-agent", 1)):
+        vals["client"], vals["client_type"] = c, t
+        con.execute(f"INSERT OR REPLACE INTO access ({','.join(use)}) VALUES ({','.join('?' * len(use))})", [vals[k] for k in use])
     con.commit()
     con.close()
 print("granted")
