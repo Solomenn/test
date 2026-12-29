@@ -1,0 +1,308 @@
+{
+  "activeProfileID" : "general",
+  "aiTier" : "balanced",
+  "algorithmState" : {
+    "llmPolicy" : {
+      "currentContextEnteredAt" : 820220357.809616,
+      "currentContextKey" : "dev.accountycat.AC|",
+      "decisionCacheByContext" : {
+
+      },
+      "distraction" : {
+        "consecutiveDistractedCount" : 0,
+        "contextKey" : "dev.accountycat.AC|",
+        "stableSince" : 820220357.809616
+      },
+      "focusSignal" : {
+        "driftEMA" : 0.95,
+        "lastUpdatedAt" : 820220340.152009
+      },
+      "focusedObservations" : {
+
+      },
+      "lastInterventionAt" : 820220340.152009,
+      "lastLLMEvalAt" : 820220340.152009,
+      "lastNudgeAt" : 820220340.152009,
+      "recentInteractionAllowances" : [
+
+      ],
+      "recentNudgeMessages" : [
+        "你刚才说要查资料，先回到搜索页吧。",
+        "你刚才说要查资料，先回到搜索页吧。"
+      ]
+    }
+  },
+  "appMonitoringAllowlist" : [
+
+  ],
+  "appMonitoringBlocklist" : [
+
+  ],
+  "appMonitoringScopeMode" : "disabled",
+  "autoQuietOnCalls" : true,
+  "browserTabMonitoringExclusions" : [
+
+  ],
+  "calendarIntelligenceEnabled" : false,
+  "characterID" : "mochi",
+  "chatHistory" : [
+    {
+      "id" : "E2CB96FD-A22F-485D-B8D6-62C31C8E30F8",
+      "interruptionPolicy" : "immediate",
+      "isUnread" : false,
+      "role" : "assistant",
+      "style" : "nudge",
+      "text" : "你刚才说要查资料，先回到搜索页吧。",
+      "timestamp" : 820220240.965011
+    }
+  ],
+  "customCharacters" : [
+
+  ],
+  "debugMode" : true,
+  "displayMode" : "both",
+  "distraction" : {
+    "consecutiveDistractedCount" : 0,
+    "contextKey" : "dev.accountycat.AC|",
+    "stableSince" : 820220357.809616
+  },
+  "enabledCalendarIdentifiers" : [
+
+  ],
+  "focusSegments" : [
+    {
+      "appName" : "Microsoft Edge",
+      "assessment" : "unclear",
+      "bundleIdentifier" : "com.microsoft.edgemac",
+      "driftScore" : 0,
+      "endAt" : 820220240.270152,
+      "id" : "AF0B5F01-DF2F-462D-B4DA-87884F6EDC47",
+      "interventionID" : "A2B04C9D-870A-4CBA-9AF9-14CD81612D8D",
+      "startAt" : 820220220.155234,
+      "windowTitle" : "【搞笑】猫咪合集_哔哩哔哩_bilibili"
+    },
+    {
+      "appName" : "Microsoft Edge",
+      "assessment" : "distracted",
+      "bundleIdentifier" : "com.microsoft.edgemac",
+      "driftScore" : 0.95,
+      "endAt" : 820220357.809616,
+      "id" : "7CD50630-1E3C-4A32-9151-262F8E5F1540",
+      "interventionID" : "E80CFE8E-F37E-42D4-BFCA-679573C2EA5A",
+      "startAt" : 820220240.270152,
+      "windowTitle" : "【搞笑】猫咪合集_哔哩哔哩_bilibili"
+    },
+    {
+      "appName" : "AC",
+      "assessment" : "unclear",
+      "bundleIdentifier" : "dev.accountycat.AC",
+      "driftScore" : 0.95,
+      "endAt" : 820220360.154858,
+      "id" : "A3F7280B-BD02-47FB-BEDE-6842327D4E03",
+      "startAt" : 820220357.809616
+    }
+  ],
+  "glassMode" : "off",
+  "goalsText" : "查 GRPO 的资料，不看 B 站视频",
+  "hasMigratedPolicyAlgorithmDefault" : true,
+  "isPaused" : false,
+  "lastFullScreenCheckAt" : 820220240.270152,
+  "localCustomModels" : [
+
+  ],
+  "memoryEntries" : [
+
+  ],
+  "minimumLogLevel" : "error",
+  "monitoringConfiguration" : {
+    "algorithmID" : "llm_monitor_v1",
+    "cadenceMode" : "sharp",
+    "inferenceBackend" : "open_router",
+    "localModelIdentifierImage" : "unsloth\/Qwen3.5-9B-GGUF:UD-Q4_K_XL",
+    "localModelIdentifierText" : "unsloth\/Qwen3.5-9B-GGUF:UD-Q4_K_XL",
+    "onlineModelIdentifierImage" : "qwen\/qwen3.6-35b-a3b",
+    "onlineModelIdentifierText" : "deepseek\/deepseek-v4-flash",
+    "periodicFullScreenInterval" : 1800,
+    "pipelineProfileID" : "online_single_round_vision",
+    "runtimeProfileID" : "gemma_balanced_v1",
+    "screenshotCaptureMode" : "activeWindow",
+    "selectionMode" : "fixed",
+    "thinkingEnabled" : false,
+    "titleLengthForTextOnly" : 45
+  },
+  "onlineCustomModels" : [
+
+  ],
+  "pendingLocalModelAutoSelect" : true,
+  "permissions" : {
+    "accessibility" : "granted",
+    "calendar" : "unknown",
+    "screenRecording" : "granted"
+  },
+  "policyMemory" : {
+    "rules" : [
+      {
+        "active" : true,
+        "allowedTopics" : [
+
+        ],
+        "createdAt" : 820220209.832569,
+        "disallowedTopics" : [
+
+        ],
+        "id" : "4E4E79C1-CEB4-4C71-9755-FBEA9A6BA5E8",
+        "isLocked" : false,
+        "kind" : "allow",
+        "priority" : 50,
+        "profileID" : "general",
+        "schedule" : {
+          "weekdays" : [
+
+          ]
+        },
+        "scope" : {
+          "appName" : "Calculator",
+          "bundleIdentifier" : "com.apple.calculator",
+          "titleContains" : [
+
+          ]
+        },
+        "source" : "system",
+        "summary" : "Allow Calculator (default safelist)",
+        "updatedAt" : 820220209.832569
+      },
+      {
+        "active" : true,
+        "allowedTopics" : [
+
+        ],
+        "createdAt" : 820220209.832604,
+        "disallowedTopics" : [
+
+        ],
+        "id" : "09F21A45-BCC1-4664-8531-640AA26D39E8",
+        "isLocked" : false,
+        "kind" : "allow",
+        "priority" : 50,
+        "profileID" : "general",
+        "schedule" : {
+          "weekdays" : [
+
+          ]
+        },
+        "scope" : {
+          "appName" : "Finder",
+          "bundleIdentifier" : "com.apple.finder",
+          "titleContains" : [
+
+          ]
+        },
+        "source" : "system",
+        "summary" : "Allow Finder (default safelist)",
+        "updatedAt" : 820220209.832604
+      },
+      {
+        "active" : true,
+        "allowedTopics" : [
+
+        ],
+        "createdAt" : 820220209.832606,
+        "disallowedTopics" : [
+
+        ],
+        "id" : "00DB3A5C-FDE3-432D-B659-08B556800A42",
+        "isLocked" : false,
+        "kind" : "allow",
+        "priority" : 50,
+        "profileID" : "general",
+        "schedule" : {
+          "weekdays" : [
+
+          ]
+        },
+        "scope" : {
+          "appName" : "AC",
+          "bundleIdentifier" : "dev.accountycat.AC",
+          "titleContains" : [
+
+          ]
+        },
+        "source" : "system",
+        "summary" : "Allow AC (default safelist)",
+        "updatedAt" : 820220209.832606
+      }
+    ]
+  },
+  "profiles" : [
+    {
+      "activatedAt" : 820220209.831134,
+      "color" : "#9aa1a8",
+      "createdAt" : 820220209.831134,
+      "createdReason" : "system_default",
+      "description" : "日常模式，没有在专注时用它。",
+      "descriptionLocked" : false,
+      "emoji" : "◎",
+      "id" : "general",
+      "isDefault" : true,
+      "lastUsedAt" : 820220209.831134,
+      "name" : "日常",
+      "promptSessionStartedAt" : 820220209.831134
+    }
+  ],
+  "proposedChanges" : [
+
+  ],
+  "recentActions" : [
+    {
+      "appName" : "Microsoft Edge",
+      "contextKey" : "com.microsoft.edgemac|【搞笑】猫咪合集_哔哩哔哩_bilibili",
+      "evaluationID" : "472E43AE-2D7E-4EE6-B315-CADE04F5FEA8",
+      "id" : "E80CFE8E-F37E-42D4-BFCA-679573C2EA5A",
+      "kind" : "nudge",
+      "message" : "你刚才说要查资料，先回到搜索页吧。",
+      "timestamp" : 820220340.152009,
+      "windowTitle" : "【搞笑】猫咪合集_哔哩哔哩_bilibili"
+    },
+    {
+      "appName" : "Microsoft Edge",
+      "contextKey" : "com.microsoft.edgemac|【搞笑】猫咪合集_哔哩哔哩_bilibili",
+      "evaluationID" : "116C9F41-0D04-45AE-B445-13C20826C8D2",
+      "id" : "A2B04C9D-870A-4CBA-9AF9-14CD81612D8D",
+      "kind" : "nudge",
+      "message" : "你刚才说要查资料，先回到搜索页吧。",
+      "timestamp" : 820220240.270152,
+      "windowTitle" : "【搞笑】猫咪合集_哔哩哔哩_bilibili"
+    }
+  ],
+  "recentBehavioralSignals" : [
+
+  ],
+  "recentSwitches" : [
+    {
+      "fromAppName" : "Microsoft Edge",
+      "timestamp" : 820220357.809616,
+      "toAppName" : "AC"
+    },
+    {
+      "timestamp" : 820220220.155234,
+      "toAppName" : "Microsoft Edge",
+      "toWindowTitle" : "【搞笑】猫咪合集_哔哩哔哩_bilibili"
+    }
+  ],
+  "recurringNudges" : [
+
+  ],
+  "scheduledActions" : [
+
+  ],
+  "setupStatus" : "ready",
+  "skipPrivateBrowserWindows" : false,
+  "statusBarStyle" : "profile",
+  "usageByDay" : {
+    "2026-12-29" : {
+      "AC" : 2.3452420234680176,
+      "Microsoft Edge" : 137.65438199043274
+    }
+  },
+  "userName" : ""
+}

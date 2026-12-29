@@ -1,0 +1,10 @@
+machine exit=0 0s
+build exit=0 106s
+install exit=0 0s
+grant exit=0 3s
+trace exit=0 182s
+unit exit=0 45s
+publish exit=0 16s
+inspector exit=0 3s
+done
+finish exit=0 0s

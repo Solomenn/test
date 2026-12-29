@@ -1,0 +1,4 @@
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:macOS, arch:arm64, id:9fa262a5ca8bd58acb5fc599044a425c65e7180f, name:My Mac }
+{ platform:macOS, arch:x86_64, id:9fa262a5ca8bd58acb5fc599044a425c65e7180f, name:My Mac }
+{ platform:macOS, name:Any Mac }

@@ -1,0 +1,120 @@
+[2026-12-29T06:53:37.868Z] [profile] Activated profile 'Coding' until 2026-12-29T07:53:37Z
+
+[2026-12-29T06:53:37.879Z] [profile] Announced profile switch: 切换到“Coding”模式，到 07:53。
+
+[2026-12-29T06:53:37.885Z] [chat-action] Applied fast profile action
+
+[2026-12-29T06:53:37.886Z] [app] Created custom partner: Coach
+
+[2026-12-29T06:53:37.886Z] [app] Selected character: Coach
+
+[2026-12-29T06:53:37.886Z] [app] Deleted custom partner: to-delete
+
+[2026-12-29T06:53:37.887Z] [app] Created custom partner: Mentor
+
+[2026-12-29T06:53:37.887Z] [app] Selected character: Mentor
+
+[2026-12-29T06:53:37.887Z] [app] Updated custom partner: Mentor 2
+
+[2026-12-29T06:53:39.572Z] [profile] Suggested removing 'Evening Wind-Down' to make room for 'Overflow'
+
+[2026-12-29T06:53:39.573Z] [profile] Created+activated profile 'New Profile' for 90m
+
+[2026-12-29T06:53:39.574Z] [profile] Suggested removing 'Profile 0' to make room for 'New Profile'
+
+[2026-12-29T06:53:39.676Z] [profile] Suggested removing 'Profile 1' to make room for 'Overflow'
+
+[2026-12-29T06:53:40.677Z] [chat] User: this is work
+
+[2026-12-29T06:53:40.804Z] [policy-memory] Accepted proposed rule: Discourage Reddit
+
+[2026-12-29T06:53:40.823Z] [policy-memory] Accepted proposed memory: User accepts Spotify during writing
+
+[2026-12-29T06:53:40.854Z] [brain] User added rule: Instagram
+
+[2026-12-29T06:53:40.855Z] [policy-memory] Dismissed proposed memory
+
+[2026-12-29T06:53:40.857Z] [chat] User: but i need this for my project
+
+[2026-12-29T06:53:40.858Z] [feedback] 👍 nudge: Back to the implementation.
+
+[2026-12-29T06:53:40.858Z] [policy-memory] Undo: expired auto-added rule auto-rule
+
+[2026-12-29T06:53:40.859Z] [monitoring] Invalidated cached context and cooldown: chat_actions_applied
+
+[2026-12-29T06:53:40.863Z] [profile] Activated profile 'Coding' until 2026-12-29T08:23:38Z
+
+[2026-12-29T06:53:41.050Z] [profile] Activated profile '日常' until default-no-expiry
+
+[2026-12-29T06:53:41.050Z] [profile] Activated profile 'Coding' until 1970-01-01T01:00:00Z
+
+[2026-12-29T06:53:41.050Z] [profile] Announced profile switch: 切换到“Coding”模式，到 01:00。 — Deep repo work
+
+[2026-12-29T06:53:41.051Z] [profile] Created+activated profile 'Presentation Prep' for 120m
+
+[2026-12-29T06:53:41.052Z] [profile] Announced profile switch: 切换到“Presentation Prep”模式，到 08:53。 — User said 'presentation prep'
+
+[2026-12-29T06:53:41.052Z] [profile] Activate failed — unknown profile id: missing-profile
+
+[2026-12-29T06:53:41.053Z] [profile] Ended active profile, back to default
+
+[2026-12-29T06:53:41.053Z] [profile] Announced profile switch: 切回日常模式：session done
+
+[2026-12-29T06:53:41.053Z] [profile] Deleted profile: coding
+
+[2026-12-29T06:53:41.053Z] [profile] Activated profile 'Coding' until 2026-12-29T07:53:39Z
+
+[2026-12-29T06:53:41.054Z] [profile] Activated profile 'Writing' until 2026-12-29T07:23:39Z
+
+[2026-12-29T06:53:41.054Z] [profile] Announced profile switch: 切换到“Writing”模式，到 07:23。 — Final pass
+
+[2026-12-29T06:53:41.054Z] [profile] Activated profile 'Writing' until 2026-12-29T09:38:39Z
+
+[2026-12-29T06:53:41.054Z] [profile] Activated profile 'Writing' until 2026-12-29T07:23:39Z
+
+[2026-12-29T06:53:41.054Z] [setup] Setup state changed: checking -> needsRuntime
+
+[2026-12-29T06:53:41.054Z] [monitoring] Online text model: a/text
+
+[2026-12-29T06:53:41.054Z] [monitoring] Online image model: b/image
+
+[2026-12-29T06:53:41.055Z] [profile] Ended active profile, back to default
+
+[2026-12-29T06:53:41.055Z] [setup] Setup state changed: checking -> needsRuntime
+
+[2026-12-29T06:53:41.055Z] [setup] Setup state changed: checking -> needsRuntime
+
+[2026-12-29T06:53:41.056Z] [monitoring] Online text model: a/text
+
+[2026-12-29T06:53:41.056Z] [monitoring] Online image model: b/image
+
+[2026-12-29T06:53:41.056Z] [monitoring] Custom online model removed: a/text
+
+[2026-12-29T06:53:41.056Z] [profile] Activated profile 'Deep Work' until 2026-12-29T08:23:39Z
+
+[2026-12-29T06:53:41.057Z] [profile] Announced profile switch: 切换到“Deep Work”模式，到 08:23。 — User said 'deep work mode'
+
+[2026-12-29T06:53:41.057Z] [profile] Ended active profile, back to default
+
+[2026-12-29T06:53:41.057Z] [profile] Announced profile switch: Presentation Prep 结束了，做得好。回到日常模式，喘口气吧。
+
+[2026-12-29T06:53:41.057Z] [profile] Activated profile 'Coding' until 2026-12-29T08:53:39Z
+
+[2026-12-29T06:53:41.057Z] [profile] Delete blocked — profile writing still has locked scoped rules
+
+[2026-12-29T06:53:41.057Z] [app] Created custom partner: Coach
+
+[2026-12-29T06:53:41.058Z] [app] Updated custom partner: Coach
+
+[2026-12-29T06:53:41.058Z] [app] Updated custom partner: Coach
+
+[2026-12-29T06:53:41.058Z] [chat] Assistant: 请先完成本机设置，或在设置里改用在线模式。
+
+[2026-12-29T06:53:41.058Z] [chat] Assistant: 请先完成本机设置，或在设置里改用在线模式。
+
+[2026-12-29T06:53:42.093Z] [appeal] Overlay appeal reviewed: short, reviewing stories on friends is okay
+
+[2026-12-29T06:53:42.097Z] [safelist-promotion] auto-allowed Google Chrome (probationary, ttl=86400s)
+
+[2026-12-29T06:53:42.517Z] [vision-retry] Text-only returned unclear; retried with screenshot. New verdict: unclear
+

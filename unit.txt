@@ -1,0 +1,2 @@
+** TEST FAILED **
+Test case 'LLMMonitorAlgorithmTests/overlayDecisionStartsAppealSession()' failed on 'My Mac - AC (34321)' (2.786 seconds)
