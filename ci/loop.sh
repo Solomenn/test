@@ -13,11 +13,7 @@ while [ $(date +%s) -lt $END ]; do
   NOW=$(git rev-parse HEAD:AC HEAD:ACShared HEAD:ACTests HEAD:ci HEAD:install.sh | shasum)
   if [ "$NOW" != "$LAST" ] && [ ! -f ci/publish ]; then
     LAST=$NOW
-    bash ci/run.sh > /tmp/run.txt 2>&1; tail -40 /tmp/run.txt > shots/run.txt
-    git rev-parse HEAD > shots/sha.txt
-    ( cd shots; rm -rf .git; git init -q -b s; git add -A
-      git -c user.name=Solomenn -c user.email=Solomenn@users.noreply.github.com commit -qm "shots"
-      git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" s:accountycat-deepseek-shots; rm -rf .git )
+    bash ci/run.sh
   fi
   sleep 5
 done

@@ -5,6 +5,10 @@ on:
     branches: [accountycat-deepseek]
     paths: [.github/workflows/build.yml]
 
+concurrency:
+  group: accountycat-deepseek
+  cancel-in-progress: true
+
 permissions:
   contents: write
 

@@ -1,13 +1,23 @@
 #!/bin/bash
-# 跑一整遍：编译 → 装 → 开权限 → 连假服务器试用 → 自动测试；任何一步失败就停在那一步
-set -x
+# 跑一整遍：编译 → 装 → 开权限 → 连假服务器试用 → 自动测试
+#   每一步都有时间上限（秒），到时间就结束这一步；每做完一步就把结果推到 accountycat-deepseek-shots
 S=$PWD/shots; mkdir -p "$S"; rm -rf "$S"/*
-{ sw_vers; xcodebuild -version; } > "$S/machine.txt" 2>&1
-bash ci/build.sh > "$S/build.txt" 2>&1 || { echo "编译失败" >> "$S/build.txt"; exit 1; }
-AC_ZIP=$PWD/build/AccountyCat.zip AC_NOOPEN=1 bash install.sh > "$S/install.txt" 2>&1 || exit 1
-sudo python3 ci/grant.py "$PWD" > "$S/grant.txt" 2>&1; sudo killall tccd; sleep 2
-bash ci/test.sh > "$S/trace.txt" 2>&1
+step() { # step 名字 上限 命令...
+  local N=$1 T=$2; shift 2; local B=$(date +%s)
+  perl -e 'setpgrp; $t=shift; $p=fork; if(!$p){setpgrp; exec @ARGV} $SIG{ALRM}=sub{kill -9,$p; exit 124}; alarm $t; waitpid $p,0; exit $?>>8' "$T" "$@" > "$S/$N.txt" 2>&1 < /dev/null
+  local R=$?; echo "$N exit=$R $(( $(date +%s) - B ))s" >> "$S/steps.txt"; tail -c 200000 "$S/$N.txt" > /tmp/t && cp /tmp/t "$S/$N.txt"
+  git rev-parse HEAD > "$S/sha.txt"
+  ( cd "$S"; rm -rf .git; git init -q -b s; git add -A
+    git -c user.name=Solomenn -c user.email=Solomenn@users.noreply.github.com commit -qm shots
+    git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" s:accountycat-deepseek-shots; rm -rf .git )
+  return $R
+}
+step machine 30 bash -c 'sw_vers; xcodebuild -version'
+step build 1200 bash ci/build.sh || exit 1
+step install 120 env AC_ZIP=$PWD/build/AccountyCat.zip AC_NOOPEN=1 bash install.sh || exit 1
+step grant 60 bash -c 'sudo python3 ci/grant.py "$PWD"; sudo killall tccd; sleep 2'
+step trace 420 bash ci/test.sh
 pkill -x AC
-xcodebuild build -project AC.xcodeproj -scheme ACInspector -derivedDataPath dd-test CODE_SIGNING_ALLOWED=NO -quiet > "$S/inspector.txt" 2>&1; echo "exit $?" >> "$S/inspector.txt"
-xcodebuild test -project AC.xcodeproj -scheme AC -destination platform=macOS -only-testing:ACTests -derivedDataPath dd-test CODE_SIGNING_ALLOWED=NO > /tmp/unit.txt 2>&1; echo "exit $?" >> /tmp/unit.txt
-grep -E "✘|error:|failed|Test run|exit " /tmp/unit.txt | tail -80 > "$S/unit-summary.txt"
+step unit 1200 bash -c 'xcodebuild test -project AC.xcodeproj -scheme AC -destination platform=macOS -only-testing:ACTests -derivedDataPath dd-test CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "✘|error:|failed|Test run|TEST " | tail -100'
+step inspector 900 xcodebuild build -project AC.xcodeproj -scheme ACInspector -derivedDataPath dd-test CODE_SIGNING_ALLOWED=NO -quiet
+echo done >> "$S/steps.txt"; step finish 5 true

@@ -21,6 +21,7 @@ extendedKeyUsage=serverAuth
 basicConstraints=critical,CA:true
 CNF
 /usr/bin/openssl req -x509 -newkey rsa:2048 -nodes -days 300 -keyout $T/k.pem -out $T/c.pem -config $T/c.cnf
+sudo security authorizationdb write com.apple.trust-settings.admin allow
 sudo security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain $T/c.pem
 echo "127.0.0.1 api.deepseek.com" | sudo tee -a /etc/hosts; sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder
 sudo python3 ci/mock.py "$S/requests.jsonl" $T/c.pem $T/k.pem > "$S/mock.txt" 2>&1 &
