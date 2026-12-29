@@ -65,7 +65,7 @@ struct LLMMonitorAlgorithmTests {
             #expect(presentation.headline == "Pause now.")
             #expect(presentation.body == "This still looks off-track.")
             #expect(presentation.prompt == "Why should I let you continue?")
-            #expect(presentation.submitButtonTitle == "我来解释")
+            #expect(presentation.submitButtonTitle == "Explain")
             #expect(presentation.secondaryButtonTitle == "Return")
             #expect(presentation.evaluationID == "eval-overlay")
         } else {
