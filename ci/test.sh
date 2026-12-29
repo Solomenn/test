@@ -32,7 +32,7 @@ sleep 8
 osa() { osascript -e "$1" & local P=$!; ( sleep 20; kill $P ) 2>/dev/null & wait $P; }
 shot 0-first; pkill -x AC; sleep 1
 # 新建一个知道密码的钥匙串放测试 key，并允许 AC 直接读，不弹窗
-security create-keychain -p t test.kc; security unlock-keychain -p t test.kc; security set-keychain-settings test.kc
+security delete-keychain test.kc 2>/dev/null; security create-keychain -p t test.kc; security unlock-keychain -p t test.kc; security set-keychain-settings test.kc
 security list-keychains -d user -s test.kc $(security list-keychains -d user | xargs); security default-keychain -s test.kc
 security add-generic-password -A -U -s dev.accountycat.credentials -a openrouter_api_key -w sk-test0123456789 test.kc
 H=$(codesign -dvvv /Applications/AC.app 2>&1 | sed -n 's/^CDHash=//p')
