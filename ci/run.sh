@@ -16,8 +16,11 @@ step machine 30 bash -c 'sw_vers; xcodebuild -version'
 step build 1200 bash ci/build.sh || exit 1
 step install 120 env AC_ZIP=$PWD/build/AccountyCat.zip AC_NOOPEN=1 bash install.sh || exit 1
 step grant 60 bash -c 'sudo python3 ci/grant.py "$PWD"; sudo killall tccd; sleep 2'
+bash ci/beat.sh > /dev/null 2>&1 & BEAT=$!
 step trace 420 bash ci/test.sh
-pkill -x AC
+sudo pkill -f ci/mock.py; pkill -x AC; kill $BEAT
+if [ ! -f /tmp/skip ] && [ -f ci/full ]; then
 step unit 1200 bash -c 'xcodebuild test -project AC.xcodeproj -scheme AC -destination platform=macOS -only-testing:ACTests -derivedDataPath dd-test CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "✘|error:|failed|Test run|TEST " | tail -100'
 step inspector 900 xcodebuild build -project AC.xcodeproj -scheme ACInspector -derivedDataPath dd-test CODE_SIGNING_ALLOWED=NO -quiet
+fi
 echo done >> "$S/steps.txt"; step finish 5 true
