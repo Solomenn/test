@@ -3,6 +3,7 @@ name: accountycat-deepseek
 on:
   push:
     branches: [accountycat-deepseek]
+    paths: [.github/workflows/build.yml]
 
 permissions:
   contents: write
@@ -10,45 +11,10 @@ permissions:
 jobs:
   build:
     runs-on: macos-26
-    timeout-minutes: 45
+    timeout-minutes: 120
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
-
-      - name: 编译
-        run: |
-          mkdir -p shots; sw_vers > shots/machine.txt; ls /Applications | grep Xcode >> shots/machine.txt
-          X=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1); sudo xcode-select -s "$X"
-          bash ci/build.sh > shots/build.txt 2>&1 || { grep -E "error|FAILED" shots/build.txt | head -40; exit 1; }
-
-      - name: 自动测试（原作者的 + DeepSeek 的）
-        run: |
-          xcodebuild test -project AC.xcodeproj -scheme AC -destination platform=macOS -only-testing:ACTests \
-            -derivedDataPath dd-test CODE_SIGNING_ALLOWED=NO > shots/unit.txt 2>&1; echo "exit $?" >> shots/unit.txt
-          grep -E "✘|error:|failed|passed|exit " shots/unit.txt | tail -60 > shots/unit-summary.txt; cat shots/unit-summary.txt; rm shots/unit.txt
-
-      - name: 用安装脚本装
-        run: AC_ZIP=$PWD/build/AccountyCat.zip AC_NOOPEN=1 bash install.sh 2>&1 | tee shots/install.txt; exit ${PIPESTATUS[0]}
-
-      - name: 打开权限
-        run: sudo python3 ci/grant.py "$PWD" 2>&1 | tee shots/grant.txt; sudo killall tccd || true
-
-      - name: 连假的 DeepSeek 服务器跑一遍并截图
-        timeout-minutes: 8
-        run: bash ci/test.sh > shots/trace.txt 2>&1
-
-      - name: 结果推到 accountycat-deepseek-shots 分支
-        if: always()
-        run: |
-          echo "${GITHUB_SHA}" > shots/sha.txt
-          cd shots
-          git init -q -b accountycat-deepseek-shots
-          git add -A
-          git -c user.name=Solomenn -c user.email=Solomenn@users.noreply.github.com commit -qm "shots ${GITHUB_SHA}"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" accountycat-deepseek-shots
-
-      - name: 发布到 Releases
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release view accountycat-deepseek >/dev/null 2>&1 && gh release upload accountycat-deepseek build/AccountyCat.zip --clobber && exit 0
-          gh release create accountycat-deepseek build/AccountyCat.zip --target accountycat-deepseek --latest=false --title "AccountyCat（可用 DeepSeek key）" --notes "基于 strjonas/AccountyCat 1.0.5（MIT 许可），加了直接调用 DeepSeek 的功能。只支持 Apple 芯片、macOS 26 或更新。"
+      - run: sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
+      - run: bash ci/loop.sh

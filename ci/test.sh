@@ -3,6 +3,7 @@
 set -x
 S=$PWD/shots; T=$(mktemp -d)
 shot() { screencapture -x "$S/$1.png"; }
+sudo pkill -f ci/mock.py; sudo sed -i '' '/api.deepseek.com/d' /etc/hosts; sudo dscacheutil -flushcache; sleep 1
 # 真服务器认不认这个地址：不带有效 key 应该回 401
 curl -s -o "$S/real-chat.txt" -w '%{http_code}\n' https://api.deepseek.com/chat/completions -H 'Authorization: Bearer sk-invalid' -H 'Content-Type: application/json' -d '{"model":"deepseek-flash","messages":[{"role":"user","content":"hi"}]}' >> "$S/real-chat.txt"
 curl -s -w '\n%{http_code}\n' https://api.deepseek.com/user/balance -H 'Authorization: Bearer sk-invalid' > "$S/real-balance.txt"
