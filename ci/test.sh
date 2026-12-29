@@ -35,15 +35,18 @@ cat > "$HOME/Library/Application Support/AC/state.json" <<J
 {"goalsText":"查 GRPO 的资料，不看 B 站视频","debugMode":true,"monitoringConfiguration":{"inferenceBackend":"open_router","cadenceMode":"sharp"}}
 J
 echo '<title>【搞笑】猫咪合集_哔哩哔哩_bilibili</title><h1>bilibili</h1>' > $T/b.html
-open -a "Microsoft Edge" --args --no-first-run --no-default-browser-check "file://$T/b.html" || open $T/b.html
+"/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge" --no-first-run --no-default-browser-check "file://$T/b.html" > /dev/null 2>&1 &
 sleep 8; shot 1-edge
-open /Applications/AC.app; sleep 6
-osascript -e 'tell application "Microsoft Edge" to activate'
-for i in 1 2 3 4 5 6 7 8; do sleep 15; shot 2-watch-$i; done
-# 打开面板 → 设置 → AI
-osascript -e 'tell application "System Events" to tell process "AC" to click menu bar item 1 of menu bar 2' || osascript -e 'tell application "System Events" to tell process "AC" to click menu bar item 1 of menu bar 1'
+/Applications/AC.app/Contents/MacOS/AC > "$S/ac-out.txt" 2>&1 &
+sleep 8
+osa() { osascript -e "$1" & local P=$!; ( sleep 20; kill $P ) 2>/dev/null & wait $P; }
+osa 'tell application "Microsoft Edge" to activate'
+for i in 1 2 3 4 5 6; do sleep 15; shot 2-watch-$i; done
+osa 'tell application "System Events" to tell process "AC" to click menu bar item 1 of menu bar 2' || osa 'tell application "System Events" to tell process "AC" to click menu bar item 1 of menu bar 1'
 sleep 3; shot 3-panel
-osascript -e 'tell application "System Events" to tell process "AC" to get entire contents of windows' > "$S/ui.txt" 2>&1
-cp "$HOME/Library/Application Support/AC/"*.log "$S/" 2>/dev/null; ls -R "$HOME/Library/Application Support/AC" | head -60 > "$S/files.txt"
-pgrep -x AC > "$S/alive.txt"; ls ~/Library/Logs/DiagnosticReports >> "$S/alive.txt"
-true
+osa 'tell application "System Events" to tell process "AC" to get {role, description, name} of entire contents of window 1' > "$S/ui.txt" 2>&1
+ls -R "$HOME/Library/Application Support/AC" | head -60 > "$S/files.txt"
+cp "$HOME/Library/Application Support/AC/state.json" "$S/state.txt"
+find "$HOME/Library/Application Support/AC" -name "*.log" -exec tail -c 60000 {} \; > "$S/ac-log.txt"
+{ pgrep -x AC; ls ~/Library/Logs/DiagnosticReports; } > "$S/alive.txt"
+pkill -x "Microsoft Edge"; true
