@@ -1,0 +1,50 @@
+Xcode 26.6
+Build version 17F113
+/Users/runner/work/test/test/AC/Services/AppUpdateService.swift:32:34: warning: main actor-isolated static property 'currentBundleVersion' can not be referenced from a nonisolated context
+        currentVersion: String = currentBundleVersion,
+                                 ^
+/Users/runner/work/test/test/AC/Services/AppUpdateService.swift:25:16: note: static property declared here
+    static var currentBundleVersion: String {
+               ^
+/Users/runner/work/test/test/AC/Core/AppController+RuntimeSetup.swift:950:13: warning: result of 'try?' is unused
+            try? RuntimeSetupService.deleteManagedModelCache(for: identifier)
+            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/Users/runner/work/test/test/AC/Core/BrainService.swift:420:26: warning: call to main actor-isolated instance method 'monitoringScopeSkipReason(for:)' in a synchronous nonisolated context
+            switch state.monitoringScopeSkipReason(for: context) {
+                         ^
+/Users/runner/work/test/test/AC/Models/ACModels.swift:1678:10: note: calls to instance method 'monitoringScopeSkipReason(for:)' from outside of its actor context are implicitly asynchronous
+    func monitoringScopeSkipReason(for context: FrontmostContext) -> MonitoringScopeSkipReason? {
+         ^
+/Users/runner/work/test/test/AC/Core/BrainService.swift:430:82: warning: main actor-isolated property 'displayTitle' can not be referenced from a nonisolated context
+                return "\(context.appName) · skipped browser tab · \(exclusion.displayTitle)"
+/Users/runner/work/test/test/AC/Models/ACModels.swift:252:9: note: property declared here
+    var displayTitle: String {
+        ^
+/Users/runner/work/test/test/AC/Core/BrainService.swift:451:43: warning: main actor-isolated property 'displayTitle' can not be referenced from a nonisolated context
+            return "AC 不看 \(exclusion.displayTitle)。"
+/Users/runner/work/test/test/AC/Models/ACModels.swift:252:9: note: property declared here
+    var displayTitle: String {
+        ^
+/Users/runner/work/test/test/AC/Core/BrainService.swift:1075:13: warning: initialization of immutable value 'lastDistracted' was never used; consider replacing with assignment to '_' or removing it
+        let lastDistracted = state.algorithmState.llmPolicy.distraction.lastAssessment == .distracted
+        ~~~~^~~~~~~~~~~~~~
+        _
+/Users/runner/work/test/test/AC/Services/CompanionChatService.swift:109:35: warning: main actor-isolated static property 'mochi' can not be referenced from a nonisolated context
+        character: ACCharacter = .mochi,
+                                  ^
+/Users/runner/work/test/test/AC/Models/ACCharacter.swift:244:16: note: static property declared here
+    static let mochi = ACCharacter(
+               ^
+/Users/runner/work/test/test/AC/Services/CompanionChatService.swift:120:63: warning: main actor-isolated property 'chatDirective' cannot be accessed from outside of the actor; this is an error in the Swift 6 language mode
+            expressivenessDirective: character.expressiveness.chatDirective,
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~
+/Users/runner/work/test/test/AC/Services/OnlineModelService.swift:1312:41: warning: main actor-isolated conformance of 'OpenRouterModelCatalog' to 'Decodable' cannot be used in actor-isolated context; this is an error in the Swift 6 language mode
+            catalog = try JSONDecoder().decode(OpenRouterModelCatalog.self, from: data)
+                                        ^
+/Users/runner/work/test/test/AC/UI/Skins/CatView.swift:194:35: warning: main actor-isolated static property 'mochi' can not be referenced from a nonisolated context
+        character: ACCharacter = .mochi,
+                                  ^
+/Users/runner/work/test/test/AC/Models/ACCharacter.swift:244:16: note: static property declared here
+    static let mochi = ACCharacter(
+               ^
+build/AC.app: replacing existing signature

@@ -1,0 +1,254 @@
++ S=/Users/runner/work/test/test/shots
+++ mktemp -d
++ T=/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.rbCpd6kRBl
++ sudo pkill -f ci/mock.py
++ sudo sed -i '' /api.deepseek.com/d /etc/hosts
++ sudo dscacheutil -flushcache
++ sleep 1
++ curl -s -o /Users/runner/work/test/test/shots/real-chat.txt -w '%{http_code}\n' https://api.deepseek.com/chat/completions -H 'Authorization: Bearer sk-invalid' -H 'Content-Type: application/json' -d '{"model":"deepseek-flash","messages":[{"role":"user","content":"hi"}]}'
++ curl -s -w '\n%{http_code}\n' https://api.deepseek.com/user/balance -H 'Authorization: Bearer sk-invalid'
++ cat
++ /usr/bin/openssl req -x509 -newkey rsa:2048 -nodes -days 300 -keyout /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.rbCpd6kRBl/k.pem -out /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.rbCpd6kRBl/c.pem -config /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.rbCpd6kRBl/c.cnf
+Generating a 2048 bit RSA private key
+.......................+++++
+..................+++++
+writing new private key to '/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.rbCpd6kRBl/k.pem'
+-----
++ sudo security authorizationdb write com.apple.trust-settings.admin allow
+NO (-60005)
++ sudo security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.rbCpd6kRBl/c.pem
++ echo '127.0.0.1 api.deepseek.com'
++ sudo tee -a /etc/hosts
+127.0.0.1 api.deepseek.com
++ sudo dscacheutil -flushcache
++ sudo killall -HUP mDNSResponder
++ sleep 2
++ sudo python3 ci/mock.py /Users/runner/work/test/test/shots/requests.jsonl /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.rbCpd6kRBl/c.pem /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.rbCpd6kRBl/k.pem
++ curl -s https://api.deepseek.com/user/balance
+{"is_available": true, "balance_infos": [{"currency": "CNY", "total_balance": "12.34", "granted_balance": "0.00", "topped_up_balance": "12.34"}]}+ sleep 8
++ /Applications/AC.app/Contents/MacOS/AC
++ shot 0-first
++ screencapture -x /Users/runner/work/test/test/shots/0-first.png
++ pkill -x AC
++ sleep 1
+ci/test.sh: line 33: 25945 Terminated: 15          /Applications/AC.app/Contents/MacOS/AC > "$S/ac-first.txt" 2>&1
++ security delete-keychain test.kc
++ security create-keychain -p t test.kc
++ security unlock-keychain -p t test.kc
++ security set-keychain-settings test.kc
+++ security list-keychains -d user
+++ xargs
++ security list-keychains -d user -s test.kc /Users/runner/Library/Keychains/login.keychain-db /Users/runner/Library/Keychains/accountycat-signing.keychain-db
++ security default-keychain -s test.kc
++ security add-generic-password -A -U -s dev.accountycat.credentials -a openrouter_api_key -w sk-test0123456789 test.kc
+++ codesign -dvvv /Applications/AC.app
+++ sed -n 's/^CDHash=//p'
++ H=eba92bdce3b78269f18a21618f08c5ef24d62304
++ security set-generic-password-partition-list -S apple-tool:,apple:,cdhash:eba92bdce3b78269f18a21618f08c5ef24d62304 -s dev.accountycat.credentials -a openrouter_api_key -k t test.kc
+keychain: "/Users/runner/Library/Keychains/test.kc-db"
+version: 512
+class: "genp"
+attributes:
+    0x00000007 <blob>="dev.accountycat.credentials"
+    0x00000008 <blob>=<NULL>
+    "acct"<blob>="openrouter_api_key"
+    "cdat"<timedate>=0x32303236313232393036353634315A00  "20261229065641Z\000"
+    "crtr"<uint32>=<NULL>
+    "cusi"<sint32>=<NULL>
+    "desc"<blob>=<NULL>
+    "gena"<blob>=<NULL>
+    "icmt"<blob>=<NULL>
+    "invi"<sint32>=<NULL>
+    "mdat"<timedate>=0x32303236313232393036353634315A00  "20261229065641Z\000"
+    "nega"<sint32>=<NULL>
+    "prot"<blob>=<NULL>
+    "scrp"<sint32>=<NULL>
+    "svce"<blob>="dev.accountycat.credentials"
+    "type"<uint32>=<NULL>
++ defaults write dev.accountycat.AC acOnboardingWizardCompleted -bool true
++ defaults write dev.accountycat.AC acOnboardingWizardEverCompleted -bool true
++ mkdir -p '/Users/runner/Library/Application Support/AC'
++ cat
++ echo '<title>【搞笑】猫咪合集_哔哩哔哩_bilibili</title><h1>bilibili</h1>'
++ '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge' --no-first-run --no-default-browser-check file:///var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.rbCpd6kRBl/b.html
++ sleep 8
++ shot 1-edge
++ screencapture -x /Users/runner/work/test/test/shots/1-edge.png
++ sleep 8
++ /Applications/AC.app/Contents/MacOS/AC
++ swiftc -O -parse-as-library ci/Mouse.swift -o /tmp/Mouse
++ HOVER=26856
++ true
++ /tmp/Mouse hover 300 409
+++ seq 1 12
++ for i in '$(seq 1 12)'
++ sleep 11
++ sleep 4
++ true
++ /tmp/Mouse hover 300 455
++ sleep 4
++ true
++ /tmp/Mouse hover 300 443
++ sleep 4
+++ printf %02d 1
++ shot 2-watch-01
++ screencapture -x /Users/runner/work/test/test/shots/2-watch-01.png
++ for i in '$(seq 1 12)'
++ sleep 11
++ true
++ /tmp/Mouse hover 300 448
++ sleep 4
++ true
++ /tmp/Mouse hover 300 447
++ sleep 4
++ true
++ /tmp/Mouse hover 300 408
++ sleep 4
+++ printf %02d 2
++ shot 2-watch-02
++ screencapture -x /Users/runner/work/test/test/shots/2-watch-02.png
++ for i in '$(seq 1 12)'
++ sleep 11
++ true
++ /tmp/Mouse hover 300 431
++ sleep 4
++ true
++ /tmp/Mouse hover 300 444
++ sleep 4
++ true
++ /tmp/Mouse hover 300 450
+++ printf %02d 3
++ shot 2-watch-03
++ screencapture -x /Users/runner/work/test/test/shots/2-watch-03.png
++ sleep 4
++ for i in '$(seq 1 12)'
++ sleep 11
++ true
++ /tmp/Mouse hover 300 436
++ sleep 4
++ true
++ /tmp/Mouse hover 300 454
++ sleep 4
+++ printf %02d 4
++ shot 2-watch-04
++ screencapture -x /Users/runner/work/test/test/shots/2-watch-04.png
++ for i in '$(seq 1 12)'
++ sleep 11
++ true
++ /tmp/Mouse hover 300 423
++ sleep 4
++ true
++ /tmp/Mouse hover 300 431
++ sleep 4
++ true
++ /tmp/Mouse hover 300 447
++ sleep 4
+++ printf %02d 5
++ shot 2-watch-05
++ screencapture -x /Users/runner/work/test/test/shots/2-watch-05.png
++ for i in '$(seq 1 12)'
++ sleep 11
++ true
++ /tmp/Mouse hover 300 443
++ sleep 4
++ true
++ /tmp/Mouse hover 300 411
++ sleep 4
++ true
++ /tmp/Mouse hover 300 420
+++ printf %02d 6
++ shot 2-watch-06
++ screencapture -x /Users/runner/work/test/test/shots/2-watch-06.png
++ sleep 4
++ for i in '$(seq 1 12)'
++ sleep 11
++ true
++ /tmp/Mouse hover 300 437
++ sleep 4
++ true
++ /tmp/Mouse hover 300 435
++ sleep 4
+++ printf %02d 7
++ shot 2-watch-07
++ screencapture -x /Users/runner/work/test/test/shots/2-watch-07.png
++ for i in '$(seq 1 12)'
++ sleep 11
++ true
++ /tmp/Mouse hover 300 441
++ sleep 4
++ true
++ /tmp/Mouse hover 300 458
++ sleep 4
++ true
++ /tmp/Mouse hover 300 446
++ sleep 4
+++ printf %02d 8
++ shot 2-watch-08
++ screencapture -x /Users/runner/work/test/test/shots/2-watch-08.png
++ for i in '$(seq 1 12)'
++ sleep 11
++ true
++ /tmp/Mouse hover 300 455
++ sleep 4
++ true
++ /tmp/Mouse hover 300 459
++ sleep 4
++ true
++ /tmp/Mouse hover 300 431
++ sleep 4
+++ printf %02d 9
++ shot 2-watch-09
++ screencapture -x /Users/runner/work/test/test/shots/2-watch-09.png
++ for i in '$(seq 1 12)'
++ sleep 11
++ true
++ /tmp/Mouse hover 300 443
++ sleep 4
++ true
++ /tmp/Mouse hover 300 447
++ sleep 4
+++ printf %02d 10
++ shot 2-watch-10
++ screencapture -x /Users/runner/work/test/test/shots/2-watch-10.png
++ for i in '$(seq 1 12)'
++ sleep 11
++ true
++ /tmp/Mouse hover 300 437
++ sleep 4
++ true
++ /tmp/Mouse hover 300 406
++ sleep 4
++ true
++ /tmp/Mouse hover 300 443
++ sleep 4
+++ printf %02d 11
++ shot 2-watch-11
++ screencapture -x /Users/runner/work/test/test/shots/2-watch-11.png
++ for i in '$(seq 1 12)'
++ sleep 11
++ true
++ /tmp/Mouse hover 300 444
++ sleep 4
++ true
++ /tmp/Mouse hover 300 406
++ sleep 4
++ true
++ /tmp/Mouse hover 300 409
++ sleep 4
+++ printf %02d 12
++ shot 2-watch-12
++ screencapture -x /Users/runner/work/test/test/shots/2-watch-12.png
++ kill 26856
++ sleep 1
+ci/test.sh: line 55: 26856 Terminated: 15          ( while true; do
+    /tmp/Mouse hover 300 $((400 + RANDOM % 60)); sleep 4;
+done )
++ /tmp/Mouse click 905 640
++ sleep 3
++ shot 3-panel
++ screencapture -x /Users/runner/work/test/test/shots/3-panel.png
++ /tmp/Mouse cmd 43 0 0
++ sleep 3
++ shot 4-settings
++ screencapture -x /Users/runner/work/test/test/shots/4-settings.png
++ /tmp/Mouse click 847 118
