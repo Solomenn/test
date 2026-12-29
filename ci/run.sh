@@ -1,4 +1,5 @@
 #!/bin/bash
+export GIT_CONFIG_NOSYSTEM=1   # 不让 git 去问钥匙串，否则会弹窗卡住
 # 跑一整遍：编译 → 装 → 开权限 → 连假服务器试用 → 自动测试
 #   每一步都有时间上限（秒），到时间就结束这一步；每做完一步就把结果推到 accountycat-deepseek-shots
 S=$PWD/shots; mkdir -p "$S"; rm -rf "$S"/*
@@ -18,7 +19,7 @@ step install 120 env AC_ZIP=$PWD/build/AccountyCat.zip AC_NOOPEN=1 bash install.
 step grant 60 bash -c 'sudo python3 ci/grant.py "$PWD"; sudo killall tccd; sleep 2'
 bash ci/beat.sh > /dev/null 2>&1 & BEAT=$!
 step trace 300 bash ci/test.sh
-sudo pkill -f ci/mock.py; pkill -x AC; kill $BEAT
+sudo pkill -f ci/mock.py; pkill -x AC; kill $BEAT; security default-keychain -s login.keychain
 step unit 1200 bash -c 'xcodebuild test -project AC.xcodeproj -scheme AC -destination platform=macOS -only-testing:ACTests -derivedDataPath dd-test CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "✘|error:|failed|Test run|TEST " | tail -100'
 step publish 120 bash -c 'gh release create accountycat-deepseek build/AccountyCat.zip --target accountycat-deepseek --latest=false --title "AccountyCat（可用 DeepSeek key）" --notes "基于 strjonas/AccountyCat 1.0.5（MIT 许可），加了直接调用 DeepSeek 的功能。只支持 Apple 芯片、macOS 26 或更新。" || gh release upload accountycat-deepseek build/AccountyCat.zip --clobber'
 step inspector 900 xcodebuild build -project AC.xcodeproj -scheme ACInspector -derivedDataPath dd-test CODE_SIGNING_ALLOWED=NO -quiet

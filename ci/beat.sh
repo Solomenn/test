@@ -1,4 +1,5 @@
 #!/bin/bash
+export GIT_CONFIG_NOSYSTEM=1   # 不让 git 去问钥匙串，否则会弹窗卡住
 # 每 20 秒把现场（截图、进程、已有记录）推到 accountycat-deepseek-beat，试用卡住时也能看到停在哪
 for n in $(seq 1 60); do
   D=/tmp/beat; rm -rf $D; mkdir $D; cp shots/*.txt shots/*.jsonl shots/*.png $D/ 2>/dev/null

@@ -58,4 +58,4 @@ kill $HOVER; sleep 1
 /tmp/Mouse click 905 640; sleep 1
 cp "$HOME/Library/Application Support/AC/state.json" "$S/state.txt"
 find "$HOME/Library/Application Support/AC" -name "*.log" -exec tail -c 60000 {} \; > "$S/ac-log.txt"
-pgrep -x AC > "$S/alive.txt"; pkill -x "Microsoft Edge"; true
+pgrep -x AC > "$S/alive.txt"; pkill -x "Microsoft Edge"; security default-keychain -s login.keychain; security delete-keychain test.kc

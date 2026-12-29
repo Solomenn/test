@@ -1,4 +1,5 @@
 #!/bin/bash
+export GIT_CONFIG_NOSYSTEM=1   # 不让 git 去问钥匙串，否则会弹窗卡住
 # 拿到机器后不结束：仓库有新提交就跑一遍 ci/run.sh，把结果推到 accountycat-deepseek-shots；
 #   有 ci/publish 这个文件 → 发布到 Releases；有 ci/stop 这个文件 → 结束；最多开 100 分钟
 END=$(( $(date +%s) + 6000 )); LAST=""
