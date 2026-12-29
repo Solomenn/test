@@ -1,0 +1,30 @@
+.DS_Store
+DerivedData/
+build/
+.build/
+.swiftpm/
+xcuserdata/
+*.xcuserstate
+*.xccheckout
+*.moved-aside
+Config/LocalOverrides.xcconfig
+MD/
+
+.claude/
+.derivedData/
+
+unsloth/
+
+# Ad-hoc compile probes at repo root
+test_compile
+test_compile.swift
+# Build artifacts
+.derivedData*/
+**/.derivedData*/
+DerivedData/
+**/DerivedData/
+
+build/
+dd/
+dd-test/
+shots/

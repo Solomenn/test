@@ -1,0 +1,47 @@
+#!/bin/bash
+# 装好软件 → 填一个假 DeepSeek key → 打开 Edge 看标题是 bilibili 的网页 → 看软件发了什么、有没有弹提醒
+set -x
+S=$PWD/shots; T=$(mktemp -d)
+shot() { screencapture -x "$S/$1.png"; }
+# 真服务器认不认这个地址：不带有效 key 应该回 401
+curl -s -o "$S/real-chat.txt" -w '%{http_code}\n' https://api.deepseek.com/chat/completions -H 'Authorization: Bearer sk-invalid' -H 'Content-Type: application/json' -d '{"model":"deepseek-flash","messages":[{"role":"user","content":"hi"}]}' >> "$S/real-chat.txt"
+curl -s -w '\n%{http_code}\n' https://api.deepseek.com/user/balance -H 'Authorization: Bearer sk-invalid' > "$S/real-balance.txt"
+# 假服务器
+cat > $T/c.cnf <<CNF
+[req]
+distinguished_name=dn
+x509_extensions=ext
+prompt=no
+[dn]
+CN=api.deepseek.com
+[ext]
+subjectAltName=DNS:api.deepseek.com
+extendedKeyUsage=serverAuth
+basicConstraints=critical,CA:true
+CNF
+/usr/bin/openssl req -x509 -newkey rsa:2048 -nodes -days 300 -keyout $T/k.pem -out $T/c.pem -config $T/c.cnf
+sudo security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain $T/c.pem
+echo "127.0.0.1 api.deepseek.com" | sudo tee -a /etc/hosts; sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder
+sudo python3 ci/mock.py "$S/requests.jsonl" $T/c.pem $T/k.pem > "$S/mock.txt" 2>&1 &
+sleep 2; curl -s https://api.deepseek.com/user/balance
+# 填 key，跳过第一次的引导
+security add-generic-password -A -U -s dev.accountycat.credentials -a openrouter_api_key -w sk-test0123456789
+defaults write dev.accountycat.AC acOnboardingWizardCompleted -bool true
+defaults write dev.accountycat.AC acOnboardingWizardEverCompleted -bool true
+mkdir -p "$HOME/Library/Application Support/AC"
+cat > "$HOME/Library/Application Support/AC/state.json" <<J
+{"goalsText":"查 GRPO 的资料，不看 B 站视频","debugMode":true,"monitoringConfiguration":{"inferenceBackend":"open_router","cadenceMode":"sharp"}}
+J
+echo '<title>【搞笑】猫咪合集_哔哩哔哩_bilibili</title><h1>bilibili</h1>' > $T/b.html
+open -a "Microsoft Edge" --args --no-first-run --no-default-browser-check "file://$T/b.html" || open $T/b.html
+sleep 8; shot 1-edge
+open /Applications/AC.app; sleep 6
+osascript -e 'tell application "Microsoft Edge" to activate'
+for i in 1 2 3 4 5 6 7 8; do sleep 15; shot 2-watch-$i; done
+# 打开面板 → 设置 → AI
+osascript -e 'tell application "System Events" to tell process "AC" to click menu bar item 1 of menu bar 2' || osascript -e 'tell application "System Events" to tell process "AC" to click menu bar item 1 of menu bar 1'
+sleep 3; shot 3-panel
+osascript -e 'tell application "System Events" to tell process "AC" to get entire contents of windows' > "$S/ui.txt" 2>&1
+cp "$HOME/Library/Application Support/AC/"*.log "$S/" 2>/dev/null; ls -R "$HOME/Library/Application Support/AC" | head -60 > "$S/files.txt"
+pgrep -x AC > "$S/alive.txt"; ls ~/Library/Logs/DiagnosticReports >> "$S/alive.txt"
+true
