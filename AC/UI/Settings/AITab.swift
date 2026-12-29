@@ -46,10 +46,10 @@ struct AITab: View {
                     .controlSize(.small)
                     .tint(accent)
                     VStack(alignment: .leading, spacing: 1) {
-                        Text("Vision")
+                        Text("看截图")
                             .font(.ac(12, weight: .medium))
                             .foregroundStyle(Color.acTextPrimary)
-                        Text("screenshots analyzed locally")
+                        Text("截图发给你选的 AI 判断")
                             .font(.ac(10))
                             .foregroundStyle(.secondary)
                     }
@@ -66,7 +66,7 @@ struct AITab: View {
                 .padding(10)
 
                 if showVisionInfo {
-                    Text("AC takes periodic screenshots and analyzes them to understand what you're working on. Screenshots are discarded immediately — only the structured result is kept. In local mode nothing leaves your Mac. Disabling vision reduces token usage but AC will rely on app titles and window names alone, which can miss context.")
+                    Text("AC 会定时截屏，判断你在做什么。截图用完就丢，只保留判断结果。在线模式下，截图会发给你设置的 AI；本机模式下不外传。关掉后更省 token，但只能看软件名和窗口标题，可能判断不准。")
                         .font(.acCaption)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -78,7 +78,7 @@ struct AITab: View {
 
                 // Cadence row
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("HOW PERSISTENT SHOULD I BE?")
+                    Text("提醒得多勤？")
                         .font(.system(size: 9, weight: .bold, design: .rounded))
                         .tracking(0.06)
                         .foregroundStyle(Color.acTextPrimary.opacity(0.38))
@@ -101,7 +101,7 @@ struct AITab: View {
             Divider().opacity(0.3)
 
             // Mode
-            sectionLabel("how AC thinks")
+            sectionLabel("AC 用哪种 AI")
             modePills
 
             ramBanner
@@ -110,7 +110,7 @@ struct AITab: View {
             // Tiers and custom models pick OpenRouter or local models. With a DeepSeek
             // key AC always calls deepseek-flash, so the picker would do nothing.
             if config.inferenceBackend == .local || !controller.usesDeepSeek {
-                sectionLabel("intelligence tier")
+                sectionLabel("聪明程度")
                 tierPicker
             }
 
@@ -150,8 +150,8 @@ struct AITab: View {
                 onlinePrivacySection
             }
         }
-        .alert(modelToDeleteIsCustom ? "Remove model?" : "Delete model?", isPresented: $showDeleteModelConfirm) {
-            Button(modelToDeleteIsCustom ? "Remove" : "Delete", role: .destructive) {
+        .alert(modelToDeleteIsCustom ? "移除模型？" : "删除模型？", isPresented: $showDeleteModelConfirm) {
+            Button(modelToDeleteIsCustom ? "移除" : "删除", role: .destructive) {
                 if let modelToDeleteIdentifier {
                     if modelToDeleteIsCustom {
                         controller.removeCustomLocalModel(identifier: modelToDeleteIdentifier)
@@ -161,22 +161,22 @@ struct AITab: View {
                 }
                 modelToDeleteIsCustom = false
             }
-            Button("Cancel", role: .cancel) { modelToDeleteIsCustom = false }
+            Button("取消", role: .cancel) { modelToDeleteIsCustom = false }
         } message: {
             let isLinkedFile = modelToDeleteIdentifier.map(RuntimeSetupService.isLocalFileModelIdentifier) ?? false
             if let modelToDeleteIdentifier,
                modelToDeleteIdentifier == controller.activeLocalModelIdentifier() {
-                Text("This is your current active model. \(modelToDeleteIsCustom ? "Removing" : "Deleting") it will switch AC to the next available model.")
+                Text("这是正在用的模型。\(modelToDeleteIsCustom ? "移除" : "删除")后，AC 会换到下一个可用的模型。")
             } else if let modelToDeleteName {
                 if isLinkedFile {
-                    Text("This removes the link to \(modelToDeleteName). Your file stays on disk.")
+                    Text("只移除 \(modelToDeleteName) 的链接，文件还在硬盘上。")
                 } else {
                     Text(modelToDeleteIsCustom
-                         ? "This removes \(modelToDeleteName) and deletes its downloaded files."
-                         : "This will delete \(modelToDeleteName) from local storage.")
+                         ? "移除 \(modelToDeleteName)，并删除下载的文件。"
+                         : "从硬盘上删除 \(modelToDeleteName)。")
                 }
             } else {
-                Text("This will free up storage space.")
+                Text("会腾出硬盘空间。")
             }
         }
     }
@@ -212,17 +212,17 @@ struct AITab: View {
 
     private func cadenceModeLabel(_ mode: MonitoringCadenceMode) -> String {
         switch mode {
-        case .gentle:   return "calm"
-        case .balanced: return "balanced"
-        case .sharp:    return "sharp"
+        case .gentle:   return "平和"
+        case .balanced: return "适中"
+        case .sharp:    return "直接"
         }
     }
 
     private var cadenceDescription: String {
         switch config.cadenceMode {
-        case .gentle:   return "nudges rarely — gives you room to breathe, reacts slower to drift"
-        case .balanced: return "nudges when you clearly drift — good default for most"
-        case .sharp:    return "catches drift quickly, nudges more often — more model calls so slightly higher cost"
+        case .gentle:   return "很少提醒，给你留余地，走神后反应慢一些"
+        case .balanced: return "明显走神时提醒，适合大多数人"
+        case .sharp:    return "很快发现走神，提醒更勤；调用模型更多，费用略高"
         }
     }
 
@@ -232,15 +232,15 @@ struct AITab: View {
         HStack(spacing: 8) {
             modePill(
                 id: .openRouter,
-                label: "Online",
-                sub: "bring your own key",
-                badge: AITier.byokRecommendedOverLocal ? "★ Recommended" : nil,
+                label: "在线",
+                sub: "用自己的 key",
+                badge: AITier.byokRecommendedOverLocal ? "★ 推荐" : nil,
                 disabled: false
             )
             modePill(
                 id: .local,
-                label: "Local",
-                sub: "private · offline",
+                label: "本机",
+                sub: "私密 · 离线",
                 disabled: false
             )
             managedPill
@@ -251,14 +251,14 @@ struct AITab: View {
         Button { } label: {
             VStack(spacing: 2) {
                 HStack(spacing: 4) {
-                    Text("Managed")
+                    Text("包办版")
                         .font(.ac(12, weight: .medium))
                         .foregroundStyle(Color.secondary.opacity(0.5))
                     Image(systemName: "info.circle")
                         .font(.system(size: 10))
                         .foregroundStyle(Color.secondary.opacity(0.4))
                 }
-                Text("coming soon")
+                Text("还没上线")
                     .font(.ac(10))
                     .foregroundStyle(Color.secondary.opacity(0.35))
             }
@@ -276,9 +276,9 @@ struct AITab: View {
         }
         .buttonStyle(.plain)
         .disabled(true)
-        .help("Managed mode is coming soon. Sign up at accountycat.com/managed-waitlist")
+        .help("包办版还没上线，可以到 accountycat.com/managed-waitlist 登记")
         .contextMenu {
-            Button("Join waitlist…") {
+            Button("加入等候名单…") {
                 NSWorkspace.shared.open(URL(string: "https://accountycat.com/managed-waitlist")!)
             }
         }
@@ -328,7 +328,7 @@ struct AITab: View {
                 Image(systemName: "sparkles")
                     .font(.system(size: 10))
                     .foregroundStyle(accent)
-                Text("On this Mac we recommend Online — smarter models, less RAM pressure. You can ignore this, it's your call.")
+                Text("这台 Mac 建议用在线模式：模型更聪明，更省内存。")
                     .font(.ac(10))
                     .foregroundStyle(Color.acTextPrimary.opacity(0.7))
                     .fixedSize(horizontal: false, vertical: true)
@@ -411,7 +411,7 @@ struct AITab: View {
                                         }
                                 }
                                 if isRecommended {
-                                    Text("recommended")
+                                    Text("推荐")
                                         .font(.ac(8, weight: .semibold))
                                         .foregroundStyle(accent.opacity(0.7))
                                         .padding(.horizontal, 5)
@@ -473,12 +473,12 @@ struct AITab: View {
         CustomModelAddCard(
             isExpanded: $controller.addLocalModelExpanded,
             name: $controller.localModelDraftName,
-            namePlaceholder: "Name (e.g. Gemma 12B)",
+            namePlaceholder: "名字（例如 Gemma 12B）",
             hasDraft: localDraftHasContent,
             error: nil,
             isWorking: false,
             canAdd: !controller.localModelDraftIdentifier.isEmpty,
-            addTitle: controller.localModelDraftSource == .file ? "Add" : "Add card",
+            addTitle: controller.localModelDraftSource == .file ? "添加" : "添加",
             accent: accent,
             onAdd: { controller.addCustomLocalModelFromDraft() },
             onClear: { withAnimation(.acSnap) { controller.resetLocalModelDraft() } }
@@ -486,16 +486,16 @@ struct AITab: View {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 6) {
                     addSourcePill("Hugging Face", source: .huggingFace)
-                    addSourcePill("Local file", source: .file)
+                    addSourcePill("本机文件", source: .file)
                 }
 
                 if controller.localModelDraftSource == .huggingFace {
-                    customModelFieldLabel("model (Hugging Face GGUF)")
+                    customModelFieldLabel("模型（Hugging Face GGUF）")
                     TextField("unsloth/gemma-4-12b-it-GGUF:Q4_K_M", text: $controller.localModelDraftRepo)
                         .textFieldStyle(.roundedBorder)
                         .font(.system(size: 11, design: .monospaced))
                         .onSubmit { controller.addCustomLocalModelFromDraft() }
-                    Text("Paste a Hugging Face GGUF repo, optionally followed by :QUANT. Adding it creates a card you can then download.")
+                    Text("粘贴 Hugging Face 的 GGUF 仓库名，后面可以加 :QUANT。添加后就能下载。")
                         .font(.ac(10))
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -506,7 +506,7 @@ struct AITab: View {
                         HStack(spacing: 6) {
                             Image(systemName: "folder")
                                 .font(.system(size: 11, weight: .semibold))
-                            Text(controller.localModelDraftFilePath.isEmpty ? "Choose .gguf file…" : "Choose a different file…")
+                            Text(controller.localModelDraftFilePath.isEmpty ? "选择 .gguf 文件…" : "换一个文件…")
                                 .font(.ac(11, weight: .medium))
                         }
                         .foregroundStyle(accent)
@@ -519,7 +519,7 @@ struct AITab: View {
                             .lineLimit(1)
                             .truncationMode(.middle)
                     }
-                    Text("Link a .gguf you already have (e.g. from Ollama or a manual download). AC uses it in place — no second copy, no re-download.")
+                    Text("链接你已有的 .gguf 文件。AC 直接用它，不复制、不重新下载。")
                         .font(.ac(10))
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -563,21 +563,21 @@ struct AITab: View {
     /// stock rename alert and keeps the edit visually attached to the model it renames.
     private func renamePopover(for identifier: String) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Rename model")
+            Text("重命名模型")
                 .font(.ac(11, weight: .semibold))
                 .foregroundStyle(Color.acTextPrimary)
-            TextField("Name", text: $renameDraft)
+            TextField("名字", text: $renameDraft)
                 .textFieldStyle(.roundedBorder)
                 .font(.ac(12))
                 .frame(width: 200)
                 .onSubmit { commitRename(identifier: identifier) }
             HStack(spacing: 8) {
                 Spacer()
-                Button("Cancel") { modelToRenameIdentifier = nil }
+                Button("取消") { modelToRenameIdentifier = nil }
                     .buttonStyle(.plain)
                     .font(.ac(11, weight: .medium))
                     .foregroundStyle(.secondary)
-                Button("Save") { commitRename(identifier: identifier) }
+                Button("保存") { commitRename(identifier: identifier) }
                     .buttonStyle(ACPrimaryButton())
             }
         }
@@ -599,8 +599,8 @@ struct AITab: View {
         panel.canChooseFiles = true
         panel.canChooseDirectories = false
         panel.allowsMultipleSelection = false
-        panel.prompt = "Link"
-        panel.message = "Choose a .gguf model file you already have on disk."
+        panel.prompt = "链接"
+        panel.message = "选择硬盘上已有的 .gguf 模型文件。"
         if let ggufType = UTType(filenameExtension: "gguf") {
             panel.allowedContentTypes = [ggufType]
         }
@@ -680,7 +680,7 @@ struct AITab: View {
                                     .foregroundStyle(Color.secondary.opacity(0.6))
                             }
                             .buttonStyle(.plain)
-                            .help("Rename this model")
+                            .help("重命名这个模型")
                             .popover(
                                 isPresented: Binding(
                                     get: { modelToRenameIdentifier == card.modelIdentifier },
@@ -692,10 +692,10 @@ struct AITab: View {
                             }
                         }
                         if card.isRecommended {
-                            localStatusBadge("recommended", tint: accent)
+                            localStatusBadge("推荐", tint: accent)
                         }
                         if isSelected {
-                            localStatusBadge("active", tint: accent)
+                            localStatusBadge("使用中", tint: accent)
                         }
                     }
                     if !card.detail.isEmpty {
@@ -728,7 +728,7 @@ struct AITab: View {
             } else if !isInstalled {
                 let partialBytes = controller.localModelDownloadedBytes(card.modelIdentifier)
                 if partialBytes > 0 {
-                    Text("\(formatBytes(partialBytes)) already downloaded")
+                    Text("已下载 \(formatBytes(partialBytes))")
                         .font(.ac(10))
                         .foregroundStyle(Color.acTextPrimary.opacity(0.58))
                 }
@@ -780,7 +780,7 @@ struct AITab: View {
                 iconButton(
                     systemName: isDownloading ? "pause.fill" : "play.fill",
                     tint: accent,
-                    help: isDownloading ? "Pause download" : "Resume download"
+                    help: isDownloading ? "暂停下载" : "继续下载"
                 ) {
                     if isDownloading {
                         controller.pauseLocalModelDownload(identifier: card.modelIdentifier)
@@ -791,29 +791,29 @@ struct AITab: View {
                 if isCustom {
                     // For a custom card, "stop" is the same as removing it — the
                     // user added it, so there's no built-in card to fall back to.
-                    iconButton(systemName: "trash", tint: .red, help: "Remove custom model") {
+                    iconButton(systemName: "trash", tint: .red, help: "移除自定义模型") {
                         controller.removeCustomLocalModel(identifier: card.modelIdentifier)
                     }
                 } else {
-                    iconButton(systemName: "xmark", tint: .red, help: "Stop and remove partial download") {
+                    iconButton(systemName: "xmark", tint: .red, help: "停止并删除没下完的文件") {
                         controller.stopLocalModelDownload(identifier: card.modelIdentifier)
                     }
                 }
             } else if isInstalled {
-                iconButton(systemName: "trash", tint: .red, help: isCustom ? "Remove custom model" : "Delete downloaded model") {
+                iconButton(systemName: "trash", tint: .red, help: isCustom ? "移除自定义模型" : "删除已下载的模型") {
                     modelToDeleteIdentifier = card.modelIdentifier
                     modelToDeleteName = card.title
                     modelToDeleteIsCustom = isCustom
                     showDeleteModelConfirm = true
                 }
             } else {
-                iconButton(systemName: "arrow.down", tint: accent, help: "Download model") {
+                iconButton(systemName: "arrow.down", tint: accent, help: "下载模型") {
                     controller.startLocalModelDownload(identifier: card.modelIdentifier)
                 }
                 if isCustom {
                     // A custom card that never installed (e.g. the id didn't resolve
                     // on Hugging Face) can be removed outright — no confirm needed.
-                    iconButton(systemName: "trash", tint: .red, help: "Remove custom model") {
+                    iconButton(systemName: "trash", tint: .red, help: "移除自定义模型") {
                         controller.removeCustomLocalModel(identifier: card.modelIdentifier)
                     }
                 }
@@ -863,7 +863,7 @@ struct AITab: View {
                 if isDownloading, let progress = controller.setupProgressValue {
                     Text("\(max(0, min(100, Int((progress * 100).rounded()))))%")
                 } else if !isDownloading {
-                    Text("paused")
+                    Text("已暂停")
                 }
             }
             .font(.ac(10))
@@ -876,8 +876,8 @@ struct AITab: View {
     private var orKeySection: some View {
         VStack(alignment: .leading, spacing: 10) {
             Divider().opacity(0.3)
-            sectionLabel("api key")
-            Text("paste a DeepSeek key (sk-…) or an OpenRouter key (sk-or-…).")
+            sectionLabel("API key")
+            Text("粘贴 DeepSeek 的 key（sk-…）或 OpenRouter 的 key（sk-or-…）。")
                 .font(.acCaption)
                 .foregroundStyle(.secondary)
                 .padding(.top, -10)
@@ -896,13 +896,13 @@ struct AITab: View {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(alignment: .center, spacing: 8) {
                     ProgressView().controlSize(.small)
-                    Text(controller.runtimeUpdateMessage ?? "Updating local runtime…")
+                    Text(controller.runtimeUpdateMessage ?? "正在更新本机运行环境…")
                         .font(.ac(11))
                         .foregroundStyle(Color.acTextPrimary.opacity(0.8))
                         .lineLimit(1)
                         .truncationMode(.middle)
                 }
-                Text("AC keeps running on the current runtime until this finishes. No restart needed.")
+                Text("更新完之前 AC 继续用现在的版本，不用重启。")
                     .font(.acCaption)
                     .foregroundStyle(Color.acTextPrimary.opacity(0.6))
                     .fixedSize(horizontal: false, vertical: true)
@@ -916,7 +916,7 @@ struct AITab: View {
                         .font(.system(size: 11, weight: .semibold))
                         .foregroundStyle(accent)
                     Text(
-                        "A newer local runtime is available. Updating can improve model support and fix models that returned unusable output."
+                        "本机运行环境有新版本，更新后能支持更多模型。"
                     )
                     .font(.ac(11))
                     .foregroundStyle(Color.acTextPrimary.opacity(0.8))
@@ -924,7 +924,7 @@ struct AITab: View {
                 }
                 HStack {
                     Spacer()
-                    Button("Update runtime") {
+                    Button("更新运行环境") {
                         controller.updateRuntime()
                     }
                     .buttonStyle(ACPrimaryButton())
@@ -953,7 +953,7 @@ struct AITab: View {
             || controller.localModelStorageError != nil {
             VStack(alignment: .leading, spacing: 10) {
                 Divider().opacity(0.3)
-                sectionLabel("local model status")
+                sectionLabel("本机模型状态")
 
                 if let err = controller.setupErrorMessage {
                     localSetupErrorBanner(err)
@@ -979,20 +979,20 @@ struct AITab: View {
     private var downloadStatusText: String {
         if let downloaded = controller.setupDownloadedBytes,
            let total = controller.setupTotalBytes, total > 0 {
-            return "\(formatBytes(downloaded)) of \(formatBytes(total))"
+            return "\(formatBytes(downloaded)) / \(formatBytes(total))"
         }
         if let downloaded = controller.setupDownloadedBytes, downloaded > 0 {
-            return "Downloaded \(formatBytes(downloaded))…"
+            return "已下载 \(formatBytes(downloaded))…"
         }
-        return controller.setupProgressMessage ?? "Downloading model…"
+        return controller.setupProgressMessage ?? "正在下载模型…"
     }
 
     private func pausedDownloadStatusText(for identifier: String) -> String {
         let downloaded = controller.localModelDownloadedBytes(identifier)
         if downloaded > 0 {
-            return "\(formatBytes(downloaded)) downloaded"
+            return "已下载 \(formatBytes(downloaded))"
         }
-        return "Download paused"
+        return "下载已暂停"
     }
 
     private func formatBytes(_ bytes: Int64) -> String {
@@ -1013,7 +1013,7 @@ struct AITab: View {
             }
             HStack {
                 Spacer()
-                Button("Try again") {
+                Button("重试") {
                     controller.setupErrorMessage = nil
                     controller.installRuntime(
                         modelIdentifier: controller.pendingLocalModelChange?.modelIdentifier
@@ -1074,7 +1074,7 @@ struct AITab: View {
                             .foregroundStyle(Color.secondary.opacity(0.6))
                     }
                     .buttonStyle(.plain)
-                    .help("Rename this model")
+                    .help("重命名这个模型")
                     .popover(
                         isPresented: Binding(
                             get: { modelToRenameIdentifier == model.id },
@@ -1085,7 +1085,7 @@ struct AITab: View {
                         renamePopover(for: model.id)
                     }
                     if isSelected {
-                        localStatusBadge("active", tint: accent)
+                        localStatusBadge("使用中", tint: accent)
                     }
                 }
                 Text(onlineCustomModelSummary(model))
@@ -1097,7 +1097,7 @@ struct AITab: View {
 
             Spacer(minLength: 8)
 
-            iconButton(systemName: "trash", tint: .red, help: "Remove custom model") {
+            iconButton(systemName: "trash", tint: .red, help: "移除自定义模型") {
                 controller.removeCustomOnlineModel(id: model.id)
             }
         }
@@ -1131,33 +1131,33 @@ struct AITab: View {
         CustomModelAddCard(
             isExpanded: $controller.addOnlineModelExpanded,
             name: $controller.onlineModelDraftName,
-            namePlaceholder: "Name (e.g. Fast pair)",
+            namePlaceholder: "名字（例如 快速组合）",
             hasDraft: onlineDraftHasContent,
             error: controller.addOnlineModelError,
             isWorking: controller.validatingOnlineModel,
             canAdd: !controller.onlineModelDraftText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
                 && !controller.onlineModelDraftImage.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-            addTitle: "Add",
+            addTitle: "添加",
             accent: accent,
             onAdd: { saveOnlineCustomModel() },
             onClear: { withAnimation(.acSnap) { controller.resetOnlineModelDraft() } }
         ) {
             VStack(alignment: .leading, spacing: 10) {
                 VStack(alignment: .leading, spacing: 5) {
-                    customModelFieldLabel("text model")
-                    TextField("e.g. openai/gpt-5.4-nano", text: $controller.onlineModelDraftText)
+                    customModelFieldLabel("文字模型")
+                    TextField("例如 openai/gpt-5.4-nano", text: $controller.onlineModelDraftText)
                         .textFieldStyle(.roundedBorder)
                         .font(.system(size: 11, design: .monospaced))
                         .onSubmit { saveOnlineCustomModel() }
                 }
                 VStack(alignment: .leading, spacing: 5) {
-                    customModelFieldLabel("image / vision model")
-                    TextField("e.g. google/gemma-4-31b-it", text: $controller.onlineModelDraftImage)
+                    customModelFieldLabel("看图模型")
+                    TextField("例如 google/gemma-4-31b-it", text: $controller.onlineModelDraftImage)
                         .textFieldStyle(.roundedBorder)
                         .font(.system(size: 11, design: .monospaced))
                         .onSubmit { saveOnlineCustomModel() }
                 }
-                Text("Paste OpenRouter model IDs in provider/model-name format. AC checks both exist and that the vision model accepts images before adding the card.")
+                Text("按“服务商/模型名”的格式粘贴 OpenRouter 模型 ID。AC 会先检查模型存在、看图模型能收图片，再添加。")
                     .font(.ac(10))
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -1198,16 +1198,16 @@ struct AITab: View {
             HStack(spacing: 8) {
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 4) {
-                        Text("Zero Data Retention")
+                        Text("不保留数据")
                             .font(.ac(12, weight: .medium))
                             .foregroundStyle(Color.acTextPrimary)
-                        Text("(recommended)")
+                        Text("（推荐）")
                             .font(.acCaption)
                             .foregroundStyle(.secondary)
                     }
                     Text(zdrEnabled
-                         ? "Routes only to providers that don't log or retain your prompts."
-                         : "Off — providers may log prompts. Use only if a model you need isn't on a ZDR endpoint.")
+                         ? "只用不记录、不保留你内容的服务商。"
+                         : "已关闭，服务商可能会记录内容。只有你要的模型不支持时才关。")
                         .font(.acCaption)
                         .foregroundStyle(.secondary)
                 }
@@ -1236,20 +1236,20 @@ struct AITab: View {
                 .buttonStyle(.plain)
             }
             if showZDRInfo {
-                Text("ZDR (Zero Data Retention) tells OpenRouter to route your requests only to upstream providers contractually bound to not log or retain prompts and responses. This is AC's default for privacy. A handful of less common models are only available on non-ZDR providers — turn this off in that case.")
+                Text("打开后，OpenRouter 只把请求发给签约承诺不记录、不保留内容的服务商。默认打开。少数模型没有这类服务商，要用它们时才关。")
                     .font(.acCaption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .alert("Turn off Zero Data Retention?", isPresented: $showZDRDisableConfirm) {
-            Button("Turn off", role: .destructive) {
+        .alert("关闭“不保留数据”？", isPresented: $showZDRDisableConfirm) {
+            Button("关闭", role: .destructive) {
                 zdrEnabled = false
                 OnlineProviderRouting.setZDREnforced(false)
             }
-            Button("Keep on", role: .cancel) { }
+            Button("保持打开", role: .cancel) { }
         } message: {
-            Text("Without ZDR, upstream providers chosen by OpenRouter may log your prompts and screenshots. AC's defaults work great with ZDR on — only disable this if you've picked an advanced model that isn't offered on a ZDR endpoint.")
+            Text("关闭后，OpenRouter 选的服务商可能会记录你的内容和截图。只有你选的模型不支持时才需要关。")
         }
     }
 
@@ -1258,7 +1258,7 @@ struct AITab: View {
     private func tierModelSummary(for tier: AITier) -> String {
         let text = AppController.shortModelName(for: tier.byokModelIdentifierText)
         let image = AppController.shortModelName(for: tier.byokModelIdentifierImage)
-        return text == image ? "Models: \(text)" : "Models: \(text) · \(image)"
+        return text == image ? "模型：\(text)" : "模型：\(text) · \(image)"
     }
 
     private func sectionLabel(_ text: String) -> some View {

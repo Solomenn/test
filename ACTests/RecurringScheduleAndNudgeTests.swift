@@ -88,7 +88,7 @@ struct RecurringScheduleTests {
     @Test
     func scheduleDescriptionFormatsCorrectly() {
         let daily = RecurringSchedule(hour: 9, minute: 5)
-        #expect(daily.scheduleDescription() == "every day at 09:05")
+        #expect(daily.scheduleDescription() == "每天 09:05")
 
         let weekdaySchedule = RecurringSchedule(hour: 21, minute: 0, weekdays: [2, 3, 4, 5, 6])
         let desc = weekdaySchedule.scheduleDescription()

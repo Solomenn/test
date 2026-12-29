@@ -49,7 +49,7 @@ struct CompactHeaderView: View {
                 Button {
                     onBackToChat()
                 } label: {
-                    Text("← back")
+                    Text("← 返回")
                         .font(.ac(12, weight: .semibold))
                         .foregroundStyle(accent)
                         .padding(.horizontal, 8)
@@ -61,7 +61,7 @@ struct CompactHeaderView: View {
                         )
                 }
                 .buttonStyle(.plain)
-                .help("Back to chat")
+                .help("返回聊天")
             } else {
                 Button {
                     onShowSettings()
@@ -71,7 +71,7 @@ struct CompactHeaderView: View {
                         .foregroundStyle(Color.secondary.opacity(0.75))
                 }
                 .buttonStyle(.plain)
-                .help("Settings (⌘,)")
+                .help("设置 (⌘,)")
             }
 
             Button {
@@ -84,7 +84,7 @@ struct CompactHeaderView: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .help("Close (Esc)")
+            .help("关闭 (Esc)")
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
@@ -105,11 +105,11 @@ struct CompactHeaderView: View {
                 }
             }
             Divider()
-            Button("Create new partner…") {
+            Button("新建伙伴…") {
                 NotificationCenter.default.post(name: .acOpenPartnerCreator, object: nil)
             }
             if controller.state.character.origin == .custom {
-                Button("Edit \(controller.state.character.displayName)…") {
+                Button("编辑 \(controller.state.character.displayName)…") {
                     NotificationCenter.default.post(name: .acOpenPartnerCreator, object: controller.state.character)
                 }
             }
@@ -118,7 +118,7 @@ struct CompactHeaderView: View {
         }
         .buttonStyle(.plain)
         .menuIndicator(.hidden)
-        .help("Switch or edit partner")
+        .help("切换或编辑伙伴")
     }
 
     /// Built-in picks + the user's custom partners, with a previously-selected
@@ -188,9 +188,9 @@ struct CompactHeaderView: View {
     private var statusTitle: String {
         switch controller.state.setupStatus {
         case .ready:
-            return controller.state.isPaused ? "on break" : "with you"
+            return controller.state.isPaused ? "休息中" : "陪着你"
         case .needsPermissions, .needsRuntime, .blocked, .checking, .installing, .failed:
-            return "Needs setup"
+            return "需要设置"
         }
     }
 
@@ -200,22 +200,22 @@ struct CompactHeaderView: View {
             // Model name lives in the footer status line; the header subtitle is
             // identity-only so the two don't repeat the same thing.
             if controller.state.isPaused {
-                return "Monitoring is paused"
+                return "已暂停"
             }
             let profile = controller.state.activeProfile.name
             return profile == FocusProfile.defaultDisplayName ? nil : profile
         case .checking:
-            return "Checking system setup…"
+            return "正在检查系统设置…"
         case .needsPermissions:
-            return "Grant screen recording permission"
+            return "请打开录屏权限"
         case .needsRuntime:
-            return "Download a model to begin monitoring"
+            return "下载模型后开始"
         case .blocked:
-            return "Setup is blocked — check Settings"
+            return "设置被卡住了，请查看设置"
         case .installing:
-            return "Installing runtime…"
+            return "正在安装运行环境…"
         case .failed:
-            return "Setup failed — try again in Settings"
+            return "设置失败，请到设置里重试"
         }
     }
 }

@@ -245,8 +245,8 @@ extension ACCharacter {
         id: "mochi",
         origin: .builtIn,
         displayName: "Mochi",
-        tagline: "Your cozy focus buddy",
-        moodLabel: "warm",
+        tagline: "温暖的专注伙伴",
+        moodLabel: "温暖",
         tone: .warm,
         portrait: .asset(prefix: "cat_mochi"),
         accentSeed: ACColorSeed(0.91, 0.66, 0.35),
@@ -264,8 +264,8 @@ extension ACCharacter {
         id: "misty",
         origin: .builtIn,
         displayName: "Misty",
-        tagline: "Your attentive focus companion",
-        moodLabel: "thoughtful",
+        tagline: "细心的专注伙伴",
+        moodLabel: "体贴",
         tone: .thoughtful,
         portrait: .asset(prefix: "cat_misty"),
         accentSeed: ACColorSeed(0.48, 0.58, 0.72),
@@ -283,8 +283,8 @@ extension ACCharacter {
         id: "onyx",
         origin: .builtIn,
         displayName: "Onyx",
-        tagline: "Your no-nonsense co-pilot",
-        moodLabel: "sharp",
+        tagline: "不绕弯的副驾驶",
+        moodLabel: "直接",
         tone: .sharp,
         portrait: .asset(prefix: "cat_onyx"),
         accentSeed: ACColorSeed(0.80, 0.60, 0.22),
@@ -304,9 +304,9 @@ extension ACCharacter {
     static let orb = ACCharacter(
         id: "orb",
         origin: .builtIn,
-        displayName: "Orb",
-        tagline: "A calm, minimal presence",
-        moodLabel: "minimal",
+        displayName: "悬浮球",
+        tagline: "安静、简单的陪伴",
+        moodLabel: "简单",
         tone: .thoughtful,
         portrait: .procedural(.orb),
         accentSeed: ACColorSeed(0.55, 0.60, 0.82),
@@ -341,8 +341,8 @@ extension ACCharacter {
             id: id,
             origin: .custom,
             displayName: name,
-            tagline: "Your accountability partner",
-            moodLabel: tone.rawValue,
+            tagline: "你的监督伙伴",
+            moodLabel: ["warm": "温暖", "thoughtful": "平和", "sharp": "直接"][tone.rawValue] ?? tone.rawValue,
             tone: tone,
             portrait: .files(directory: directory),
             accentSeed: accentSeed,
@@ -381,9 +381,9 @@ extension ACCharacter: Codable {
 
         id = rawID
         origin = try container.decodeIfPresent(Origin.self, forKey: .origin) ?? .custom
-        displayName = try container.decodeIfPresent(String.self, forKey: .displayName) ?? "Companion"
+        displayName = try container.decodeIfPresent(String.self, forKey: .displayName) ?? "伙伴"
         tagline = try container.decodeIfPresent(String.self, forKey: .tagline) ?? ""
-        moodLabel = try container.decodeIfPresent(String.self, forKey: .moodLabel) ?? "custom"
+        moodLabel = try container.decodeIfPresent(String.self, forKey: .moodLabel) ?? "自定义"
         tone = try container.decodeIfPresent(ACCharacterTone.self, forKey: .tone) ?? .warm
         portrait = try container.decodeIfPresent(ACPortraitSource.self, forKey: .portrait)
             ?? .procedural(.orb)

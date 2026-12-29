@@ -26,8 +26,17 @@ sudo security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keyc
 echo "127.0.0.1 api.deepseek.com" | sudo tee -a /etc/hosts; sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder
 sudo python3 ci/mock.py "$S/requests.jsonl" $T/c.pem $T/k.pem > "$S/mock.txt" 2>&1 &
 sleep 2; curl -s https://api.deepseek.com/user/balance
-# 填 key，跳过第一次的引导
-security add-generic-password -A -U -s dev.accountycat.credentials -a openrouter_api_key -w sk-test0123456789
+# 先看第一次打开的引导页（还没有 key）
+/Applications/AC.app/Contents/MacOS/AC > "$S/ac-first.txt" 2>&1 &
+sleep 8
+osa() { osascript -e "$1" & local P=$!; ( sleep 20; kill $P ) 2>/dev/null & wait $P; }
+shot 0-first; pkill -x AC; sleep 1
+# 新建一个知道密码的钥匙串放测试 key，并允许 AC 直接读，不弹窗
+security create-keychain -p t test.kc; security unlock-keychain -p t test.kc; security set-keychain-settings test.kc
+security list-keychains -d user -s test.kc $(security list-keychains -d user | xargs); security default-keychain -s test.kc
+security add-generic-password -A -U -s dev.accountycat.credentials -a openrouter_api_key -w sk-test0123456789 test.kc
+H=$(codesign -dvvv /Applications/AC.app 2>&1 | sed -n 's/^CDHash=//p')
+security set-generic-password-partition-list -S "apple-tool:,apple:,cdhash:$H" -s dev.accountycat.credentials -a openrouter_api_key -k t test.kc
 defaults write dev.accountycat.AC acOnboardingWizardCompleted -bool true
 defaults write dev.accountycat.AC acOnboardingWizardEverCompleted -bool true
 mkdir -p "$HOME/Library/Application Support/AC"
@@ -41,9 +50,10 @@ sleep 8; shot 1-edge
 sleep 8
 osa() { osascript -e "$1" & local P=$!; ( sleep 20; kill $P ) 2>/dev/null & wait $P; }
 osa 'tell application "Microsoft Edge" to activate'
-for i in 1 2 3 4 5 6; do sleep 15; shot 2-watch-$i; done
+for i in 1 2 3 4 5 6 7; do sleep 13; shot 2-watch-$i; done
 osa 'tell application "System Events" to tell process "AC" to click menu bar item 1 of menu bar 2' || osa 'tell application "System Events" to tell process "AC" to click menu bar item 1 of menu bar 1'
 sleep 3; shot 3-panel
+osa 'tell application "System Events" to keystroke "," using command down'; sleep 3; shot 4-settings
 osa 'tell application "System Events" to tell process "AC" to get {role, description, name} of entire contents of window 1' > "$S/ui.txt" 2>&1
 ls -R "$HOME/Library/Application Support/AC" | head -60 > "$S/files.txt"
 cp "$HOME/Library/Application Support/AC/state.json" "$S/state.txt"

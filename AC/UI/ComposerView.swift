@@ -15,7 +15,7 @@ struct ComposerView: View {
     var body: some View {
         HStack(spacing: 8) {
             // Pill input
-            TextField("tell \(controller.state.character.displayName.lowercased()) what you're working on…", text: $controller.composerDraft, axis: .vertical)
+            TextField("告诉 \(controller.state.character.displayName.lowercased()) 你在做什么…", text: $controller.composerDraft, axis: .vertical)
                 .font(.ac(13))
                 .lineLimit(1...4)
                 .textFieldStyle(.plain)

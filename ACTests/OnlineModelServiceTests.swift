@@ -371,7 +371,7 @@ struct OnlineModelServiceTests {
         )
         #expect(error.isBillingOrCreditFailure)
         #expect(!OnlineModelService.isRetryable(error: error))
-        #expect(error.localizedDescription.contains("Top up DeepSeek"))
+        #expect(error.localizedDescription.contains("给 DeepSeek 充值"))
     }
 
     @Test

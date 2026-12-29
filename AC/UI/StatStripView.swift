@@ -15,7 +15,7 @@ struct StatStripView: View {
         HStack(spacing: 0) {
             statColumn(
                 value: focusedTodayText,
-                label: "focused today"
+                label: "今天专注"
             )
 
             Divider()
@@ -24,7 +24,7 @@ struct StatStripView: View {
 
             statColumn(
                 value: pctOfDayText,
-                label: "% on-task"
+                label: "% 在做事"
             )
 
             Divider()
@@ -74,13 +74,13 @@ struct StatStripView: View {
                 Text("\(stats.streakDays)")
                     .font(.system(size: 19, weight: .semibold, design: .monospaced))
                     .foregroundStyle(accent)
-                Text("days")
+                Text("天")
                     .font(.ac(10, weight: .medium))
                     .foregroundStyle(.secondary)
                     .padding(.leading, 2)
             }
 
-            Text("current streak")
+            Text("连续天数")
                 .font(.ac(10))
                 .foregroundStyle(.secondary)
         }

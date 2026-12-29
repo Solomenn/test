@@ -128,7 +128,7 @@ struct ProfileManagementTests {
         #expect(message.interruptionPolicy == .deferred)
         #expect(message.isUnread)
         #expect(message.style == .profileEvent)
-        #expect(message.text.contains("Switching to your Coding profile"))
+        #expect(message.text.contains("切换到“Coding”模式"))
         #expect(message.text.contains("Deep repo work"))
         #expect(controller.chatMessages.last == message)
         #expect(controller.hasUnreadChatMessages)
@@ -168,7 +168,7 @@ struct ProfileManagementTests {
         #expect(message.interruptionPolicy == .deferred)
         #expect(message.isUnread)
         #expect(message.style == .profileEvent)
-        #expect(message.text.contains("Everyday"))
+        #expect(message.text.contains("日常"))
         #expect(controller.hasUnreadChatMessages)
     }
 

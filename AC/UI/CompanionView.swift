@@ -99,7 +99,7 @@ struct CompanionView: View {
                 Button {
                     controller.togglePause()
                 } label: {
-                    Label(controller.state.isPaused ? "Resume Monitoring" : "Pause Monitoring",
+                    Label(controller.state.isPaused ? "继续看着我" : "暂停",
                           systemImage: controller.state.isPaused ? "play.fill" : "pause.fill")
                 }
 
@@ -108,7 +108,7 @@ struct CompanionView: View {
                 Button {
                     controller.updateDisplayMode(.menuBar)
                 } label: {
-                    Label("Hide AC", systemImage: "menubar.rectangle")
+                    Label("隐藏 AC", systemImage: "menubar.rectangle")
                 }
 
                 Divider()
@@ -116,7 +116,7 @@ struct CompanionView: View {
                 Button {
                     NSApp.terminate(nil)
                 } label: {
-                    Label("Quit AccountyCat", systemImage: "xmark.circle")
+                    Label("退出 AccountyCat", systemImage: "xmark.circle")
                 }
             }
             // Edge-peek: clip to the visible half ONLY when snapped to a border.
@@ -233,7 +233,7 @@ struct CompanionView: View {
 /// Shown for ~4 seconds on first launch, then never again.
 private struct OrbTooltip: View {
     var body: some View {
-        Text("Drag me  ·  tap to open")
+        Text("可以拖动 · 点击打开")
             .font(.ac(11, weight: .medium))
             .foregroundStyle(Color.acTextPrimary.opacity(0.85))
             .padding(.horizontal, 11)

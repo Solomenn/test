@@ -421,7 +421,7 @@ enum RuntimeSetupService {
                 "-hf", modelIdentifier,
                 "-p", "Reply with OK.",
                 "-n", "8",
-                "--reasoning", "off",
+                "--reasoning", "关闭",
                 "--temp", "0.1",
                 "--ctx-size", "1024",
                 "--batch-size", "128",
@@ -1022,10 +1022,10 @@ enum RuntimeSetupError: LocalizedError {
         switch self {
         case let .commandFailed(command, status, stderrTail):
             let friendly = Self.friendlyDescription(forCommand: command, status: status)
-            var message = friendly ?? "Command failed (\(status)): \(command)"
+            var message = friendly ?? "命令失败（\(status)）：\(command)"
             let trimmed = stderrTail.trimmingCharacters(in: .whitespacesAndNewlines)
             if !trimmed.isEmpty {
-                message += "\nDetails: \(trimmed)"
+                message += "\n详情：\(trimmed)"
             }
             return message
         case let .insufficientDiskSpace(available, required):
@@ -1042,13 +1042,13 @@ enum RuntimeSetupError: LocalizedError {
     private static func friendlyDescription(forCommand command: String, status: Int32) -> String? {
         let lower = command.lowercased()
         if lower.contains("git clone") || lower.contains("git fetch") {
-            return "Couldn't download the llama.cpp runtime. Check your internet connection and try again."
+            return "llama.cpp 下载失败。检查网络后再试。"
         }
         if lower.contains("llama-cli") || lower.contains("-hf") {
-            return "The local model failed to download or warm up. This usually means the download was interrupted or Hugging Face is unreachable."
+            return "本机模型下载或加载失败，通常是下载中断或连不上 Hugging Face。"
         }
         if lower.contains("cmake") {
-            return "Building the llama.cpp runtime failed."
+            return "llama.cpp 编译失败。"
         }
         return nil
     }

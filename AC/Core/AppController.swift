@@ -73,7 +73,7 @@ final class AppController: ObservableObject {
     /// SettingsView mounts a beat after the notification fires (a plain notification
     /// would be missed by the not-yet-subscribed view).
     @Published var pendingSettingsTab: SettingsTab?
-    @Published var activityStatusText = "Checking permissions and local runtime."
+    @Published var activityStatusText = "正在检查权限和运行环境。"
     @Published var chatMessages: [ChatMessage]
     @Published var sendingChatMessage = false
     @Published var resolvingChatActions = false
@@ -562,16 +562,16 @@ final class AppController: ObservableObject {
 
     func importAppMonitoringSelectionsFromPanel() {
         let panel = NSOpenPanel()
-        panel.title = "Choose apps for AccountyCat scope"
+        panel.title = "选择软件"
         switch state.appMonitoringScopeMode {
         case .allowlist:
-            panel.message = "Pick the apps AC should monitor. Everything else is left alone."
+            panel.message = "选择 AC 要看的软件，其他的不管。"
         case .blocklist:
-            panel.message = "Pick the apps AC should skip. It keeps watching everything else."
+            panel.message = "选择 AC 要跳过的软件，其他的照看。"
         case .disabled:
-            panel.message = "Pick apps from Applications to scope AC's monitoring."
+            panel.message = "从“应用程序”里选择软件。"
         }
-        panel.prompt = "Add Apps"
+        panel.prompt = "添加软件"
         panel.directoryURL = URL(fileURLWithPath: "/Applications", isDirectory: true)
         panel.canChooseFiles = true
         panel.canChooseDirectories = false
@@ -780,7 +780,7 @@ final class AppController: ObservableObject {
             consecutiveCustomCharacterParseFailures += 1
             if consecutiveCustomCharacterParseFailures >= 3 {
                 characterParseProblemNotice =
-                    "\(state.character.displayName) seems to be confusing the model. Try simplifying this partner's description in Settings → Look."
+                    "\(state.character.displayName) 的描述好像让模型糊涂了。到“设置”里把这个伙伴的描述写简单些。"
             }
         }
     }
@@ -1259,13 +1259,13 @@ final class AppController: ObservableObject {
     }
 
     func exportAgentDebugBundle() {
-        agentDebugBundleStatus = "Exporting agent debug bundle..."
+        agentDebugBundleStatus = "正在导出调试包…"
         let snapshot = state
         Task { @MainActor [weak self] in
             do {
                 let result = try await ACDebugBundleService(telemetryStore: self?.telemetryStore ?? .shared)
                     .export(state: snapshot)
-                self?.agentDebugBundleStatus = "Exported \(result.bundleURL.lastPathComponent)"
+                self?.agentDebugBundleStatus = "已导出 \(result.bundleURL.lastPathComponent)"
                 NSWorkspace.shared.open(result.bundleURL)
                 await ActivityLogService.shared.append(
                     level: .standard,

@@ -89,10 +89,10 @@ struct CharacterCreatorView: View {
 
     private var titleBlock: some View {
         VStack(spacing: 4) {
-            Text(editing == nil ? "Create your partner" : "Edit partner")
+            Text(editing == nil ? "新建伙伴" : "编辑伙伴")
                 .font(.ac(18, weight: .semibold))
                 .foregroundStyle(Color.acTextPrimary)
-            Text("Who keeps you accountable — and how they talk.")
+            Text("谁来监督你，用什么口气说话。")
                 .font(.acCaption)
                 .foregroundStyle(.secondary)
         }
@@ -123,23 +123,23 @@ struct CharacterCreatorView: View {
                         .disabled(draft.removeBackground)
                         .opacity(draft.removeBackground ? 0.4 : 1)
                     Image(systemName: "plus.magnifyingglass").foregroundStyle(.secondary).font(.system(size: 11))
-                    Button("Change") { pickImage(for: selectedExpression) }
+                    Button("更换") { pickImage(for: selectedExpression) }
                         .buttonStyle(.plain)
                         .font(.ac(11, weight: .medium))
                         .foregroundStyle(accent)
                     if selectedExpression != .neutral {
-                        Button("Remove") { removePose(selectedExpression) }
+                        Button("移除") { removePose(selectedExpression) }
                             .buttonStyle(.plain)
                             .font(.ac(11, weight: .medium))
                             .foregroundStyle(.red.opacity(0.85))
-                            .help("Remove this pose — AC will use the main portrait")
+                            .help("移除这个表情，改用主头像")
                     }
                 }
 
                 // Background removal lives right under the image so it's the
                 // first thing reachable when a photo arrives with a background.
                 Toggle(isOn: $draft.removeBackground) {
-                    Text("Remove background")
+                    Text("去掉背景")
                         .font(.ac(11, weight: .medium))
                         .foregroundStyle(Color.acTextPrimary)
                 }
@@ -149,10 +149,10 @@ struct CharacterCreatorView: View {
                 .fixedSize()
 
                 Text(draft.removeBackground
-                    ? "On-device — AC will isolate the subject for you."
+                    ? "在本机处理，自动抠出人物。"
                     : selectedExpression == .neutral
-                        ? "drag to reframe — keep the face in the circle"
-                        : "optional pose — skip it and AC uses the main portrait")
+                        ? "拖动调整，让脸在圆圈里"
+                        : "可不填，不填就用主头像")
                     .font(.ac(10))
                     .foregroundStyle(.secondary)
             }
@@ -204,13 +204,13 @@ struct CharacterCreatorView: View {
             .frame(width: 48)
         }
         .buttonStyle(.plain)
-        .help(expression == .neutral ? "Main portrait" : "\(expression.displayName) pose")
+        .help(expression == .neutral ? "主头像" : "\(expression.displayName) pose")
     }
 
     // MARK: - Name
 
     private var nameField: some View {
-        TextField("", text: $draft.name, prompt: Text("Name — e.g. Coach, Future You, Grandma").foregroundStyle(.secondary))
+        TextField("", text: $draft.name, prompt: Text("名字，例如 教练、未来的你、奶奶").foregroundStyle(.secondary))
             .textFieldStyle(.plain)
             .font(.ac(17, weight: .semibold))
             .multilineTextAlignment(.center)
@@ -225,7 +225,7 @@ struct CharacterCreatorView: View {
     private var descriptionField: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .firstTextBaseline) {
-                fieldLabel("How they talk")
+                fieldLabel("怎么说话")
                 Spacer()
                 Text("\(draft.description.count)/\(maxDescription)")
                     .font(.ac(9, weight: .medium))
@@ -236,7 +236,7 @@ struct CharacterCreatorView: View {
             }
             ZStack(alignment: .topLeading) {
                 if draft.description.isEmpty {
-                    Text("e.g. My older, wiser self. Calm and patient, drops the occasional bit of hard-earned wisdom — never preachy.")
+                    Text("例如：更年长、更有智慧的我。平静耐心，偶尔说一句过来人的话，从不说教。")
                         .font(.ac(12))
                         .foregroundStyle(.secondary)
                         .padding(.horizontal, 10)
@@ -256,10 +256,10 @@ struct CharacterCreatorView: View {
             }
             .background(RoundedRectangle(cornerRadius: ACRadius.sm).fill(Color.acSurfaceInset))
             .overlay(RoundedRectangle(cornerRadius: ACRadius.sm).stroke(Color.acHairline, lineWidth: 1))
-            Text("Shapes how AC *sounds* — never what it does.")
+            Text("只影响 AC 的*口气*，不影响它做什么。")
                 .font(.ac(10))
                 .foregroundStyle(.secondary)
-            Text("Tip: a line or two is plenty. You can show how they'd react — e.g. \u{201C}if I slack off, say: hey, back to it.\u{201D} Optional, but it helps.")
+            Text("写一两句就够。可以写它会怎么说，例如：\u{201C}我偷懒时，说：嘿，回去做事。\u{201D}可不填。")
                 .font(.ac(10))
                 .foregroundStyle(Color.acTextPrimary.opacity(0.4))
                 .fixedSize(horizontal: false, vertical: true)
@@ -271,16 +271,16 @@ struct CharacterCreatorView: View {
     private var feelRow: some View {
         VStack(alignment: .leading, spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
-                segmented(title: "Tone", options: ACCharacterTone.allCases, selection: $draft.tone, fill: true) { toneLabel($0) }
+                segmented(title: "口气", options: ACCharacterTone.allCases, selection: $draft.tone, fill: true) { toneLabel($0) }
                 Text(toneHint(draft.tone))
                     .font(.ac(10))
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             HStack(alignment: .bottom, spacing: 16) {
-                segmented(title: "Voice", options: ACExpressiveness.allCases, selection: $draft.expressiveness, fill: true) { expressivenessLabel($0) }
+                segmented(title: "个性", options: ACExpressiveness.allCases, selection: $draft.expressiveness, fill: true) { expressivenessLabel($0) }
                 VStack(alignment: .leading, spacing: 4) {
-                    fieldLabel("Accent")
+                    fieldLabel("主题色")
                     ColorPicker("", selection: $draft.accent, supportsOpacity: false)
                         .labelsHidden()
                         .frame(width: 28, height: 22)
@@ -295,9 +295,9 @@ struct CharacterCreatorView: View {
 
     private func toneHint(_ tone: ACCharacterTone) -> String {
         switch tone {
-        case .warm: return "Tone — the register they speak in. Warm: encouraging, friendly, in your corner."
-        case .thoughtful: return "Tone — the register they speak in. Calm: measured, attentive, unhurried."
-        case .sharp: return "Tone — the register they speak in. Sharp: direct, dry, cuts to it."
+        case .warm: return "口气。温暖：鼓励、友好，站在你这边。"
+        case .thoughtful: return "口气。平和：沉稳、细心，不着急。"
+        case .sharp: return "口气。直接：干脆、不绕弯。"
         }
     }
 
@@ -305,7 +305,7 @@ struct CharacterCreatorView: View {
 
     private var animationsSection: some View {
         Toggle(isOn: $draft.animationsEnabled) {
-            labeledRow("Animations", "Gentle mood cues on your single image — a sway, a sleepy dim, drifting z's.")
+            labeledRow("动画", "给头像加一点动作：轻轻晃、犯困变暗、飘出 z。")
         }
         .toggleStyle(.switch)
         .controlSize(.small)
@@ -319,7 +319,7 @@ struct CharacterCreatorView: View {
         VStack(spacing: 0) {
             Divider().opacity(0.4)
             HStack(spacing: 12) {
-                Button("Cancel") {
+                Button("取消") {
                     if editing == nil { clearDraft() }
                     close()
                 }
@@ -331,7 +331,7 @@ struct CharacterCreatorView: View {
                 } label: {
                     HStack(spacing: 6) {
                         if isSaving { ProgressView().controlSize(.small) }
-                        Text(isSaving ? "Saving…" : (editing == nil ? "Create partner" : "Save changes"))
+                        Text(isSaving ? "正在保存…" : (editing == nil ? "新建伙伴" : "保存修改"))
                             .font(.ac(13, weight: .semibold))
                     }
                     .padding(.horizontal, 18)
@@ -396,23 +396,23 @@ struct CharacterCreatorView: View {
 
     private func toneLabel(_ tone: ACCharacterTone) -> String {
         switch tone {
-        case .warm: return "warm"
-        case .thoughtful: return "calm"
-        case .sharp: return "sharp"
+        case .warm: return "温暖"
+        case .thoughtful: return "平和"
+        case .sharp: return "直接"
         }
     }
 
     private func expressivenessLabel(_ e: ACExpressiveness) -> String {
         switch e {
-        case .balanced: return "balanced"
-        case .vivid: return "vivid"
+        case .balanced: return "适中"
+        case .vivid: return "鲜明"
         }
     }
 
     private func expressivenessHint(_ e: ACExpressiveness) -> String {
         switch e {
-        case .balanced: return "Balanced — compact replies, but their voice clearly shows. Good default."
-        case .vivid: return "Vivid — they take the wheel. Full personality, even in small talk."
+        case .balanced: return "适中：回复简短，但听得出个性。"
+        case .vivid: return "鲜明：闲聊时也个性十足。"
         }
     }
 
@@ -595,7 +595,7 @@ struct CharacterCreatorView: View {
             } catch {
                 await MainActor.run {
                     isSaving = false
-                    errorText = "Couldn't save the image. Try a different one."
+                    errorText = "图片保存失败，换一张试试。"
                 }
             }
         }
@@ -732,7 +732,7 @@ private struct CropEditor: View {
                 Button(action: onPick) {
                     VStack(spacing: 8) {
                         Image(systemName: "photo.badge.plus").font(.system(size: 26)).foregroundStyle(accent.opacity(0.8))
-                        Text("drop a photo\nor click to choose")
+                        Text("拖一张照片进来\n或点击选择")
                             .font(.ac(11)).multilineTextAlignment(.center).foregroundStyle(.secondary)
                     }
                     .frame(width: viewport, height: viewport)
@@ -759,7 +759,7 @@ private struct CropEditor: View {
                         .overlay(Circle().stroke(Color.acHairline, lineWidth: 1))
                 }
                 .buttonStyle(.plain)
-                .help("Choose a different image")
+                .help("换一张图片")
                 .offset(x: 2, y: -2)
             }
         }

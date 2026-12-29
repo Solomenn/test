@@ -99,7 +99,7 @@ struct MonitoringExclusionTests {
 
         await brainService.tick()
 
-        #expect(latestStatus.contains("Overlay is open"))
+        #expect(latestStatus.contains("全屏提醒开着"))
         // The gate returns before any context read or intervention.
         #expect(contextRead == false)
         #expect(nudgeShown == false)

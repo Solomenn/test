@@ -37,29 +37,29 @@ struct OnboardingDialogView: View {
             // Step rows
             VStack(spacing: 4) {
                 SetupStepRow(
-                    title: "Screen Recording",
+                    title: "录屏",
                     state: permissionRequirements.requiresScreenRecording == false
                         ? .done
                         : (controller.state.permissions.screenRecording == .granted ? .done : .needed)
                 )
                 SetupStepRow(
-                    title: "Accessibility",
+                    title: "辅助功能",
                     state: permissionRequirements.requiresAccessibility == false
                         ? .done
                         : (controller.state.permissions.accessibility == .granted ? .done : .needed)
                 )
                 if controller.usingOnlineMonitoring {
                     SetupStepRow(
-                        title: "DeepSeek or OpenRouter API key",
+                        title: "DeepSeek 或 OpenRouter 的 API key",
                         state: controller.hasOnlineAPIKeyConfigured ? .done : .needed
                     )
                 } else {
                     SetupStepRow(
-                        title: "Build tools",
+                        title: "编译工具",
                         state: controller.setupDiagnostics.missingTools.isEmpty ? .done : .needed
                     )
                     SetupStepRow(
-                        title: "Local model",
+                        title: "本机模型",
                         state: runtimeState
                     )
                 }
@@ -97,7 +97,7 @@ struct OnboardingDialogView: View {
 
                     let percent = max(0, min(100, Int((progress * 100).rounded())))
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        Text(controller.setupProgressMessage ?? "Downloading model…")
+                        Text(controller.setupProgressMessage ?? "正在下载模型…")
                             .lineLimit(2)
                         Spacer(minLength: 6)
                         Text("\(percent)%")
@@ -111,7 +111,7 @@ struct OnboardingDialogView: View {
                     ProgressView()
                         .progressViewStyle(.linear)
 
-                    Text(controller.setupProgressMessage ?? "Downloading model…")
+                    Text(controller.setupProgressMessage ?? "正在下载模型…")
                         .font(.ac(10))
                         .foregroundStyle(Color.acTextPrimary.opacity(0.72))
                         .lineLimit(2)
@@ -121,7 +121,7 @@ struct OnboardingDialogView: View {
 
             if controller.installingRuntime {
                 Text(
-                    "The model is a few GB, so the first download can take several minutes — longer on slower connections. Thanks for your patience; it only happens once."
+                    "模型有几个 GB，第一次下载要几分钟，网慢会更久。只需要下载一次。"
                 )
                 .font(.ac(10))
                 .foregroundStyle(Color.acTextPrimary.opacity(0.55))
@@ -137,7 +137,7 @@ struct OnboardingDialogView: View {
             #if DEBUG
             HStack {
                 Spacer()
-                Button("[Dev] Reset onboarding") {
+                Button("[开发] 重新走一遍引导") {
                     controller.resetOnboardingWizard()
                 }
                 .buttonStyle(ACSecondaryButton())
@@ -169,8 +169,8 @@ struct OnboardingDialogView: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(controller.state.setupStatus == .ready
-                     ? "AccountyCat is ready"
-                     : "Pick how AC monitors")
+                     ? "AccountyCat 准备好了"
+                     : "选择 AC 怎么看着你")
                     .font(.ac(15, weight: .semibold))
                     .foregroundStyle(Color.acTextPrimary)
 
@@ -183,44 +183,44 @@ struct OnboardingDialogView: View {
                 Image(systemName: "arrow.clockwise")
             }
             .buttonStyle(ACIconButton())
-            .help("Refresh status")
+            .help("刷新状态")
         }
     }
 
     private var onlineModeTagline: String {
         AITier.byokRecommendedOverLocal
-            ? "★ Recommended — smarter, lighter"
-            : "Smarter, lighter"
+            ? "★ 推荐：更聪明、更省内存"
+            : "更聪明、更省内存"
     }
 
     // MARK: - Mode chooser
 
     private var modeChooser: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Two ways to run AC — both work great.")
+            Text("运行 AC 有两种方式。")
                 .font(.ac(11, weight: .medium))
                 .foregroundStyle(Color.acTextPrimary.opacity(0.7))
 
             HStack(alignment: .top, spacing: 8) {
                 ModeCard(
-                    title: "Online",
+                    title: "在线",
                     tagline: onlineModeTagline,
                     bullets: [
-                        "Better models understand your context more accurately",
-                        "No download — just an API key",
-                        "Low cost: roughly $1–$5/month depending on tier"
+                        "模型更好，更懂你在做什么",
+                        "不用下载，只要一个 API key",
+                        "按用量付费"
                     ],
                     isSelected: controller.usingOnlineMonitoring,
                     accent: accent,
                     onSelect: { controller.updateMonitoringInferenceBackend(.openRouter) }
                 )
                 ModeCard(
-                    title: "Local",
-                    tagline: "Fully private",
+                    title: "本机",
+                    tagline: "完全私密",
                     bullets: [
-                        "Runs on your Mac — nothing leaves it",
-                        "~4.5 GB one-time download",
-                        "No API costs, slower & smaller model"
+                        "在你的 Mac 上运行，数据不外传",
+                        "一次性下载约 4.5 GB",
+                        "没有 API 费用，模型更小更慢"
                     ],
                     isSelected: !controller.usingOnlineMonitoring,
                     accent: accent,
@@ -228,7 +228,7 @@ struct OnboardingDialogView: View {
                 )
             }
 
-            Text("You can switch any time in Settings.")
+            Text("随时可以在设置里切换。")
                 .font(.ac(10))
                 .foregroundStyle(.secondary)
         }
@@ -251,7 +251,7 @@ struct OnboardingDialogView: View {
                 Image(systemName: "lock.shield.fill")
                     .font(.system(size: 10, weight: .semibold))
                     .foregroundStyle(.secondary)
-                Text("AccountyCat is open source. With Vision off, only the active app and window title are sent. With Vision on, a screenshot is also sent — same as you'd paste into ChatGPT.")
+                Text("AccountyCat 是开源的。关闭“看截图”时，只发送当前软件名和窗口标题；打开时，还会发送一张截图。")
                     .font(.ac(10))
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -272,7 +272,7 @@ struct OnboardingDialogView: View {
             Image(systemName: "checkmark.circle.fill")
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(.green)
-            Text("Setup complete — AC is now watching.")
+            Text("设置完成，AC 开始看着你了。")
                 .font(.ac(12, weight: .medium))
                 .foregroundStyle(Color.acTextPrimary)
             Spacer(minLength: 0)
@@ -291,7 +291,7 @@ struct OnboardingDialogView: View {
             Image(systemName: "arrow.down.circle")
                 .font(.system(size: 12, weight: .semibold))
                 .foregroundStyle(Color.acTextPrimary.opacity(0.68))
-            Text("First-time setup downloads ~4.5 GB. Depending on your connection this can take 5–20 minutes. You can keep using your Mac — AC will notify you here when it's ready.")
+            Text("第一次设置要下载约 4.5 GB，按网速大约 5–20 分钟。你可以继续用 Mac，好了会在这里告诉你。")
                 .font(.ac(11))
                 .foregroundStyle(Color.acTextPrimary.opacity(0.72))
                 .fixedSize(horizontal: false, vertical: true)
@@ -312,7 +312,7 @@ struct OnboardingDialogView: View {
             HStack(spacing: 8) {
                 if permissionRequirements.requiresScreenRecording &&
                     controller.state.permissions.screenRecording != .granted {
-                    Button("Screen Recording") {
+                    Button("录屏") {
                         controller.requestScreenRecordingPermission()
                     }
                     .buttonStyle(ACPrimaryButton())
@@ -320,7 +320,7 @@ struct OnboardingDialogView: View {
 
                 if permissionRequirements.requiresAccessibility &&
                     controller.state.permissions.accessibility != .granted {
-                    Button("Accessibility") {
+                    Button("辅助功能") {
                         controller.requestAccessibilityPermission()
                     }
                     .buttonStyle(ACPrimaryButton())
@@ -330,8 +330,8 @@ struct OnboardingDialogView: View {
                     EmptyView()
                 } else if !controller.setupDiagnostics.missingTools.isEmpty {
                     Button(controller.installingDependencies
-                           ? "Installing tools…"
-                           : "Install tools") {
+                           ? "正在安装工具…"
+                           : "安装工具") {
                         controller.installMissingDependencies()
                     }
                     .buttonStyle(ACPrimaryButton())
@@ -344,7 +344,7 @@ struct OnboardingDialogView: View {
                     .disabled(controller.installingRuntime)
                 }
 
-                Button("Refresh") {
+                Button("刷新") {
                     controller.refreshSystemState()
                 }
                 .buttonStyle(ACSecondaryButton())
@@ -358,15 +358,15 @@ struct OnboardingDialogView: View {
         if controller.state.setupStatus == .ready {
             if controller.usingOnlineMonitoring {
                 return permissionRequirements.requiresScreenRecording
-                    ? "Online monitoring is active with screenshot upload."
-                    : "Online monitoring is active with text-only context."
+                    ? "在线模式运行中，会上传截图。"
+                    : "在线模式运行中，只发送文字。"
             }
-            return "Running locally — fully private."
+            return "在本机运行，完全私密。"
         }
         if controller.usingOnlineMonitoring {
-            return "Add your DeepSeek or OpenRouter key below to enable online monitoring."
+            return "在下面填 DeepSeek 或 OpenRouter 的 key，就能开始。"
         }
-        return "Local setup downloads a small model. Everything stays on your Mac."
+        return "本机模式会下载一个小模型，数据都留在你的 Mac 上。"
     }
 
     private var permissionRequirements: MonitoringPermissionRequirements {
@@ -384,19 +384,19 @@ struct OnboardingDialogView: View {
 
     private var primaryRuntimeActionTitle: String {
         if controller.usingOnlineMonitoring {
-            return "Configure API key"
+            return "填写 API key"
         }
         if controller.installingRuntime {
             if controller.setupDiagnostics.runtimePresent {
-                return "Downloading model…"
+                return "正在下载模型…"
             }
-            return "Building runtime…"
+            return "正在编译运行环境…"
         }
 
         if controller.setupDiagnostics.runtimePresent {
-            return "Download model"
+            return "下载模型"
         }
-        return "Install local model"
+        return "安装本机模型"
     }
 }
 
@@ -475,7 +475,7 @@ private struct SetupStepRow: View {
             Spacer()
 
             if state == .done {
-                Text("Ready")
+                Text("就绪")
                     .font(.ac(10, weight: .medium))
                     .foregroundStyle(.green.opacity(0.85))
             }

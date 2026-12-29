@@ -18,15 +18,15 @@ struct OverlayView: View {
     var body: some View {
         let returnDest = controller.state.lastFocusedAppName
         let presentation = controller.activeOverlay ?? OverlayPresentation(
-            headline: "Psst — come back! 🐾",
+            headline: "嘿，回来啦！🐾",
             body: returnDest != nil
-                ? "Your focus streak is so close. Ready to hop back into \(returnDest!)?"
-                : "Your focus streak is so close. Ready to get back on track?",
+                ? "就差一点了，回到 \(returnDest!) 吧？"
+                : "就差一点了，回去继续吧？",
             prompt: nil,
-            appName: returnDest ?? "your work",
+            appName: returnDest ?? "你的事情",
             evaluationID: nil,
-            submitButtonTitle: "Back to work",
-            secondaryButtonTitle: "Not yet",
+            submitButtonTitle: "回去做事",
+            secondaryButtonTitle: "再等等",
             isHardEscalation: false
         )
 
@@ -78,7 +78,7 @@ struct OverlayView: View {
                                 .background(Circle().fill(Color.white.opacity(0.08)))
                         }
                         .buttonStyle(.plain)
-                        .help("Dismiss")
+                        .help("关闭")
                         .padding(.top, 28)
                         .padding(.trailing, 32)
                     }
@@ -166,7 +166,7 @@ struct OverlayView: View {
                     Button {
                         controller.dismissOverlay()
                     } label: {
-                        Text("Snooze 5 min")
+                        Text("5 分钟后再提醒")
                             .font(.ac(12, weight: .medium))
                             .foregroundStyle(Color.acTextPrimary.opacity(0.82))
                             .padding(.horizontal, 14)
@@ -195,7 +195,7 @@ struct OverlayView: View {
                         }
                         .buttonStyle(OverlaySecondaryActionButton())
 
-                        Button(controller.sendingOverlayAppeal ? "\(character.displayName) is thinking…" : appealButtonTitle(for: character, fallback: presentation.submitButtonTitle)) {
+                        Button(controller.sendingOverlayAppeal ? "\(character.displayName) 正在想…" : appealButtonTitle(for: character, fallback: presentation.submitButtonTitle)) {
                             controller.submitOverlayAppeal()
                         }
                         .buttonStyle(OverlayPrimaryButton())
@@ -255,11 +255,11 @@ struct OverlayView: View {
     private func appealSection(character: ACCharacter) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             VStack(alignment: .leading, spacing: 4) {
-                Text("If this is helping, tell \(character.displayName) why.")
+                Text("如果这对你有帮助，告诉 \(character.displayName) 为什么。")
                     .font(.ac(12.5, weight: .semibold))
                     .foregroundStyle(Color.acTextPrimary.opacity(0.82))
 
-                Text("Write a quick explanation, head back to work, or snooze this reminder.")
+                Text("写一句理由，或者回去做事，或者稍后再提醒。")
                     .font(.ac(11.5))
                     .foregroundStyle(Color.acTextPrimary.opacity(0.62))
                     .fixedSize(horizontal: false, vertical: true)
@@ -277,7 +277,7 @@ struct OverlayView: View {
                     )
 
                 if controller.overlayAppealDraft.isEmpty {
-                    Text("What are you doing here, and how does it help?")
+                    Text("你在这里做什么？有什么帮助？")
                         .font(.ac(12))
                         .foregroundStyle(Color.acTextPrimary.opacity(0.38))
                         .padding(.horizontal, 18)
@@ -319,13 +319,13 @@ struct OverlayView: View {
         let genericTitles = [
             "submit",
             "explain",
-            "let me explain",
-            "make your case",
+            "我来解释",
+            "说说你的理由",
             "reflect"
         ]
 
         if genericTitles.contains(cleanedFallback) {
-            return "Let \(character.displayName) think about it"
+            return "让 \(character.displayName) 想一想"
         }
 
         return fallback
@@ -341,10 +341,10 @@ private struct OverlayReasonChips: View {
     /// sentence handed to the model as the appeal, so the displayed grid stays
     /// tidy without weakening what AC actually reads.
     private let reasons: [(icon: String, title: String, reason: String)] = [
-        ("magnifyingglass", "Part of the task", "This is part of the task"),
-        ("book", "Researching", "I am researching something relevant"),
-        ("cup.and.saucer.fill", "Quick break", "This is an intentional short break"),
-        ("paperplane", "Wrapping up", "Let me wrap this up, then I will switch back"),
+        ("magnifyingglass", "任务的一部分", "这是任务的一部分"),
+        ("book", "查资料", "我在查相关资料"),
+        ("cup.and.saucer.fill", "休息一下", "这是我特意安排的短休息"),
+        ("paperplane", "马上收尾", "我收个尾就回去"),
     ]
 
     private let columns = [

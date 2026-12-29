@@ -22,7 +22,7 @@ struct LearnedToastView: View {
                 .foregroundStyle(accent)
 
             VStack(alignment: .leading, spacing: 1) {
-                Text("AC learned")
+                Text("AC 记住了")
                     .font(.system(size: 9, weight: .bold, design: .rounded))
                     .tracking(0.06)
                     .textCase(.uppercase)
@@ -37,7 +37,7 @@ struct LearnedToastView: View {
             Spacer(minLength: 6)
 
             Button(action: onUndo) {
-                Text("undo")
+                Text("撤销")
                     .font(.ac(10, weight: .semibold))
                     .foregroundStyle(accent)
                     .padding(.horizontal, 8)
@@ -47,7 +47,7 @@ struct LearnedToastView: View {
                     )
             }
             .buttonStyle(.plain)
-            .help("Undo this learned change")
+            .help("撤销这次记住的内容")
 
             Button(action: onDismiss) {
                 Image(systemName: "xmark")
@@ -56,7 +56,7 @@ struct LearnedToastView: View {
                     .frame(width: 18, height: 18)
             }
             .buttonStyle(.plain)
-            .help("Dismiss")
+            .help("关闭")
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 9)

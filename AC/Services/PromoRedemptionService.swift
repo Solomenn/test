@@ -30,17 +30,17 @@ enum PromoRedemptionError: Error {
     var userMessage: String {
         switch self {
         case .invalidCode:
-            return "That code isn't valid. Double-check it, or grab one at accountycat.com/trial."
+            return "试用码无效。检查一下，或到 accountycat.com/trial 领取。"
         case .exhausted:
-            return "All free trial slots for this code are taken. Email fb@accountycat.com — there may be more."
+            return "这个试用码的名额用完了。"
         case .alreadyRedeemed:
-            return "This Mac already used a trial code. You're set — continue, or add your own key in Settings → AI."
+            return "这台 Mac 已经用过试用码。继续，或到“设置 → AI”填自己的 key。"
         case .rateLimited:
-            return "Too many tries from here. Give it a minute and try again."
+            return "试的次数太多，等一分钟再试。"
         case .unavailable:
-            return "Trials are temporarily unavailable. Try again later, or skip this and set AC up yourself."
+            return "暂时不能试用。稍后再试，或跳过自己设置。"
         case .network(let detail):
-            return "Couldn't reach the trial server (\(detail)). Check your connection and try again."
+            return "连不上试用服务器（\(detail)）。检查网络后再试。"
         }
     }
 }

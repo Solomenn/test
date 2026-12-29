@@ -53,7 +53,7 @@ struct SpeechBubble: View {
                     )
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .accessibilityLabel("Nudge message")
+                    .accessibilityLabel("提醒内容")
 
                 // Action buttons
                 HStack(spacing: 8) {
@@ -62,7 +62,7 @@ struct SpeechBubble: View {
                         controller.rateNudge(positive: true, nudgeText: text)
                         controller.latestNudge = nil
                     } label: {
-                        Text("back to work")
+                        Text("回去做事")
                             .font(.ac(11, weight: .semibold))
                             .foregroundStyle(.white)
                             .padding(.horizontal, 12)
@@ -90,7 +90,7 @@ struct SpeechBubble: View {
                         controller.rateNudge(positive: false, nudgeText: text)
                         controller.latestNudge = nil
                     } label: {
-                        Text("it's fine")
+                        Text("没关系，在做事")
                             .font(.ac(11, weight: .medium))
                             .foregroundStyle(Color.acTextPrimary.opacity(0.72))
                             .padding(.horizontal, 10)
@@ -274,7 +274,7 @@ struct StatusBarNudgeView: View {
                         Button {
                             onRate?(true)
                         } label: {
-                            Text("back to work")
+                            Text("回去做事")
                                 .font(.ac(11, weight: .semibold))
                                 .foregroundStyle(.white)
                                 .padding(.horizontal, 12)
@@ -300,7 +300,7 @@ struct StatusBarNudgeView: View {
                         Button {
                             onRate?(false)
                         } label: {
-                            Text("it's fine")
+                            Text("没关系，在做事")
                                 .font(.ac(11, weight: .medium))
                                 .foregroundStyle(Color.acTextPrimary.opacity(0.72))
                                 .padding(.horizontal, 10)

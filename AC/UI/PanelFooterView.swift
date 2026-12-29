@@ -55,13 +55,13 @@ struct PanelFooterView: View {
                 }
                 .buttonStyle(.plain)
                 .fixedSize()
-                .help("AC monitoring is limited to certain apps — tap to manage")
+                .help("AC 只看部分软件，点击管理")
             }
 
             Button {
                 controller.togglePause()
             } label: {
-                Text(controller.state.isPaused ? "▶ resume" : "⏸ pause")
+                Text(controller.state.isPaused ? "▶ 继续" : "⏸ 暂停")
                     .font(.system(size: 9.5, weight: .medium, design: .monospaced))
                     .foregroundStyle(.secondary)
             }
@@ -133,11 +133,11 @@ struct PanelFooterView: View {
                     }
                 }
                 if options.isEmpty {
-                    Text("No models downloaded yet")
+                    Text("还没有下载模型")
                 }
             }
             Divider()
-            Button("Manage models…") {
+            Button("管理模型…") {
                 openSettings(tab: .ai)
             }
         } label: {
@@ -156,7 +156,7 @@ struct PanelFooterView: View {
         .menuIndicator(.hidden)
         .tint(.secondary)
         .fixedSize()
-        .help("Switch AI model")
+        .help("切换 AI 模型")
     }
 
     private struct FooterModelOption: Identifiable {
@@ -196,8 +196,8 @@ struct PanelFooterView: View {
         let count = controller.state.activeAppMonitoringSelections.count
         guard mode != .disabled, count > 0 else { return nil }
         switch mode {
-        case .allowlist: return count == 1 ? "1 app only" : "\(count) apps only"
-        case .blocklist: return "skipping \(count)"
+        case .allowlist: return count == 1 ? "只看 1 个软件" : "只看 \(count) 个软件"
+        case .blocklist: return "跳过 \(count) 个"
         case .disabled: return nil
         }
     }

@@ -27,7 +27,7 @@ struct CalendarIntelligenceSection: View {
             ) {
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 4) {
-                        Text("Use my calendar")
+                        Text("读取我的日历")
                             .font(.ac(13, weight: .medium))
                             .foregroundStyle(Color.acTextPrimary)
                         Image(systemName: "info.circle")
@@ -35,17 +35,15 @@ struct CalendarIntelligenceSection: View {
                             .foregroundStyle(.secondary)
                             .help(
                                 """
-                                Let AC read your current calendar event to infer what you want \
-                                to focus on — so it stays out of the way with less effort \
-                                from you. Works with any calendar already in Apple Calendar \
-                                (iCloud, Google, Exchange, Fastmail, …). Events are read \
-                                locally and never leave your Mac.
+                                让 AC 读取当前的日历事件，判断你想专注做什么，少打扰你。\
+                                支持 Apple 日历里的全部日历（iCloud、Google、Exchange 等）。\
+                                事件在本机读取；用在线 AI 时，当前事件的名字会随请求发送。
                                 """
                             )
                             .onHover { hoveringInfo = $0 }
                             .opacity(hoveringInfo ? 1.0 : 0.75)
                     }
-                    Text("Read-only. Never leaves your Mac.")
+                    Text("只读，不会离开你的 Mac。")
                         .font(.ac(11))
                         .foregroundStyle(.secondary)
                 }
@@ -71,20 +69,20 @@ struct CalendarIntelligenceSection: View {
     private var permissionPrompt: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(
-                "Calendar access is required. If you denied it earlier, re-enable it in System Settings → Privacy & Security → Calendars."
+                "需要日历权限。如果之前拒绝过，请到“系统设置 → 隐私与安全性 → 日历”里重新打开。"
             )
             .font(.ac(11))
             .foregroundStyle(.secondary)
             .fixedSize(horizontal: false, vertical: true)
 
             HStack(spacing: 8) {
-                Button("Request access") {
+                Button("请求权限") {
                     controller.setCalendarIntelligence(enabled: false)
                     controller.setCalendarIntelligence(enabled: true)
                 }
                 .buttonStyle(ACSecondaryButton())
 
-                Button("Open System Settings") {
+                Button("打开系统设置") {
                     if let url = URL(
                         string:
                             "x-apple.systempreferences:com.apple.preference.security?Privacy_Calendars"
@@ -111,11 +109,11 @@ struct CalendarIntelligenceSection: View {
     private var calendarPicker: some View {
         if controller.availableCalendars.isEmpty {
             HStack(spacing: 8) {
-                Text("No calendars found in Apple Calendar.")
+                Text("Apple 日历里没有找到日历。")
                     .font(.ac(11))
                     .foregroundStyle(.secondary)
                 Spacer()
-                Button("Refresh") { controller.refreshAvailableCalendars() }
+                Button("刷新") { controller.refreshAvailableCalendars() }
                     .buttonStyle(ACSecondaryButton())
             }
             .padding(10)
@@ -137,11 +135,11 @@ struct CalendarIntelligenceSection: View {
                     withAnimation(.acSnap) { calendarListExpanded.toggle() }
                 } label: {
                     HStack(spacing: 8) {
-                        Text("Calendars")
+                        Text("日历")
                             .font(.ac(11, weight: .semibold))
                             .foregroundStyle(Color.acTextPrimary.opacity(0.55))
                         Spacer()
-                        Text("\(enabledCount) of \(controller.availableCalendars.count) active")
+                        Text("已启用 \(enabledCount) / \(controller.availableCalendars.count)")
                             .font(.ac(10))
                             .foregroundStyle(.secondary)
                         Image(systemName: "chevron.right")

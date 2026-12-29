@@ -500,15 +500,15 @@ enum SnapshotError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .failedToCreateImageDestination:
-            return "AC could not create a PNG destination for the screenshot."
+            return "截图保存失败。"
         case .failedToWriteImage:
-            return "AC could not write the screenshot to disk."
+            return "截图写入硬盘失败。"
         case .captureReturnedNoImage:
-            return "Screen capture returned no image."
+            return "没有截到图。"
         case .captureTimedOut:
-            return "Screen capture timed out."
+            return "截图超时。"
         case .screenCapturePermissionDenied:
-            return "Screen Recording permission is not granted."
+            return "没有录屏权限。"
         }
     }
 }

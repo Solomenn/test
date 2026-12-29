@@ -10,7 +10,7 @@ import UniformTypeIdentifiers
 @MainActor
 extension AppController {
     func sendTestNudge() {
-        let message = "Debug nudge: time to check that the panel is visible."
+        let message = "测试提醒：看看能不能看到这个面板。"
         let context = SnapshotService.frontmostContext()
         state.recentActions.insert(ActionRecord(
             id: UUID().uuidString,
@@ -232,13 +232,13 @@ extension AppController {
         ), at: 0)
         state.recentActions = Array(state.recentActions.prefix(12))
         activeOverlay = OverlayPresentation(
-            headline: "Pause for a second.",
-            body: "Debug overlay.",
-            prompt: "This looks a bit off-track — what's going on?",
+            headline: "先停一下。",
+            body: "测试全屏提醒。",
+            prompt: "这看起来有点跑题，怎么了？",
             appName: "Debug",
             evaluationID: nil,
-            submitButtonTitle: "Submit",
-            secondaryButtonTitle: "Back to work"
+            submitButtonTitle: "提交",
+            secondaryButtonTitle: "回去做事"
         )
         overlayVisible = true
         companionMood = .escalated
@@ -279,7 +279,7 @@ extension AppController {
         state.recentActions.insert(ActionRecord(
             id: UUID().uuidString,
             kind: .backToWork,
-            message: returnDestination ?? "back to work",
+            message: returnDestination ?? "回去做事",
             timestamp: Date(),
             contextKey: context?.contextKey,
             appName: context?.appName,
@@ -369,13 +369,13 @@ extension AppController {
         guard overlayVisible == false else { return }
         let escalation = state.hardEscalation
         activeOverlay = OverlayPresentation(
-            headline: "No.",
-            body: "I minimized \(appName) because you haven't convinced me it serves your goals. Tell me why you need it.",
-            prompt: "Explain why \(appName) is actually helping right now…",
+            headline: "不行。",
+            body: "我把 \(appName) 最小化了，因为你还没说服我它对你的目标有用。说说为什么需要它。",
+            prompt: "说说 \(appName) 现在有什么帮助…",
             appName: appName,
             evaluationID: escalation?.evaluationID,
-            submitButtonTitle: "Submit",
-            secondaryButtonTitle: "I'll get back to work",
+            submitButtonTitle: "提交",
+            secondaryButtonTitle: "我回去做事",
             isHardEscalation: true
         )
         overlayVisible = true
@@ -440,7 +440,7 @@ extension AppController {
                 guard let output else {
                     self.activeOverlay = OverlayPresentation(
                         headline: presentation.headline,
-                        body: "I couldn't review that just now. Try again or head back to work.",
+                        body: "刚才没能判断。再试一次，或者回去做事。",
                         prompt: presentation.prompt,
                         appName: presentation.appName,
                         evaluationID: presentation.evaluationID,
@@ -502,15 +502,15 @@ extension AppController {
                         allowMemoryOperations: false
                     )
                     self.activeOverlay = OverlayPresentation(
-                        headline: "I'm not convinced.",
+                        headline: "你没说服我。",
                         body: output.result.message.isEmpty
-                            ? "I've minimized \(presentation.appName). If you open it again, I'll minimize it again. Convince me."
+                            ? "我把 \(presentation.appName) 最小化了。再打开，我还会最小化。说服我吧。"
                             : output.result.message,
-                        prompt: "Try again — why is \(presentation.appName) actually helping right now?",
+                        prompt: "再说一次，\(presentation.appName) 现在到底有什么帮助？",
                         appName: presentation.appName,
                         evaluationID: presentation.evaluationID,
-                        submitButtonTitle: "Submit",
-                        secondaryButtonTitle: "I'll get back to work",
+                        submitButtonTitle: "提交",
+                        secondaryButtonTitle: "我回去做事",
                         isHardEscalation: true
                     )
                 } else if presentation.isHardEscalation && output.result.decision == .allow {
@@ -573,23 +573,23 @@ extension AppController {
                     self.companionMood = .watching
                 } else if output.result.decision == .deny {
                     self.activeOverlay = OverlayPresentation(
-                        headline: "Not convinced yet.",
+                        headline: "还没说服我。",
                         body: output.result.message,
                         prompt: nil,
                         appName: presentation.appName,
                         evaluationID: presentation.evaluationID,
-                        submitButtonTitle: "Switch back",
-                        secondaryButtonTitle: "Dismiss",
+                        submitButtonTitle: "切回去",
+                        secondaryButtonTitle: "关闭",
                         isHardEscalation: presentation.isHardEscalation
                     )
                 } else {
                     self.activeOverlay = OverlayPresentation(
-                        headline: "Tell me a bit more.",
+                        headline: "再多说一点。",
                         body: output.result.message,
                         prompt: presentation.prompt,
                         appName: presentation.appName,
                         evaluationID: presentation.evaluationID,
-                        submitButtonTitle: "Submit",
+                        submitButtonTitle: "提交",
                         secondaryButtonTitle: presentation.secondaryButtonTitle,
                         isHardEscalation: presentation.isHardEscalation
                     )
@@ -665,11 +665,11 @@ extension AppController {
         let best = formatCompactDuration(stats.longestFocusedBlockSeconds)
         switch state.character.tone {
         case .warm:
-            message = "You've already protected \(focused) of focus today. Best block: \(best). I'm proud of that."
+            message = "今天已经专注了 \(focused)，最长一段 \(best)，真为你骄傲。"
         case .thoughtful:
-            message = "\(focused) of focused work today. Your best block is \(best). Notice the steadiness."
+            message = "今天专注了 \(focused)，最长一段 \(best)，很稳。"
         case .sharp:
-            message = "\(focused) focused today. Best block: \(best). Strong signal; keep the line."
+            message = "今天专注 \(focused)，最长一段 \(best)。不错，保持住。"
         }
 
         chatMessages.append(ChatMessage(role: .assistant, text: message, timestamp: now, style: .celebration))

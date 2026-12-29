@@ -16,9 +16,9 @@ struct StatsView: View {
         VStack(alignment: .leading, spacing: 16) {
             HStack {
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("Stats")
+                    Text("统计")
                         .font(.ac(16, weight: .semibold))
-                    Text("Telemetry-derived usage, monitoring mix, and cost estimates.")
+                    Text("用量、判断结果和费用估算。")
                         .font(.ac(11))
                         .foregroundStyle(.secondary)
                 }
@@ -36,33 +36,33 @@ struct StatsView: View {
                     Image(systemName: "arrow.clockwise")
                 }
                 .buttonStyle(.borderless)
-                .help("Refresh stats")
+                .help("刷新统计")
             }
 
             LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
-                statsCard("Total tokens", snapshot.totalTokensSummary, tokenSubtitle)
-                statsCard("LLM calls", snapshot.totalLLMRequestsSummary, "All kinds in \(window.label) window")
+                statsCard("总 token 数", snapshot.totalTokensSummary, tokenSubtitle)
+                statsCard("模型调用次数", snapshot.totalLLMRequestsSummary, "\(window.label) 内的全部种类")
                 statsCard(
-                    "Monitoring / active hr",
+                    "每活跃小时检查次数",
                     snapshot.monitoringCallsPerActiveHour,
-                    "Evaluations while not idle · \(snapshot.activeMonitoringTime) active"
+                    "不含空闲 · 活跃 \(snapshot.activeMonitoringTime)"
                 )
                 statsCard(
-                    "Monitoring / wall hr",
+                    "每小时检查次数",
                     snapshot.callsPerWallHour,
-                    "Spread across full \(window.label) window"
+                    "按整个 \(window.label) 平均"
                 )
-                statsCard("Avg tokens", snapshot.averageTokenSummary, "prompt / completion / image per call")
-                statsCard("Vision", snapshot.visionAttachRate, "model calls with screenshot")
+                statsCard("平均 token 数", snapshot.averageTokenSummary, "每次调用：输入 / 输出 / 图片")
+                statsCard("看截图", snapshot.visionAttachRate, "带截图的调用")
             }
 
             if let cost = snapshot.totalCostUSD {
-                statsCard("Reported cost", cost, "Sum of runtime-reported costUSD in window")
+                statsCard("已报告费用", cost, "这段时间报告的美元费用之和")
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
 
-            statsSection("Cost estimate") {
-                Text("Extrapolates observed rates from active monitoring time (excludes idle backoff). Use for planning 10h/day usage.")
+            statsSection("费用估算") {
+                Text("按活跃时间的用量推算（不含空闲），用来估计每天用 10 小时的花费。")
                     .font(.ac(10))
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -71,21 +71,21 @@ struct StatsView: View {
                 }
             }
 
-            statsSection("Decision mix") {
+            statsSection("判断结果") {
                 ForEach(snapshot.decisionMix) { row in
                     StatsRow(label: row.label, value: row.value)
                 }
             }
 
-            statsSection("Watch list") {
+            statsSection("需要留意") {
                 ForEach(snapshot.watchItems) { item in
                     WatchRow(item: item)
                 }
             }
 
-            statsSection("Skip causes") {
+            statsSection("跳过的原因") {
                 if snapshot.skipCauses.isEmpty {
-                    Text("No skip metrics recorded in this window.")
+                    Text("这段时间没有跳过记录。")
                         .font(.ac(11))
                         .foregroundStyle(.secondary)
                 } else {
@@ -95,9 +95,9 @@ struct StatsView: View {
                 }
             }
 
-            statsSection("LLM calls by kind") {
+            statsSection("各类模型调用") {
                 if snapshot.llmKindBreakdown.isEmpty {
-                    Text("No llm_interaction events in this window (older sessions may only have model_output).")
+                    Text("这段时间没有模型调用记录。")
                         .font(.ac(11))
                         .foregroundStyle(.secondary)
                 } else {
@@ -107,9 +107,9 @@ struct StatsView: View {
                 }
             }
 
-            statsSection("Per-stage tokens") {
+            statsSection("各步骤 token 数") {
                 if snapshot.stageBreakdown.isEmpty {
-                    Text("No token usage recorded in this window.")
+                    Text("这段时间没有 token 记录。")
                         .font(.ac(11))
                         .foregroundStyle(.secondary)
                 } else {
@@ -119,9 +119,9 @@ struct StatsView: View {
                 }
             }
 
-            statsSection("Per-profile decisions") {
+            statsSection("各模式的判断") {
                 if snapshot.profileBreakdown.isEmpty {
-                    Text("No profile-tagged decisions recorded in this window.")
+                    Text("这段时间没有按模式记录的判断。")
                         .font(.ac(11))
                         .foregroundStyle(.secondary)
                 } else {
@@ -131,8 +131,8 @@ struct StatsView: View {
                 }
             }
 
-            statsSection("Retries") {
-                StatsRow(label: "vision retried", value: "\(snapshot.visionRetryCount)")
+            statsSection("重试") {
+                StatsRow(label: "截图重试", value: "\(snapshot.visionRetryCount)")
             }
         }
         .padding(20)
@@ -154,9 +154,9 @@ struct StatsView: View {
 
     private var tokenSubtitle: String {
         if let cost = snapshot.totalCostUSD {
-            return "In \(window.label) window · \(cost) reported"
+            return "\(window.label) 内 · 已报告 \(cost)"
         }
-        return "In \(window.label) window"
+        return "\(window.label) 内"
     }
 
     private func statsCard(_ title: String, _ value: String, _ subtitle: String) -> some View {

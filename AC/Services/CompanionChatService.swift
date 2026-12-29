@@ -77,14 +77,14 @@ actor CompanionChatService {
 
     nonisolated static func fallbackReply(for error: Error) -> String {
         if case LLMError.modelIncompatible = error {
-            return "This local model returned unusable output — AC's current runtime can't run it. In Settings → AI, try updating the local runtime (if an update is offered) or pick a different model."
+            return "这个本机模型的输出不能用。到“设置 → AI”更新运行环境，或换一个模型。"
         }
         let provider = OnlineProviderRouting.provider(for: .chat)
         if let onlineError = error as? OnlineModelError,
             onlineError.isBillingOrCreditFailure
         {
             return
-                "\(provider.displayName) key has no remaining credits or budget. Top up \(provider.displayName), then send that again."
+                "\(provider.displayName) 余额不足。给 \(provider.displayName) 充值后再发一次。"
         }
         if let onlineError = error as? OnlineModelError,
             case .httpFailure(_, let statusCode, _, let rawBody) = onlineError,
@@ -92,10 +92,10 @@ actor CompanionChatService {
                 || rawBody.localizedCaseInsensitiveContains("rate limited")
         {
             return provider != .openRouter
-                ? "\(provider.displayName) is overloaded right now. Send that again in a moment."
-                : "OpenRouter is overloaded right now. I tried the backup path, but this turn still failed. Send that again in a moment."
+                ? "\(provider.displayName) 现在太忙，过一会儿再发一次。"
+                : "OpenRouter 现在太忙，备用线路也没成功，过一会儿再发一次。"
         }
-        return "Couldn't reach \(provider.displayName). Check the API key, your connection, and the model name."
+        return "连不上 \(provider.displayName)。请检查 API key 和网络。"
     }
 
     func chat(

@@ -30,16 +30,16 @@ struct LookTab: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
-            sectionLabel("accountability partner")
-            Text("pick who keeps you on track. each one ships its own voice and palette.")
+            sectionLabel("监督伙伴")
+            Text("选谁来监督你，每个都有自己的口气和颜色。")
                 .font(.acCaption)
                 .foregroundStyle(.secondary)
                 .padding(.top, -12)
 
             characterGrid
 
-            sectionLabel("preview expression")
-            Text("see how your partner looks across moods.")
+            sectionLabel("表情预览")
+            Text("看看伙伴不同心情的样子。")
                 .font(.acCaption)
                 .foregroundStyle(.secondary)
                 .padding(.top, -12)
@@ -47,8 +47,8 @@ struct LookTab: View {
 
             Divider().opacity(0.3)
 
-            sectionLabel("on-screen")
-            Text("don't want a character floating on screen? AC can stay menu-bar only and keep watching just the same.")
+            sectionLabel("屏幕显示")
+            Text("不想让它浮在屏幕上？可以只留在菜单栏，照样看着。")
                 .font(.acCaption)
                 .foregroundStyle(.secondary)
                 .padding(.top, -12)
@@ -56,8 +56,8 @@ struct LookTab: View {
 
             Divider().opacity(0.3)
 
-            sectionLabel("glass")
-            Text("translucent panels with specular highlights. auto follows your macOS Reduce Transparency setting.")
+            sectionLabel("玻璃效果")
+            Text("半透明面板。自动时跟随 macOS 的“降低透明度”设置。")
                 .font(.acCaption)
                 .foregroundStyle(.secondary)
                 .padding(.top, -12)
@@ -89,10 +89,10 @@ struct LookTab: View {
                 Image(systemName: "plus.circle.fill")
                     .font(.system(size: 15))
                     .foregroundStyle(accent.opacity(0.85))
-                Text("create your own")
+                Text("自己做一个")
                     .font(.ac(12, weight: .medium))
                     .foregroundStyle(Color.acTextPrimary)
-                Text("bring your own partner")
+                Text("做一个你自己的伙伴")
                     .font(.ac(11))
                     .foregroundStyle(.secondary)
                 Spacer(minLength: 0)
@@ -156,10 +156,10 @@ struct LookTab: View {
         .buttonStyle(.plain)
         .contextMenu {
             if character.origin == .custom {
-                Button("Edit…") {
+                Button("编辑…") {
                     NotificationCenter.default.post(name: .acOpenPartnerCreator, object: character)
                 }
-                Button("Delete", role: .destructive) {
+                Button("删除", role: .destructive) {
                     controller.deleteCustomCharacter(id: character.id)
                 }
             }
@@ -232,9 +232,9 @@ struct LookTab: View {
 
     private func displayModeBlurb(_ mode: ACDisplayMode) -> String {
         switch mode {
-        case .both: return "orb + menu bar"
-        case .orb: return "floating orb only"
-        case .menuBar: return "menu bar only"
+        case .both: return "悬浮球 + 菜单栏"
+        case .orb: return "只有悬浮球"
+        case .menuBar: return "只有菜单栏"
         }
     }
 

@@ -15,7 +15,7 @@ struct DebugSheet: View {
     @Environment(\.dismiss) private var dismiss
 
     enum Tab: String, CaseIterable {
-        case stats = "Stats"
+        case stats = "统计"
         case logs = "Logs"
         case controls = "Controls"
     }
@@ -56,7 +56,7 @@ struct DebugSheet: View {
             Image(systemName: "hammer.fill")
                 .font(.system(size: 12, weight: .bold))
                 .foregroundStyle(Color.orange.opacity(0.85))
-            Text("Developer Tools")
+            Text("开发者工具")
                 .font(.acTitle)
                 .foregroundStyle(Color.acTextPrimary)
             Spacer()
@@ -78,25 +78,25 @@ struct DebugSheet: View {
     private var logsContent: some View {
         VStack(alignment: .leading, spacing: 16) {
             HStack(spacing: 8) {
-                Button("Export Agent Debug Bundle") { controller.exportAgentDebugBundle() }
+                Button("导出调试包") { controller.exportAgentDebugBundle() }
                     .buttonStyle(ACPrimaryButton())
-                Button("Telemetry root") { controller.openTelemetryRoot() }
+                Button("记录文件夹") { controller.openTelemetryRoot() }
                     .buttonStyle(ACSecondaryButton())
-                Button("Current session") { controller.openCurrentTelemetrySession() }
+                Button("当前会话") { controller.openCurrentTelemetrySession() }
                     .buttonStyle(ACSecondaryButton())
-                Button("Reliability") { controller.openOpenRouterHealthStats() }
+                Button("可靠性") { controller.openOpenRouterHealthStats() }
                     .buttonStyle(ACSecondaryButton())
-                Button("Text log") { controller.openActivityLog() }
+                Button("文字日志") { controller.openActivityLog() }
                     .buttonStyle(ACSecondaryButton())
-                Button("Refresh") { controller.refreshActivityLog() }
+                Button("刷新") { controller.refreshActivityLog() }
                     .buttonStyle(ACSecondaryButton())
             }
 
             VStack(alignment: .leading, spacing: 4) {
-                Text("Telemetry session")
+                Text("记录会话")
                     .font(.acCaptionStrong)
                     .foregroundStyle(.secondary)
-                Text(controller.telemetrySessionID ?? "No active session")
+                Text(controller.telemetrySessionID ?? "没有进行中的会话")
                     .font(.acMono)
                     .foregroundStyle(Color.acTextPrimary)
                 if let status = controller.agentDebugBundleStatus, !status.isEmpty {
@@ -106,8 +106,8 @@ struct DebugSheet: View {
                 }
             }
 
-            logConsole(title: "Recent text log", text: controller.activityLog.isEmpty ? "No recent log tail yet." : controller.activityLog, height: 210)
-            logConsole(title: "Installer", text: controller.setupLog.isEmpty ? "No setup activity yet." : controller.setupLog, height: 130)
+            logConsole(title: "最近的文字日志", text: controller.activityLog.isEmpty ? "还没有日志。" : controller.activityLog, height: 210)
+            logConsole(title: "安装程序", text: controller.setupLog.isEmpty ? "还没有安装记录。" : controller.setupLog, height: 130)
         }
         .padding(20)
     }
@@ -139,16 +139,16 @@ struct DebugSheet: View {
     private var developerControls: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 10) {
-                Button("Test Nudge") { controller.sendTestNudge() }
+                Button("测试提醒") { controller.sendTestNudge() }
                     .buttonStyle(ACPrimaryButton())
-                Button("Test Overlay") { controller.showTestOverlay() }
+                Button("测试全屏提醒") { controller.showTestOverlay() }
                     .buttonStyle(ACPrimaryButton())
-                Button("Reset Onboarding") { controller.resetOnboardingWizard() }
+                Button("重新走一遍引导") { controller.resetOnboardingWizard() }
                     .buttonStyle(ACSecondaryButton())
             }
 
             developerPicker(
-                title: "Pipeline profile",
+                title: "流程配置",
                 selection: Binding(
                     get: { controller.state.monitoringConfiguration.pipelineProfileID },
                     set: { controller.updateMonitoringPipelineProfile($0) }
@@ -157,7 +157,7 @@ struct DebugSheet: View {
             )
 
             developerPicker(
-                title: "Runtime profile",
+                title: "运行配置",
                 selection: Binding(
                     get: { controller.state.monitoringConfiguration.runtimeProfileID },
                     set: { controller.updateMonitoringRuntimeProfile($0) }
@@ -166,10 +166,10 @@ struct DebugSheet: View {
             )
 
             VStack(alignment: .leading, spacing: 6) {
-                Text("llama.cpp path override")
+                Text("自定义 llama.cpp 路径")
                     .font(.acCaptionStrong)
                     .foregroundStyle(.secondary)
-                TextField("Optional custom path", text: Binding(
+                TextField("自定义路径（可不填）", text: Binding(
                     get: { controller.state.runtimePathOverride ?? "" },
                     set: { controller.updateRuntimeOverride($0) }
                 ))
@@ -182,19 +182,19 @@ struct DebugSheet: View {
                 set: { controller.updateThinkingEnabled($0) }
             )) {
                 VStack(alignment: .leading, spacing: 1) {
-                    Text("Thinking / reasoning")
+                    Text("思考 / 推理")
                         .font(.acCaptionStrong)
-                    Text("Enables thinking output (Qwen3). Off by default.")
+                    Text("打开模型的思考输出（Qwen3）。默认关闭。")
                         .font(.acCaption)
                         .foregroundStyle(.secondary)
                 }
             }
 
             VStack(alignment: .leading, spacing: 4) {
-                Text("Log level")
+                Text("日志级别")
                     .font(.acCaptionStrong)
                     .foregroundStyle(.secondary)
-                Picker("Log level", selection: Binding(
+                Picker("日志级别", selection: Binding(
                     get: { controller.state.minimumLogLevel },
                     set: { controller.setMinimumLogLevel($0) }
                 )) {

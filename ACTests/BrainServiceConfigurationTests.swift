@@ -298,7 +298,7 @@ struct BrainServiceConfigurationTests {
             timedOut: true
         )
         #expect(repeatedTimeout.banner != nil)
-        #expect(repeatedTimeout.status.contains("Connection looks unstable"))
+        #expect(repeatedTimeout.status.contains("网络不稳定"))
 
         let repeatedProviderFailure = BrainService.monitoringFailureNotice(
             consecutiveFailures: 3,
@@ -313,7 +313,7 @@ struct BrainServiceConfigurationTests {
             failureMessage: OnlineModelService.openRouterBillingFailureMessage
         )
         #expect(billingFailure.banner != nil)
-        #expect(billingFailure.status.contains("OpenRouter key"))
+        #expect(billingFailure.status.contains("OpenRouter"))
         #expect(billingFailure.status.contains("credits"))
         #expect(!billingFailure.status.contains("backup models"))
     }
@@ -390,7 +390,7 @@ struct BrainServiceConfigurationTests {
         await brainService.tick()
         await runtime.endInteractiveRequestForTesting()
 
-        #expect(latestStatus.contains("Local chat has priority"))
+        #expect(latestStatus.contains("先处理聊天"))
         #expect(state.algorithmState.llmPolicy.distraction.nextEvaluationAt != nil)
     }
 

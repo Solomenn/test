@@ -399,7 +399,7 @@ extension AppController {
 
         switch action.type {
         case .nudge:
-            let message = action.message ?? "Reminder from AccountyCat"
+            let message = action.message ?? "AccountyCat 提醒你"
             executiveArm?.perform(.showNudge(message))
             recordDisplayedNudge(message)
             logActivity("schedule", "Fired scheduled nudge: \(message)")
@@ -518,7 +518,7 @@ extension AppController {
         guard !candidates.isEmpty else {
             let chatMessage = ChatMessage(
                 role: .assistant,
-                text: "You have too many profiles to add \"\(newProfileName)\" right now. Remove a profile first via Settings → Profiles.",
+                text: "模式太多了，加不了“\(newProfileName)”。请先到“设置”里删一个。",
                 timestamp: Date(),
                 interruptionPolicy: .deferred
             )
@@ -528,11 +528,11 @@ extension AppController {
             return
         }
         let suggestion = candidates.first!
-        let suggestionSchedule = suggestion.recurringSchedule.map { " (has a recurring schedule at \($0.scheduleDescription()))" } ?? ""
+        let suggestionSchedule = suggestion.recurringSchedule.map { "（\($0.scheduleDescription()) 定时重复）" } ?? ""
         let names = candidates.prefix(5).map { "\($0.name)\($0.recurringSchedule != nil ? " *" : "")" }.joined(separator: ", ")
         let chatMessage = ChatMessage(
             role: .assistant,
-            text: "You have \(FocusProfile.maximumProfileCount - 1) profiles already. Remove one first to make room for \"\(newProfileName)\" — I'd suggest \"\(suggestion.name)\" since you haven't used it recently\(suggestionSchedule). Removable: \(names).\(!candidates.contains(where: { $0.recurringSchedule != nil }) ? "" : " * = has recurring schedule")",
+            text: "已经有 \(FocusProfile.maximumProfileCount - 1) 个模式了。要加“\(newProfileName)”得先删一个，建议删“\(suggestion.name)”，你最近没用过\(suggestionSchedule)。可以删的：\(names)。\(!candidates.contains(where: { $0.recurringSchedule != nil }) ? "" : " * 表示有定时重复")",
             timestamp: Date(),
             interruptionPolicy: .deferred
         )
@@ -649,9 +649,9 @@ extension AppController {
             if trimmedReason == "ended", let sessionName = state.recentlyEndedSession?.name {
                 message = profileCompletionAnnouncement(sessionName: sessionName)
             } else if trimmedReason.isEmpty {
-                message = "Back to Everyday mode."
+                message = "回到日常模式。"
             } else {
-                message = "Switched back to Everyday — \(trimmedReason)"
+                message = "切回日常模式：\(trimmedReason)"
             }
         } else {
             let untilText: String
@@ -659,12 +659,12 @@ extension AppController {
                 let formatter = DateFormatter()
                 formatter.locale = Locale(identifier: "en_US_POSIX")
                 formatter.dateFormat = "HH:mm"
-                untilText = " until \(formatter.string(from: exp))"
+                untilText = "，到 \(formatter.string(from: exp))"
             } else {
                 untilText = ""
             }
             let suffix = trimmedReason.isEmpty ? "" : " — \(trimmedReason)"
-            message = "Switching to your \(active.name) profile\(untilText).\(suffix)"
+            message = "切换到“\(active.name)”模式\(untilText)。\(suffix)"
         }
         let chatMessage = ChatMessage(
             role: .assistant,
@@ -682,11 +682,11 @@ extension AppController {
     private func profileCompletionAnnouncement(sessionName: String) -> String {
         switch state.character.tone {
         case .warm:
-            return "\(sessionName) is wrapped. Nicely done. Back to Everyday mode for a clean little exhale."
+            return "\(sessionName) 结束了，做得好。回到日常模式，喘口气吧。"
         case .thoughtful:
-            return "\(sessionName) is wrapped. Good work. You're back in Everyday mode now; let the pace soften for a minute."
+            return "\(sessionName) 结束了，辛苦了。现在是日常模式，放慢一会儿。"
         case .sharp:
-            return "\(sessionName) wrapped. Good finish. Everyday mode is back on; reset cleanly and continue with intent."
+            return "\(sessionName) 结束，收得漂亮。回到日常模式，想好下一步再继续。"
         }
     }
 

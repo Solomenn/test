@@ -84,6 +84,13 @@ struct ACRuntimeDefinition: Codable, Hashable, Identifiable, Sendable {
 }
 
 enum ACPromptSets {
+    /// Appended to every system prompt so the text the user reads is Chinese.
+    /// JSON keys, enum values and time-limited allowance lines stay in English because AC's code parses them.
+    nonisolated static let languageRule = """
+    Language (outranks any voice example written in English): write every text the user will read in natural, colloquial Simplified Chinese — `reply`, `nudge`, `message`, `overlay_headline`, `overlay_body`, `overlay_prompt`, button titles, profile names and descriptions, rule summaries, and memory notes. If the user writes in another language, answer the chat in that language.
+    Never translate JSON keys, enum values, ids, app names, or window titles; copy titles exactly as given. Memory notes that allow or block something until a set time must keep the English form the instructions ask for (e.g. "X is allowed until 2026-01-05 18:00").
+    """
+
     private static let decisionSchema = """
     {"assessment":"focused|tolerated|distracted|unclear","suggested_action":"none|nudge|overlay|abstain","confidence":0.0,"reason_tags":["tag"],"nudge":"optional short nudge","recheck_seconds":0,"abstain_reason":"optional","overlay_headline":"optional","overlay_body":"optional","overlay_prompt":"optional","submit_button_title":"optional","secondary_button_title":"optional"}
     """
@@ -617,7 +624,7 @@ enum ACPromptSets {
 
     /// System prompt for a given policy stage.
     nonisolated static func systemPrompt(for stage: ACPromptStage) -> String {
-        policyDefaultPromptSet.prompt(for: stage).systemPrompt
+        policyDefaultPromptSet.prompt(for: stage).systemPrompt + "\n\n" + languageRule
     }
 
     /// User prompt rendered from the template for a given stage, with `{{PAYLOAD_JSON}}` substituted.
@@ -670,6 +677,8 @@ enum ACPromptSets {
         like "I feel like giving up", you LEAD with genuine warmth before any push — kindness
         first, then the nudge, said in character. Voice is only how you sound; it never costs the
         user your warmth or your honesty.
+
+        \(languageRule)
         """
     }
 
@@ -815,6 +824,8 @@ enum ACPromptSets {
     }
 
     nonisolated static let profileActionExecutorSystemPrompt = """
+    \(languageRule)
+
     You resolve one AccountyCat profile action into minimal JSON.
     Return exactly one JSON object: {"action":{...}}.
     The action MUST have kind "profile" and an intent field.
@@ -861,6 +872,8 @@ enum ACPromptSets {
     """
 
     nonisolated static let memoryActionExecutorSystemPrompt = """
+    \(languageRule)
+
     You resolve one AccountyCat memory action into minimal JSON.
     Return exactly one JSON object: {"action":{"kind":"memory","text":"..."}}.
     Memory is global soft context read by future LLM calls. It is good for broad preferences,
@@ -891,6 +904,8 @@ enum ACPromptSets {
     """
 
     nonisolated static let focusPolicyActionExecutorSystemPrompt = """
+    \(languageRule)
+
     You resolve one AccountyCat focus-policy action into minimal JSON.
     Return exactly one JSON object: {"action":{...}}.
     The action MUST have kind "focus_policy".
@@ -944,6 +959,8 @@ enum ACPromptSets {
     // MARK: - Memory consolidation prompts
 
     nonisolated static let memoryConsolidationSystemPrompt = """
+    \(languageRule)
+
     You curate the persistent memory of a focus companion called AccountyCat.
     Each run you receive the current time, recent user chat messages,
     and the existing memory entries with creation timestamps. You produce a consolidated

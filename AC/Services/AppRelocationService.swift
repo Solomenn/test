@@ -54,12 +54,12 @@ enum AppRelocationService {
         let fm = FileManager.default
 
         let alert = NSAlert()
-        alert.messageText = "Move AccountyCat to Applications?"
+        alert.messageText = "把 AccountyCat 移到“应用程序”？"
         alert.informativeText =
-            "AccountyCat needs to live in your Applications folder for macOS permissions "
-            + "(Screen Recording and Accessibility) to work reliably. It'll move itself and reopen — takes a second."
-        alert.addButton(withTitle: "Move to Applications")
-        alert.addButton(withTitle: "Quit")
+            "AccountyCat 要放在“应用程序”文件夹里，macOS 的权限"
+            + "（录屏和辅助功能）才能正常生效。它会自己移过去再打开。"
+        alert.addButton(withTitle: "移到“应用程序”")
+        alert.addButton(withTitle: "退出")
         alert.alertStyle = .informational
         NSApp.activate(ignoringOtherApps: true)
 
@@ -84,11 +84,11 @@ enum AppRelocationService {
             // Most likely /Applications isn't writable without admin rights. Fall back
             // to a Finder reveal with manual instructions rather than dead-ending.
             let failure = NSAlert()
-            failure.messageText = "Couldn't move AccountyCat automatically"
+            failure.messageText = "没能自动移动 AccountyCat"
             failure.informativeText =
-                "Please drag AccountyCat into your Applications folder, then open it from there."
-            failure.addButton(withTitle: "Show in Finder")
-            failure.addButton(withTitle: "Quit")
+                "请把 AccountyCat 拖进“应用程序”文件夹，再从那里打开。"
+            failure.addButton(withTitle: "在访达中显示")
+            failure.addButton(withTitle: "退出")
             if failure.runModal() == .alertFirstButtonReturn {
                 NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: bundlePath)])
             }

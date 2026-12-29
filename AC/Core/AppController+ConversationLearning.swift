@@ -78,11 +78,11 @@ extension AppController {
     func consolidateMemoryNow() {
         guard !state.memoryEntries.isEmpty else { return }
         guard state.setupStatus == .ready else {
-            setupErrorMessage = "Finish setup before AC can run memory consolidation."
+            setupErrorMessage = "先完成设置，AC 才能整理记忆。"
             return
         }
         if !state.monitoringConfiguration.usesOnlineInference, !setupDiagnostics.runtimePresent {
-            setupErrorMessage = "Install the local runtime first, or switch to online mode."
+            setupErrorMessage = "请先安装本机运行环境，或改用在线模式。"
             return
         }
         startMemoryConsolidation(now: Date(), reason: "manual")
@@ -170,9 +170,9 @@ extension AppController {
                 result = CompanionChatResult(
                     reply: usingOnline
                         ? (directOpenAIEnabled
-                            ? "Enable direct OpenAI mode with an OpenAI API key in Settings, then I can chat."
-                            : "Add your DeepSeek or OpenRouter API key in Settings, then I can chat.")
-                        : "Finish local setup first, or switch to online mode in Settings.",
+                            ? "请先在设置里填 OpenAI 的 API key，我才能聊天。"
+                            : "请先在设置里填 DeepSeek 或 OpenRouter 的 API key，我才能聊天。")
+                        : "请先完成本机设置，或在设置里改用在线模式。",
                     actions: [],
                     schedule: nil
                 )
@@ -208,8 +208,8 @@ extension AppController {
                 } else {
                     result = CompanionChatResult(
                         reply: usingOnline
-                            ? "Couldn't reach \(activeOnlineProvider.displayName). Check the API key, your connection, and the model name."
-                            : "I couldn't answer just now. Check the logs and local runtime status.",
+                            ? "连不上 \(activeOnlineProvider.displayName)。请检查 API key 和网络。"
+                            : "刚才没能回答。请查看日志和本机运行环境。",
                         actions: [],
                         schedule: nil
                     )
@@ -624,7 +624,7 @@ extension AppController {
         let kind: String
         switch rule.kind {
         case .allow: kind = "allowed"
-        case .tolerate: kind = "tolerated"
+        case .tolerate: kind = "可以接受"
         case .disallow: kind = "blocked"
         case .discourage: kind = "discouraged"
         case .limit: kind = "limited"
@@ -785,6 +785,12 @@ extension AppController {
     nonisolated static func replyPromisesMemory(reply: String) -> Bool {
         let lowered = reply.lowercased()
         let phrases = [
+            "我会记住",
+            "我会记得",
+            "我记住了",
+            "记住了",
+            "记下了",
+            "我会注意",
             "i'll keep that in mind",
             "i will keep that in mind",
             "keep that in mind",
@@ -984,7 +990,7 @@ extension AppController {
         let reason = action.reason?.cleanedSingleLine
         let message = (text?.isEmpty == false ? text : nil)
             ?? (reason?.isEmpty == false ? reason : nil)
-            ?? "Time to check your focus."
+            ?? "看看你现在是不是在做正事。"
         let nudge = RecurringNudge(
             hour: hour,
             minute: minute,
@@ -1225,15 +1231,15 @@ extension AppController {
     func normalizedFocusPolicyIntent(_ intent: String?) -> (kind: PolicyRuleKind?, summaryVerb: String) {
         switch intent?.cleanedSingleLine.lowercased() {
         case "allow", "safelist", "safe", "ok", "okay":
-            return (.allow, "Allow")
+            return (.allow, "允许")
         case "tolerate", "briefly", "sometimes":
-            return (.tolerate, "Tolerate")
+            return (.tolerate, "容忍")
         case "block", "disallow", "badlist", "deny":
-            return (.disallow, "Block")
+            return (.disallow, "禁止")
         case "discourage", "nudge":
-            return (.discourage, "Discourage")
+            return (.discourage, "少用")
         case "limit":
-            return (.limit, "Limit")
+            return (.limit, "限时")
         default:
             return (nil, "")
         }
@@ -1516,7 +1522,7 @@ extension AppController {
                 } else {
                     // Keep whatever is there; just record that we tried, so we back off a day.
                     if reason == "manual" {
-                        self.setupErrorMessage = "Memory consolidation did not return a usable result."
+                        self.setupErrorMessage = "整理记忆没有得到可用的结果。"
                     }
                     self.persistState()
                 }

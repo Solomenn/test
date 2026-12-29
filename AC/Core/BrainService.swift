@@ -131,7 +131,7 @@ final class BrainService: NSObject {
             }
             let minutesLeft = max(1, Int((secondsLeft / 60).rounded(.up)))
             let warning =
-                "Heads up — your \(activeProfile.name) session ends in \(minutesLeft) min. Want to extend?"
+                "提醒一下，“\(activeProfile.name)”还有 \(minutesLeft) 分钟结束，要延长吗？"
             state.chatHistory.append(
                 ChatMessage(
                     role: .assistant,
@@ -179,7 +179,7 @@ final class BrainService: NSObject {
                 ChatMessage(
                     role: .assistant,
                     text:
-                        "Still in the zone — extending \(activeProfile.name) to \(untilText). Wrap up when you're ready.",
+                        "状态正好，把“\(activeProfile.name)”延长到 \(untilText)，想停随时停。",
                     timestamp: now,
                     style: .profileEvent,
                     interruptionPolicy: .deferred
@@ -229,11 +229,11 @@ final class BrainService: NSObject {
     ) -> String {
         switch character.tone {
         case .warm:
-            return "Session complete — \(profile.name) is wrapped. Nicely done. You're back in everyday mode now; take a clean breather before the next thing."
+            return "“\(profile.name)”完成了，做得好。现在是日常模式，先歇口气再做下一件。"
         case .thoughtful:
-            return "\(profile.name) is complete. That was a solid block. You're back in everyday mode now, and a small reset would suit the landing."
+            return "“\(profile.name)”完成了，这一段很扎实。现在是日常模式，休息一下吧。"
         case .sharp:
-            return "\(profile.name) complete. Good finish. You're back in everyday mode; step out cleanly, then decide the next move."
+            return "“\(profile.name)”完成，收得漂亮。现在是日常模式，想好下一步再动。"
         }
     }
 
@@ -301,19 +301,19 @@ final class BrainService: NSObject {
     ) -> (status: String, banner: String?) {
         if failureMessage == OnlineModelService.openRouterBillingFailureMessage {
             let provider = OnlineProviderRouting.provider(for: .monitoringText).displayName
-            let banner = "\(provider) key has no remaining credits or budget. Top up \(provider), then AC will resume automatically."
+            let banner = "\(provider) 余额不足。给 \(provider) 充值后，AC 会自动继续。"
             return (banner, banner)
         }
         if consecutiveFailures >= 3 {
             let banner = timedOut
-                ? "Connection looks unstable, so AC may miss a check-in. Retrying with backup models…"
-                : "AC is having trouble reaching the model provider. Retrying with backup models…"
+                ? "网络不稳定，AC 可能会漏掉几次检查，正在重试…"
+                : "AC 连不上 AI 服务商，正在重试…"
             return (banner, banner)
         }
 
         let status = timedOut
-            ? "AC check-in timed out on an unstable connection — retrying…"
-            : "AC check-in hiccup — retrying…"
+            ? "网络不稳定，检查超时，正在重试…"
+            : "检查出了点小问题，正在重试…"
         return (status, nil)
     }
 
@@ -347,7 +347,7 @@ final class BrainService: NSObject {
     }
 
     nonisolated static func degradedConnectionNotice() -> String {
-        "Connection looks weak. AC is checking without screenshots for a bit."
+        "网络较弱，AC 暂时不看截图。"
     }
 
     nonisolated static func shouldDegradeOnlineVisionToTextOnly(
@@ -442,13 +442,13 @@ final class BrainService: NSObject {
     ) -> String {
         switch reason {
         case .ownApplication:
-            return "AC doesn't monitor itself."
+            return "AC 不看自己。"
         case .outsideAppAllowlist, .skippedAppBlocklist:
-            return "AC is idle for \(context.appName) due to your app scope setting."
+            return "按你的设置，AC 不看 \(context.appName)。"
         case .privateBrowserWindow:
-            return "AC is idle for this private browser window."
+            return "AC 不看这个无痕窗口。"
         case .browserTab(let exclusion):
-            return "AC is idle for \(exclusion.displayTitle)."
+            return "AC 不看 \(exclusion.displayTitle)。"
         }
     }
 
@@ -502,7 +502,7 @@ final class BrainService: NSObject {
 
         state.permissions = PermissionService.currentSnapshot()
         statusSink?(
-            "Screen Recording access appears unavailable. Re-enable it in System Settings to restore screenshots."
+            "录屏权限好像没了，请到系统设置里重新打开。"
         )
         stateSink?(baseState, state)
 
@@ -890,7 +890,7 @@ final class BrainService: NSObject {
 
         if state.setupStatus != .ready {
             moodSink?(.setup)
-            statusSink?("Waiting for setup to finish.")
+            statusSink?("等设置完成。")
             return
         }
 
@@ -904,7 +904,7 @@ final class BrainService: NSObject {
                 at: Date()
             )
             moodSink?(.paused)
-            statusSink?("Monitoring paused.")
+            statusSink?("已暂停。")
             return
         }
 
@@ -913,14 +913,14 @@ final class BrainService: NSObject {
         {
             cancelActiveEvaluationIfNeeded(reason: "permissions_missing")
             moodSink?(.setup)
-            statusSink?("Required permissions are still missing.")
+            statusSink?("还缺权限。")
             return
         }
 
         if !isSessionAvailable {
             cancelActiveEvaluationIfNeeded(reason: "session_unavailable")
             moodSink?(.idle)
-            statusSink?("Session inactive. AC is standing by.")
+            statusSink?("电脑没在使用，AC 待命中。")
             return
         }
 
@@ -935,7 +935,7 @@ final class BrainService: NSObject {
                 state: state,
                 detail: "overlay_open"
             )
-            statusSink?("Overlay is open — waiting for you.")
+            statusSink?("全屏提醒开着，等你回应。")
             return
         }
 
@@ -952,7 +952,7 @@ final class BrainService: NSObject {
             )
             moodSink?(.watching)
             let notice =
-                "No internet connection. AC paused online monitoring and will resume automatically."
+                "没有网络。AC 先暂停，联网后自动继续。"
             statusSink?(notice)
             connectionProblemSink?(notice)
             stateSink?(baseState, state)
@@ -1034,7 +1034,7 @@ final class BrainService: NSObject {
                 ChatMessage(
                     role: .assistant,
                     text:
-                        "\(scheduledProfile.name) activated (\(scheduledProfile.recurringSchedule?.scheduleDescription() ?? "scheduled")).",
+                        "“\(scheduledProfile.name)”已开始（\(scheduledProfile.recurringSchedule?.scheduleDescription() ?? "scheduled")）。",
                     timestamp: now,
                     interruptionPolicy: .deferred
                 ))
@@ -1100,7 +1100,7 @@ final class BrainService: NSObject {
             )
             stateSink?(baseState, state)
             moodSink?(.idle)
-            statusSink?("You look idle, so AC backed off.")
+            statusSink?("你好像不在，AC 先不看。")
             lastObservedAt = now
             lastCheckSink?(now)
             return
@@ -1108,7 +1108,7 @@ final class BrainService: NSObject {
 
         guard let context = contextProvider?() ?? SnapshotService.frontmostContext() else {
             moodSink?(.idle)
-            statusSink?("Could not read the active app yet.")
+            statusSink?("还读不到当前软件。")
             return
         }
 
@@ -1132,7 +1132,7 @@ final class BrainService: NSObject {
             state.recentActions = Array(state.recentActions.prefix(12))
             stateSink?(baseState, state)
             moodSink?(.escalatedHard)
-            statusSink?("\(context.appName) was minimized. Explain why it serves your goals.")
+            statusSink?("\(context.appName) 被最小化了。说说它对你的目标有什么用。")
             hardEscalationReopenSink?(context.appName)
             return
         }
@@ -1187,7 +1187,7 @@ final class BrainService: NSObject {
                 }
             }
             moodSink?(.watching)
-            statusSink?("In a call — AC is quiet.")
+            statusSink?("你在通话，AC 保持安静。")
             wasInCallLastTick = true
             return
         } else if wasInCallLastTick {
@@ -1249,7 +1249,7 @@ final class BrainService: NSObject {
 
         guard !isEvaluating else {
             moodSink?(.watching)
-            statusSink?("Watching \(context.appName) quietly.")
+            statusSink?("静静看着 \(context.appName)。")
             stateSink?(baseState, state)
             return
         }
@@ -1310,7 +1310,7 @@ final class BrainService: NSObject {
                 message: "skip: \(evaluationPlan.reason ?? "not_due") · \(skipDetail)"
             )
             moodSink?(.watching)
-            statusSink?("Watching \(context.appName) quietly.")
+            statusSink?("静静看着 \(context.appName)。")
             stateSink?(baseState, state)
             lastCheckSink?(now)
             return
@@ -1345,7 +1345,7 @@ final class BrainService: NSObject {
                 message: "skip: local_runtime_busy · \(skipDetail)"
             )
             moodSink?(.watching)
-            statusSink?("Local chat has priority. Monitoring will resume shortly.")
+            statusSink?("先处理聊天，稍后继续看着。")
             stateSink?(baseState, state)
             lastCheckSink?(now)
             return
@@ -1362,7 +1362,7 @@ final class BrainService: NSObject {
         }
 
         if let visualCheckReason = evaluationPlan.visualCheckReason {
-            statusSink?("Running periodic visual check for \(context.appName).")
+            statusSink?("正在定时看一眼 \(context.appName)。")
             await appendObservationEvent(
                 context: context,
                 state: state,
@@ -1381,8 +1381,8 @@ final class BrainService: NSObject {
         } else {
             statusSink?(
                 evaluationPlan.requiresScreenshot
-                    ? "Evaluating \(context.appName) with a local snapshot."
-                    : "Evaluating \(context.appName) from title and usage context.")
+                    ? "正在看截图判断 \(context.appName)。"
+                    : "正在看标题判断 \(context.appName)。")
         }
 
         let session = await ensureTelemetrySessionIfNeeded(for: state)
@@ -1455,7 +1455,7 @@ final class BrainService: NSObject {
                 category: "snapshot-permission"
             )
             if !lostScreenRecordingPermission {
-                statusSink?("Snapshot capture failed. Trying again later.")
+                statusSink?("截图失败，稍后再试。")
             }
             stateSink?(baseState, state)
             await ActivityLogService.shared.append(
@@ -1555,7 +1555,7 @@ final class BrainService: NSObject {
                 return
             }
             moodSink?(.watching)
-            statusSink?("Context changed during evaluation — cancelled.")
+            statusSink?("你切换了窗口，这次判断取消。")
             stateSink?(baseState, state)
             return
         } catch {
@@ -1644,7 +1644,7 @@ final class BrainService: NSObject {
                     return
                 }
                 moodSink?(.watching)
-                statusSink?("Context changed during retry — cancelled.")
+                statusSink?("你切换了窗口，这次重试取消。")
                 stateSink?(baseState, state)
                 return
             } catch {
@@ -1767,7 +1767,7 @@ final class BrainService: NSObject {
                     return
                 }
                 moodSink?(.watching)
-                statusSink?("Context changed during retry — cancelled.")
+                statusSink?("你切换了窗口，这次重试取消。")
                 stateSink?(baseState, state)
                 return
             } catch {
@@ -1815,7 +1815,7 @@ final class BrainService: NSObject {
 
         guard lastObservedContext?.contextKey == context.contextKey else {
             moodSink?(.watching)
-            statusSink?("Context changed during evaluation — action discarded.")
+            statusSink?("你切换了窗口，这次提醒取消。")
             stateSink?(baseState, state)
             await appendFailureIfNeeded(
                 domain: "policy",
@@ -1854,7 +1854,7 @@ final class BrainService: NSObject {
             attachIntervention(actionID, toLatestSegmentIn: &state)
             stateSink?(baseState, state)
             moodSink?(.nudging)
-            statusSink?("Nudged while you were in \(context.appName).")
+            statusSink?("你在 \(context.appName) 时提醒了你。")
             executiveArm.perform(.showNudge(message))
             pendingReactionsByEvaluationID[evaluationID] = PendingReaction(
                 episodeID: evaluationEpisode?.id ?? activeEpisode?.id ?? "",
@@ -1892,8 +1892,8 @@ final class BrainService: NSObject {
             moodSink?(presentation.isHardEscalation ? .escalatedHard : .escalated)
             statusSink?(
                 presentation.isHardEscalation
-                    ? "Hard escalation — asking why \(context.appName) serves your goals."
-                    : "Escalated after repeated distraction signals.")
+                    ? "正在问你 \(context.appName) 对目标有什么用。"
+                    : "多次走神，弹出了全屏提醒。")
             executiveArm.perform(.showOverlay(presentation))
             pendingReactionsByEvaluationID[evaluationID] = PendingReaction(
                 episodeID: evaluationEpisode?.id ?? activeEpisode?.id ?? "",
@@ -1909,7 +1909,7 @@ final class BrainService: NSObject {
                 state.lastFocusedBundleIdentifier = context.bundleIdentifier
             }
             moodSink?(.watching)
-            statusSink?("No action needed in \(context.appName).")
+            statusSink?("\(context.appName)：不用提醒。")
             stateSink?(baseState, state)
         }
 
@@ -2270,7 +2270,7 @@ final class BrainService: NSObject {
 
     private func handleMonitoringConfigurationError(_ error: Error) {
         moodSink?(.setup)
-        statusSink?("Monitoring configuration is invalid. Reset it in the app settings.")
+        statusSink?("设置无效，请到设置里重置。")
         Task {
             await ActivityLogService.shared.append(
                 category: "monitoring-config", message: error.localizedDescription)

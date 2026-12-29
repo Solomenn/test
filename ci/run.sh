@@ -15,13 +15,11 @@ step() { # step 名字 上限 命令...
 step machine 30 bash -c 'sw_vers; xcodebuild -version'
 step build 1200 bash ci/build.sh || exit 1
 step install 120 env AC_ZIP=$PWD/build/AccountyCat.zip AC_NOOPEN=1 bash install.sh || exit 1
-step publish 120 bash -c 'gh release create accountycat-deepseek build/AccountyCat.zip --target accountycat-deepseek --latest=false --title "AccountyCat（可用 DeepSeek key）" --notes "基于 strjonas/AccountyCat 1.0.5（MIT 许可），加了直接调用 DeepSeek 的功能。只支持 Apple 芯片、macOS 26 或更新。" || gh release upload accountycat-deepseek build/AccountyCat.zip --clobber'
 step grant 60 bash -c 'sudo python3 ci/grant.py "$PWD"; sudo killall tccd; sleep 2'
 bash ci/beat.sh > /dev/null 2>&1 & BEAT=$!
-step trace 420 bash ci/test.sh
+step trace 300 bash ci/test.sh
 sudo pkill -f ci/mock.py; pkill -x AC; kill $BEAT
-if [ ! -f /tmp/skip ] && [ -f ci/full ]; then
 step unit 1200 bash -c 'xcodebuild test -project AC.xcodeproj -scheme AC -destination platform=macOS -only-testing:ACTests -derivedDataPath dd-test CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "✘|error:|failed|Test run|TEST " | tail -100'
+step publish 120 bash -c 'gh release create accountycat-deepseek build/AccountyCat.zip --target accountycat-deepseek --latest=false --title "AccountyCat（可用 DeepSeek key）" --notes "基于 strjonas/AccountyCat 1.0.5（MIT 许可），加了直接调用 DeepSeek 的功能。只支持 Apple 芯片、macOS 26 或更新。" || gh release upload accountycat-deepseek build/AccountyCat.zip --clobber'
 step inspector 900 xcodebuild build -project AC.xcodeproj -scheme ACInspector -derivedDataPath dd-test CODE_SIGNING_ALLOWED=NO -quiet
-fi
 echo done >> "$S/steps.txt"; step finish 5 true

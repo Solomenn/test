@@ -134,7 +134,7 @@ extension AppController {
     func revealManagedModelLocation() {
         localModelStorageError = nil
         guard let selectedInstalledModel else {
-            localModelStorageError = "No AC-downloaded local models were found."
+            localModelStorageError = "没有找到 AC 下载的本机模型。"
             return
         }
         let targetPath = selectedInstalledModel.modelPath
@@ -146,7 +146,7 @@ extension AppController {
 
         let parentURL = url.deletingLastPathComponent()
         guard FileManager.default.fileExists(atPath: parentURL.path) else {
-            localModelStorageError = "The model folder does not exist yet."
+            localModelStorageError = "模型文件夹还不存在。"
             return
         }
 
@@ -156,7 +156,7 @@ extension AppController {
     func deleteManagedModels() {
         guard !deletingManagedModels else { return }
         guard let selectedInstalledModel else {
-            localModelStorageError = "No AC-downloaded local models were found."
+            localModelStorageError = "没有找到 AC 下载的本机模型。"
             return
         }
 
@@ -183,8 +183,8 @@ extension AppController {
                 self.selectedInstalledModelCachePath = remaining.first?.cachePath
                 self.localModelStorageMessage =
                     removed > 0
-                    ? "Deleted \(Self.shortModelName(for: selectedInstalledModel.modelIdentifier))."
-                    : "That AC-downloaded local model was already gone."
+                    ? "已删除 \(Self.shortModelName(for: selectedInstalledModel.modelIdentifier))。"
+                    : "那个本机模型已经不在了。"
             } catch {
                 self.localModelStorageError = error.localizedDescription
             }
@@ -196,11 +196,11 @@ extension AppController {
     func importCurrentModelToOllama() {
         guard !importingModelToOllama else { return }
         guard let selectedInstalledModel else {
-            localModelStorageError = "Download a local model first."
+            localModelStorageError = "请先下载一个本机模型。"
             return
         }
         guard let ollamaPath = Self.resolvedExecutablePath("ollama") else {
-            localModelStorageError = "Ollama is not installed or not on PATH."
+            localModelStorageError = "没有安装 Ollama，或者找不到它。"
             return
         }
 
@@ -218,7 +218,7 @@ extension AppController {
                     modelName: ollamaModelName
                 )
                 self.localModelStorageMessage =
-                    "Imported to Ollama as \(ollamaModelName). Ollama stores its own copy; check `ollama list`."
+                    "已导入 Ollama，名字是 \(ollamaModelName)。Ollama 会另存一份。"
             } catch {
                 self.localModelStorageError = error.localizedDescription
             }
@@ -645,7 +645,7 @@ extension AppController {
         let text = textID.cleanedSingleLine
         let image = imageID.cleanedSingleLine
         guard !text.isEmpty, !image.isEmpty else {
-            addOnlineModelError = "Enter both a text model and an image model."
+            addOnlineModelError = "请同时填文字模型和看图模型。"
             return
         }
 
@@ -985,8 +985,8 @@ extension AppController {
                     )
                 }
                 self.localModelStorageMessage = removed > 0
-                    ? "Deleted \(Self.shortModelName(for: identifier))."
-                    : "That local model was already gone."
+                    ? "已删除 \(Self.shortModelName(for: identifier))。"
+                    : "那个本机模型已经不在了。"
                 self.brainService?.handleMonitoringConfigurationChange()
                 self.refreshSystemState(persist: false)
                 self.persistState()
@@ -1024,7 +1024,7 @@ extension AppController {
     var modelMismatchNotice: String? {
         if state.monitoringConfiguration.usesOnlineInference, directOpenAIEnabled {
             return
-                "Direct OpenAI mode active: all online LLM traffic uses \(OnlineProviderRouting.directOpenAIModelIdentifier)."
+                "正在直接使用 OpenAI：\(OnlineProviderRouting.directOpenAIModelIdentifier)。"
         }
         // DeepSeek serves every request with one model, so there is nothing to mismatch.
         if state.monitoringConfiguration.usesOnlineInference, usesDeepSeek {
@@ -1035,9 +1035,9 @@ extension AppController {
             let pendingName = Self.shortModelName(for: pending.modelIdentifier)
             let fallbackName = Self.shortModelName(for: pending.fallbackIdentifier)
             if pending.autoSelectWhenReady {
-                return "Downloading \(pendingName). Using \(fallbackName) until it finishes, then AC will switch automatically."
+                return "正在下载 \(pendingName)。下完之前先用 \(fallbackName)，之后自动切换。"
             }
-            return "Downloading \(pendingName). Current active model stays \(fallbackName)."
+            return "正在下载 \(pendingName)。现在还是用 \(fallbackName)。"
         }
         guard let lastUsed = lastUsedModelIdentifier else { return nil }
         let config = state.monitoringConfiguration
@@ -1058,7 +1058,7 @@ extension AppController {
         }
         let usedShort = Self.shortModelName(for: lastUsed)
         let configShort = Self.shortModelName(for: configured)
-        return "Using \(usedShort) while \(configShort) is temporarily unavailable."
+        return "\(configShort) 暂时不可用，先用 \(usedShort)。"
     }
 
     func refreshOpenRouterKeyInfo() {
@@ -1455,13 +1455,13 @@ extension AppController {
         guard setupDiagnostics.canInstall else {
             runtimeUpdateMessage = nil
             setupErrorMessage =
-                "Missing tools: \(setupDiagnostics.missingTools.joined(separator: ", "))"
+                "缺少工具：\(setupDiagnostics.missingTools.joined(separator: ", "))"
             dependencyInstallPromptVisible = true
             return
         }
 
         updatingRuntime = true
-        runtimeUpdateMessage = "Updating local runtime…"
+        runtimeUpdateMessage = "正在更新本机运行环境…"
         setupErrorMessage = nil
         logActivity(
             "setup",
@@ -1474,7 +1474,7 @@ extension AppController {
                 try await RuntimeSetupService.installRuntime { [weak self] chunk in
                     let line = chunk.trimmingCharacters(in: .whitespacesAndNewlines)
                     if !line.isEmpty {
-                        self?.runtimeUpdateMessage = "Updating runtime — \(line.prefix(80))"
+                        self?.runtimeUpdateMessage = "正在更新运行环境：\(line.prefix(80))"
                     }
                 }
                 try Task.checkCancellation()
@@ -1498,7 +1498,7 @@ extension AppController {
             } catch {
                 updatingRuntime = false
                 runtimeUpdateMessage = nil
-                setupErrorMessage = "Runtime update failed: \(error.localizedDescription)"
+                setupErrorMessage = "运行环境更新失败：\(error.localizedDescription)"
                 logActivity("setup", "Runtime update failed: \(error.localizedDescription)")
                 refreshSystemState()
             }
@@ -1511,7 +1511,7 @@ extension AppController {
         refreshSystemState()
         guard setupDiagnostics.canInstall else {
             setupErrorMessage =
-                "Missing tools: \(setupDiagnostics.missingTools.joined(separator: ", "))"
+                "缺少工具：\(setupDiagnostics.missingTools.joined(separator: ", "))"
             dependencyInstallPromptVisible = true
             return
         }
@@ -1696,9 +1696,9 @@ extension AppController {
             case .commandFailed(let command, let status, let output):
                 let trimmed = output.trimmingCharacters(in: .whitespacesAndNewlines)
                 if trimmed.isEmpty {
-                    return "Command failed (\(status)): \(command)"
+                    return "命令失败（\(status)）：\(command)"
                 }
-                return "Command failed (\(status)): \(trimmed)"
+                return "命令失败（\(status)）：\(trimmed)"
             }
         }
     }

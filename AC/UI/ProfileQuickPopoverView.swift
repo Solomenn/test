@@ -34,7 +34,7 @@ private enum ProfileSessionDurationChoice: String, CaseIterable, Identifiable {
         case .sixty: return "1h"
         case .ninety: return "90m"
         case .oneTwenty: return "2h"
-        case .custom: return "Custom"
+        case .custom: return "自定义"
         }
     }
 }
@@ -81,16 +81,16 @@ struct ProfileQuickPopoverView: View {
             }
             return "\(minutes)m"
         }
-        return "custom time"
+        return "自定义时间"
     }
     private var currentStatusLine: String {
         if active.isDefault {
-            return "Everyday mode is active."
+            return "现在是日常模式。"
         }
         if let expiresAt = active.expiresAt {
-            return "Ends at \(timeLabel(expiresAt)) · \(remainingText(until: expiresAt)) left"
+            return "\(timeLabel(expiresAt)) 结束 · 还剩 \(remainingText(until: expiresAt))"
         }
-        return "No timer set."
+        return "没有计时。"
     }
 
     var body: some View {
@@ -164,7 +164,7 @@ struct ProfileQuickPopoverView: View {
                 .foregroundStyle(.secondary)
 
             if active.isDefault {
-                Text("Pick a profile below to start a timed session.")
+                Text("在下面选一个模式，开始计时。")
                     .font(.ac(11))
                     .foregroundStyle(.secondary)
             } else if let description = active.description?.trimmingCharacters(
@@ -192,13 +192,13 @@ struct ProfileQuickPopoverView: View {
 
     private var extendSection: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("CURRENT SESSION")
+            Text("当前时段")
                 .font(.system(size: 9.5, weight: .bold, design: .rounded))
                 .tracking(0.08)
                 .foregroundStyle(Color.acTextPrimary.opacity(0.42))
 
             HStack(spacing: 8) {
-                Button("Add \(selectedDurationLabel)") {
+                Button("加 \(selectedDurationLabel)") {
                     guard let minutes = selectedMinutes else { return }
                     _ = controller.extendActiveProfile(
                         byMinutes: minutes,
@@ -210,7 +210,7 @@ struct ProfileQuickPopoverView: View {
                 .disabled(selectedMinutes == nil)
 
                 if let expiresAt = active.expiresAt {
-                    Text("Now ending \(timeLabel(expiresAt))")
+                    Text("现在到 \(timeLabel(expiresAt)) 结束")
                         .font(.ac(11))
                         .foregroundStyle(.secondary)
                 }
@@ -222,14 +222,14 @@ struct ProfileQuickPopoverView: View {
 
     private var savedProfilesSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("SAVED PROFILES")
+            Text("已保存的模式")
                 .font(.system(size: 9.5, weight: .bold, design: .rounded))
                 .tracking(0.08)
                 .foregroundStyle(Color.acTextPrimary.opacity(0.42))
 
             if switchableProfiles.isEmpty {
                 Text(
-                    "No other saved profiles yet. Tell AC “help me focus on coding for 2 hours” to create one."
+                    "还没有其他模式。对 AC 说“帮我专心写两小时代码”，就会建一个。"
                 )
                 .font(.ac(11))
                 .foregroundStyle(.secondary)
@@ -260,7 +260,7 @@ struct ProfileQuickPopoverView: View {
                 Spacer(minLength: 10)
 
                 if profile.isDefault {
-                    Button("Switch") {
+                    Button("切换") {
                         _ = controller.activateProfile(
                             id: profile.id,
                             reason: "user_switched",
@@ -270,12 +270,12 @@ struct ProfileQuickPopoverView: View {
                     }
                     .buttonStyle(QuickPopoverQuietButton())
                 } else if startingProfileID == profile.id {
-                    Button("Cancel") {
+                    Button("取消") {
                         startingProfileID = nil
                     }
                     .buttonStyle(QuickPopoverQuietButton())
                 } else {
-                    Button("Start") {
+                    Button("开始") {
                         startingProfileID = profile.id
                     }
                     .buttonStyle(QuickPopoverPrimaryButton())
@@ -335,19 +335,19 @@ struct ProfileQuickPopoverView: View {
             }
 
             if selectedDuration == .custom {
-                TextField("Custom minutes (5-720)", text: $customMinutesText)
+                TextField("自定义分钟数（5-720）", text: $customMinutesText)
                     .textFieldStyle(.roundedBorder)
                     .font(.ac(11))
             }
 
             HStack {
                 if selectedMinutes == nil {
-                    Text("Choose a duration")
+                    Text("选择时长")
                         .font(.ac(10))
                         .foregroundStyle(Color.orange.opacity(0.88))
                 }
                 Spacer()
-                Button("Start session") {
+                Button("开始") {
                     guard let minutes = selectedMinutes else { return }
                     _ = controller.activateProfile(
                         id: profileID,
@@ -373,7 +373,7 @@ struct ProfileQuickPopoverView: View {
                 HStack(spacing: 5) {
                     Image(systemName: "gearshape")
                         .font(.system(size: 11, weight: .semibold))
-                    Text("Settings")
+                    Text("设置")
                         .font(.ac(11, weight: .medium))
                 }
                 .foregroundStyle(accent.opacity(0.85))
@@ -393,7 +393,7 @@ struct ProfileQuickPopoverView: View {
 
     private var footerRow: some View {
         HStack(spacing: 8) {
-            Button("Open AccountyCat") {
+            Button("打开 AccountyCat") {
                 controller.openMainPopover?()
             }
             .buttonStyle(QuickPopoverQuietButton())
@@ -405,7 +405,7 @@ struct ProfileQuickPopoverView: View {
                     Circle()
                         .fill(accent)
                         .frame(width: 6, height: 6)
-                    Text("New note")
+                    Text("新笔记")
                         .font(.ac(10))
                         .foregroundStyle(.secondary)
                 }
@@ -415,14 +415,14 @@ struct ProfileQuickPopoverView: View {
 
     private func profileRowSubtitle(for profile: FocusProfile) -> String {
         if profile.isDefault {
-            return "Switch back to everyday mode."
+            return "切回日常模式。"
         }
         if let description = profile.description?.trimmingCharacters(in: .whitespacesAndNewlines),
             !description.isEmpty
         {
             return description
         }
-        return "Reuse this profile with a fresh timer."
+        return "用这个模式重新计时。"
     }
 
     private func remainingText(until date: Date) -> String {

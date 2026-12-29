@@ -40,11 +40,11 @@ struct ProfileBarView: View {
             .frame(width: 30, height: 30)
 
             VStack(alignment: .leading, spacing: 2) {
-                Text("OPEN MODE")
+                Text("日常模式")
                     .font(.system(size: 9.5, weight: .bold, design: .rounded))
                     .tracking(0.08)
                     .foregroundStyle(Color.acTextPrimary.opacity(0.42))
-                Text("watching gently · start a focus to go strict")
+                Text("轻轻看着 · 开始专注后会更严格")
                     .font(.ac(11, weight: .semibold))
                     .foregroundStyle(Color.acTextPrimary.opacity(0.76))
                     .lineLimit(1)
@@ -57,7 +57,7 @@ struct ProfileBarView: View {
                 onPick()
             } label: {
                 HStack(spacing: 5) {
-                    Text("pick focus")
+                    Text("选择专注")
                     Image(systemName: "arrow.right")
                         .font(.system(size: 9, weight: .bold))
                 }
@@ -94,7 +94,7 @@ struct ProfileBarView: View {
 
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 4) {
-                        Text("FOCUS")
+                        Text("专注")
                             .font(.system(size: 9.5, weight: .bold, design: .rounded))
                             .tracking(0.08)
                             .foregroundStyle(active.swiftUIColor)
@@ -213,7 +213,7 @@ struct ProfileBarView: View {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.dateFormat = "HH:mm"
-        return "\(timeStr) · started \(formatter.string(from: active.activatedAt ?? Date()))"
+        return "\(timeStr) · \(formatter.string(from: active.activatedAt ?? Date())) 开始"
     }
 }
 

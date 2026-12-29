@@ -819,7 +819,7 @@ final class LLMMonitorAlgorithm: MonitoringAlgorithm {
                         evaluationID: input.evaluationID,
                         contextKey: distraction.contextKey ?? "unknown",
                         appName: input.snapshot.appName,
-                        prompt: finalPresentation.prompt ?? "This looks a bit off-track — what's going on?",
+                        prompt: finalPresentation.prompt ?? "这看起来有点跑题，怎么了？",
                         createdAt: input.now,
                         lastSubmittedAt: nil,
                         lastResult: nil
@@ -852,7 +852,7 @@ final class LLMMonitorAlgorithm: MonitoringAlgorithm {
                         evaluationID: input.evaluationID,
                         contextKey: distraction.contextKey ?? "unknown",
                         appName: input.snapshot.appName,
-                        prompt: presentation.prompt ?? "This looks a bit off-track — what's going on?",
+                        prompt: presentation.prompt ?? "这看起来有点跑题，怎么了？",
                         createdAt: input.now,
                         lastSubmittedAt: nil,
                         lastResult: nil
@@ -887,7 +887,7 @@ final class LLMMonitorAlgorithm: MonitoringAlgorithm {
            !isDefaultProfile,
            visionBackedUnclearCount >= 3,
            clarificationAskedAt == nil {
-            let clarification = "Quick check: is this part of your focus right now?"
+            let clarification = "问一下，这是你现在要做的事吗？"
             policyState.lastNudgeAt = input.now
             policyState.lastInterventionAt = input.now
             policyState.recentNudgeMessages.insert(clarification, at: 0)
@@ -2245,10 +2245,10 @@ private extension MonitoringDecisionEnvelope {
             evaluationID: evaluationID,
             submitButtonTitle: submitButtonTitle?.cleanedSingleLine.isEmpty == false
                 ? submitButtonTitle!.cleanedSingleLine
-                : "Explain",
+                : "我来解释",
             secondaryButtonTitle: secondaryButtonTitle?.cleanedSingleLine.isEmpty == false
                 ? secondaryButtonTitle!.cleanedSingleLine
-                : "Back to work"
+                : "回去做事"
         )
     }
 }
@@ -2261,13 +2261,13 @@ private extension OverlayPresentation {
         evaluationID: String
     ) -> OverlayPresentation {
         OverlayPresentation(
-            headline: "Quick gut-check.",
-            body: "You've been on \(activity) for a bit. Is this part of what you set out to do?",
-            prompt: "How does \(activity) help right now? If it doesn't, let's get back to it.",
+            headline: "停下来想一秒。",
+            body: "你在 \(activity) 待了一会儿了，这是你本来要做的事吗？",
+            prompt: "\(activity) 现在有什么帮助？没有的话，我们回去吧。",
             appName: appName,
             evaluationID: evaluationID,
-            submitButtonTitle: "Explain",
-            secondaryButtonTitle: "Back to work"
+            submitButtonTitle: "我来解释",
+            secondaryButtonTitle: "回去做事"
         )
     }
 
@@ -2277,13 +2277,13 @@ private extension OverlayPresentation {
         evaluationID: String
     ) -> OverlayPresentation {
         OverlayPresentation(
-            headline: "Still here?",
-            body: "You're still on \(activity), even after a few nudges.",
-            prompt: "How does \(activity) help what you're working on right now?",
+            headline: "还在这儿？",
+            body: "提醒了几次，你还在 \(activity)。",
+            prompt: "\(activity) 对你手上的事有什么帮助？",
             appName: appName,
             evaluationID: evaluationID,
-            submitButtonTitle: "Explain",
-            secondaryButtonTitle: "Back to work"
+            submitButtonTitle: "我来解释",
+            secondaryButtonTitle: "回去做事"
         )
     }
 
@@ -2291,35 +2291,35 @@ private extension OverlayPresentation {
         switch character.tone {
         case .warm:
             return OverlayPresentation(
-                headline: "Hey, can I ask you something?",
-                body: "I've noticed you keep coming back to \(activity). I just want to make sure — is this really helping you move forward right now?",
-                prompt: "Tell me how \(activity) is supporting your goals…",
+                headline: "嘿，能问你一句吗？",
+                body: "我发现你总是回到 \(activity)。它现在真的在帮你往前走吗？",
+                prompt: "说说 \(activity) 对你的目标有什么帮助…",
                 appName: appName,
                 evaluationID: evaluationID,
-                submitButtonTitle: "Let me explain",
-                secondaryButtonTitle: "You're right, back to work",
+                submitButtonTitle: "我来解释",
+                secondaryButtonTitle: "你说得对，回去做事",
                 isHardEscalation: true
             )
         case .thoughtful:
             return OverlayPresentation(
-                headline: "A moment of reflection.",
-                body: "You've returned to \(activity) several times. Rather than nudging again, I'd like to understand — does this serve your deeper goals?",
-                prompt: "Why is \(activity) the right place for you right now?",
+                headline: "想一想。",
+                body: "你好几次回到 \(activity)。我不想再催，只想知道，它对你真正的目标有用吗？",
+                prompt: "为什么你现在应该在 \(activity)？",
                 appName: appName,
                 evaluationID: evaluationID,
-                submitButtonTitle: "Reflect",
-                secondaryButtonTitle: "Return to work",
+                submitButtonTitle: "写下想法",
+                secondaryButtonTitle: "回去做事",
                 isHardEscalation: true
             )
         case .sharp:
             return OverlayPresentation(
-                headline: "Accountability check.",
-                body: "You're back on \(activity). Nudges haven't helped, and no feedback from your side. Tell me why I should let this slide.",
-                prompt: "Is \(activity) actually serving your goals right now? Convince me.",
+                headline: "该给个说法了。",
+                body: "你又回到 \(activity) 了。提醒没用，你也没回应。说说为什么我该放过这次。",
+                prompt: "\(activity) 现在真的对你的目标有用吗？说服我。",
                 appName: appName,
                 evaluationID: evaluationID,
-                submitButtonTitle: "Make your case",
-                secondaryButtonTitle: "Fine, get me back to work",
+                submitButtonTitle: "说说理由",
+                secondaryButtonTitle: "好吧，回去做事",
                 isHardEscalation: true
             )
         }

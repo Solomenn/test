@@ -17,44 +17,44 @@ nonisolated enum AITier: String, Codable, CaseIterable, Sendable {
 
     var displayName: String {
         switch self {
-        case .economy: return "Economy"
-        case .balanced: return "Default"
-        case .smartest: return "Smartest"
+        case .economy: return "省钱"
+        case .balanced: return "默认"
+        case .smartest: return "最聪明"
         }
     }
 
     var description: String {
         switch self {
         case .economy:
-            return "Lightweight and kind to resources, but less accurate than higher tiers."
+            return "轻便省资源，但没有高档位准。"
         case .balanced:
             return
-                "Balanced. Recommended for most users. Strong enough to understand context well, efficient enough to run all day."
+                "均衡，推荐大多数人用，可以全天开着。"
         case .smartest:
             return
-                "Best reasoning. Understands nuance better, fewer false nudges, and more convincing when you explain yourself."
+                "判断最准，误提醒更少。"
         }
     }
 
     var offlineDescription: String {
         switch self {
         case .economy:
-            return "Qwen 3.5 4B. ~2–3 GB RAM. Fits 8 GB Macs — reduced accuracy."
+            return "Qwen 3.5 4B，约 2–3 GB 内存。8 GB 的 Mac 也能用，准确度低一些。"
         case .balanced:
-            return "Qwen 3.5 9B. ~6–8 GB RAM. Better reasoning, recommended for most."
+            return "Qwen 3.5 9B，约 6–8 GB 内存。更准，推荐。"
         case .smartest:
-            return "Qwen 3.6 27B. ~15–18 GB RAM. Best local reasoning."
+            return "Qwen 3.6 27B，约 15–18 GB 内存。本机里最准。"
         }
     }
 
     var onlineDescription: String {
         switch self {
         case .economy:
-            return "DeepSeek V4 Flash (text), Qwen 3.5 9B (images). ~$0.80–$1.50/mo."
+            return "DeepSeek V4 Flash（文字），Qwen 3.5 9B（图片）。约 $0.80–$1.50/月。"
         case .balanced:
-            return "DeepSeek V4 Flash (text), Qwen 3.6 35B (images). ~$1.50–$3.00/mo."
+            return "DeepSeek V4 Flash（文字），Qwen 3.6 35B（图片）。约 $1.50–$3.00/月。"
         case .smartest:
-            return "Kimi K2.6 (text + images). ~$3.00–$5.00/mo."
+            return "Kimi K2.6（文字 + 图片）。约 $3.00–$5.00/月。"
         }
     }
 
@@ -88,9 +88,9 @@ nonisolated enum AITier: String, Codable, CaseIterable, Sendable {
 
     var byokCostEstimate: String {
         switch self {
-        case .economy: return "~$0.80–1.50/mo"
-        case .balanced: return "~$1.50–3.00/mo"
-        case .smartest: return "~$3.00–5.00/mo"
+        case .economy: return "约 $0.80–1.50/月"
+        case .balanced: return "约 $1.50–3.00/月"
+        case .smartest: return "约 $3.00–5.00/月"
         }
     }
 
@@ -132,9 +132,9 @@ nonisolated enum AITier: String, Codable, CaseIterable, Sendable {
 
     var localRAMEstimate: String {
         switch self {
-        case .economy: return "~2-3 GB RAM"
-        case .balanced: return "~6-8 GB RAM"
-        case .smartest: return "~15-18 GB RAM"
+        case .economy: return "约 2-3 GB 内存"
+        case .balanced: return "约 6-8 GB 内存"
+        case .smartest: return "约 15-18 GB 内存"
         }
     }
 
@@ -168,6 +168,6 @@ nonisolated enum AITier: String, Codable, CaseIterable, Sendable {
 
     /// A short quality note for the Economy tier, used in tooltips.
     static var economyTierQualityNote: String {
-        "Works but smartness is reduced. Default or higher recommended for best results."
+        "能用，但没那么聪明。建议用“默认”或更高。"
     }
 }

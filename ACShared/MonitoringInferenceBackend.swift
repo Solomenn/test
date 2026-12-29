@@ -16,9 +16,9 @@ enum MonitoringInferenceBackend: String, Codable, CaseIterable, Sendable {
     var displayName: String {
         switch self {
         case .local:
-            return "Local"
+            return "本机"
         case .openRouter:
-            return "Online (OpenRouter)"
+            return "在线"
         }
     }
 }

@@ -141,8 +141,8 @@ struct ProfilesTab: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
-            sectionLabel("your profiles")
-            Text("everyday is the default — no mode required. use named profiles for focused sessions.")
+            sectionLabel("你的模式")
+            Text("默认是日常模式。要专注做一件事时，用下面的模式。")
                 .font(.acCaption)
                 .foregroundStyle(.secondary)
                 .padding(.top, -12)
@@ -175,7 +175,7 @@ struct ProfilesTab: View {
                         Text(displayName)
                             .font(.ac(11, weight: isEditing ? .semibold : .medium))
                         if isActive {
-                            Text("active")
+                            Text("使用中")
                                 .font(.ac(9, weight: .semibold))
                                 .foregroundStyle(.white)
                                 .padding(.horizontal, 5)
@@ -205,7 +205,7 @@ struct ProfilesTab: View {
                     HStack(spacing: 4) {
                         Text("+")
                             .font(.ac(13, weight: .semibold))
-                        Text("new")
+                        Text("新建")
                             .font(.ac(11, weight: .medium))
                     }
                     .foregroundStyle(Color.acTextPrimary.opacity(0.55))
@@ -237,7 +237,7 @@ struct ProfilesTab: View {
                         .font(.ac(14, weight: .semibold))
                         .foregroundStyle(Color.acTextPrimary)
                 } else {
-                    TextField("Profile name", text: $nameDraft)
+                    TextField("模式名字", text: $nameDraft)
                         .textFieldStyle(.plain)
                         .font(.ac(14, weight: .semibold))
                         .foregroundStyle(Color.acTextPrimary)
@@ -269,27 +269,27 @@ struct ProfilesTab: View {
                     }
                     .buttonStyle(.plain)
                     .disabled(!controller.canDeleteProfile(id: editingProfile.id))
-                    .help("Delete profile")
-                    .alert("Delete profile?", isPresented: $showingDeleteConfirm) {
-                        Button("Delete", role: .destructive) {
+                    .help("删除模式")
+                    .alert("删除模式？", isPresented: $showingDeleteConfirm) {
+                        Button("删除", role: .destructive) {
                             controller.deleteProfile(id: editingProfile.id)
                             editingProfileID = nil
                         }
-                        Button("Cancel", role: .cancel) { }
+                        Button("取消", role: .cancel) { }
                     } message: {
-                        Text("This will remove the profile and any rules scoped to it.")
+                        Text("会删除这个模式和它的规则。")
                     }
                 }
             }
 
             if editingProfile.isDefault {
-                Text("everyday baseline — no specific focus. AC watches passively and only nudges for things you've asked it to help with.")
+                Text("日常模式，没有特定目标。AC 只是看着，只在你要求过的事情上提醒。")
                     .font(.acCaption)
                     .foregroundStyle(.secondary)
                     .italic()
             } else {
                 HStack(spacing: 6) {
-                    Text("description")
+                    Text("描述")
                         .font(.acCaption)
                         .foregroundStyle(.secondary)
                     Spacer()
@@ -299,7 +299,7 @@ struct ProfilesTab: View {
                         HStack(spacing: 4) {
                             Image(systemName: editingProfile.descriptionLocked ? "lock.fill" : "lock.open")
                                 .font(.system(size: 9, weight: .semibold))
-                            Text(editingProfile.descriptionLocked ? "yours" : "AC may edit")
+                            Text(editingProfile.descriptionLocked ? "由你写" : "AC 可以改")
                                 .font(.acCaption)
                         }
                         .foregroundStyle(editingProfile.descriptionLocked ? accent : Color.secondary.opacity(0.6))
@@ -313,8 +313,8 @@ struct ProfilesTab: View {
                     }
                     .buttonStyle(.plain)
                     .help(editingProfile.descriptionLocked
-                        ? "Locked — AC won't rewrite this description. Click to let AC keep it updated."
-                        : "AC may refine this description as it learns the session. Click to lock it as yours.")
+                        ? "已锁定，AC 不会改这段描述。点击后让 AC 更新。"
+                        : "AC 会边学边改这段描述。点击锁定。")
                 }
 
                 TextEditor(text: $descriptionDraft)
@@ -334,7 +334,7 @@ struct ProfilesTab: View {
                     .focused($focusedField, equals: .description)
                     .overlay(alignment: .topLeading) {
                         if descriptionDraft.isEmpty {
-                            Text("What counts as focused? e.g. coding includes docs/tutorials; writing includes research.")
+                            Text("什么算在专注？例如：写代码包括看文档和教程；写作包括查资料。")
                                 .font(.ac(12))
                                 .foregroundStyle(Color.acTextPrimary.opacity(0.25))
                                 .padding(.horizontal, 13)
@@ -373,7 +373,7 @@ struct ProfilesTab: View {
                     Circle()
                         .fill(colorFromHex(colorDraft))
                         .frame(width: 11, height: 11)
-                    Text("session defaults")
+                    Text("默认设置")
                         .font(.ac(11, weight: .semibold))
                         .foregroundStyle(Color.acTextPrimary.opacity(0.7))
                     if !showSessionDefaults {
@@ -425,7 +425,7 @@ struct ProfilesTab: View {
                 parts.append("\(scheduleEnabledWeekdays.count)d · \(time)")
             }
         }
-        return parts.isEmpty ? "tap to set" : parts.joined(separator: " · ")
+        return parts.isEmpty ? "点击设置" : parts.joined(separator: " · ")
     }
 
     private var colorPicker: some View {
@@ -435,7 +435,7 @@ struct ProfilesTab: View {
             "#D9B87A", "#7AD9C4"
         ]
         return VStack(alignment: .leading, spacing: 6) {
-            Text("color")
+            Text("颜色")
                 .font(.ac(11, weight: .semibold))
                 .foregroundStyle(Color.acTextPrimary.opacity(0.7))
             HStack(spacing: 8) {
@@ -461,7 +461,7 @@ struct ProfilesTab: View {
     private var durationPicker: some View {
         let options = [25, 45, 60, 90, 120]
         return VStack(alignment: .leading, spacing: 6) {
-            Text("default duration")
+            Text("默认时长")
                 .font(.ac(11, weight: .semibold))
                 .foregroundStyle(Color.acTextPrimary.opacity(0.7))
             HStack(spacing: 6) {
@@ -492,7 +492,7 @@ struct ProfilesTab: View {
 
     private var scheduleEditor: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Toggle("recurring schedule", isOn: $scheduleEnabledDraft.animation(.acSnap))
+            Toggle("定时重复", isOn: $scheduleEnabledDraft.animation(.acSnap))
                 .font(.ac(11, weight: .semibold))
                 .foregroundStyle(Color.acTextPrimary.opacity(0.7))
                 .toggleStyle(.checkbox)
@@ -544,12 +544,12 @@ struct ProfilesTab: View {
 
     private var weekdayToggles: some View {
         let symbols: [(label: String, value: Int)] = [
-            ("Sun", 1), ("Mon", 2), ("Tue", 3), ("Wed", 4),
-            ("Thu", 5), ("Fri", 6), ("Sat", 7),
+            ("日", 1), ("一", 2), ("二", 3), ("三", 4),
+            ("四", 5), ("五", 6), ("六", 7),
         ]
         return VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 4) {
-                Toggle("Every day", isOn: $scheduleEveryDay.animation(.acSnap))
+                Toggle("每天", isOn: $scheduleEveryDay.animation(.acSnap))
                     .font(.ac(10))
                     .foregroundStyle(Color.acTextPrimary.opacity(0.6))
                     .toggleStyle(.checkbox)
@@ -591,9 +591,9 @@ struct ProfilesTab: View {
     private var rulesSection: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline) {
-                sectionLabel("rules for \"\(editingProfile.name)\"")
+                sectionLabel("“\(editingProfile.name)”的规则")
                 Spacer()
-                Text("AC learns these · tweak anytime")
+                Text("AC 自己学的 · 随时可改")
                     .font(.ac(9))
                     .foregroundStyle(Color.acTextPrimary.opacity(0.35))
             }
@@ -601,7 +601,7 @@ struct ProfilesTab: View {
             addRuleRow
 
             if liveRules.isEmpty && archivedRules.isEmpty {
-                Text("no rules yet — AC will learn from your usage")
+                Text("还没有规则，AC 会边用边学")
                     .font(.acCaption)
                     .foregroundStyle(.secondary)
                     .padding(.vertical, 4)
@@ -618,7 +618,7 @@ struct ProfilesTab: View {
                             HStack(spacing: 5) {
                                 Image(systemName: showArchivedRules ? "chevron.down" : "chevron.right")
                                     .font(.system(size: 7, weight: .semibold))
-                                Text("\(archivedRules.count) archived")
+                                Text("\(archivedRules.count) 条已归档")
                                     .font(.ac(10))
                             }
                             .foregroundStyle(Color.acTextPrimary.opacity(0.32))
@@ -666,7 +666,7 @@ struct ProfilesTab: View {
                 }
 
                 if rule.isAutoSafelistRule {
-                    Text("auto")
+                    Text("自动")
                         .font(.ac(8, weight: .medium))
                         .foregroundStyle(Color.secondary.opacity(0.45))
                         .padding(.horizontal, 4)
@@ -695,7 +695,7 @@ struct ProfilesTab: View {
                             .frame(width: 20, height: 20)
                     }
                     .buttonStyle(.plain)
-                    .help("Show reason")
+                    .help("查看原因")
                 }
 
                 // Lock
@@ -711,7 +711,7 @@ struct ProfilesTab: View {
                         )
                 }
                 .buttonStyle(.plain)
-                .help(rule.isLocked ? "Unlock — allow AC to modify" : "Lock — prevent AC from changing")
+                .help(rule.isLocked ? "解锁，允许 AC 修改" : "锁定，不让 AC 修改")
 
                 // Delete
                 Button { controller.deleteRule(id: rule.id) } label: {
@@ -818,7 +818,7 @@ struct ProfilesTab: View {
 
             // Text field — secondary path. Editing by hand drops any precise picked scope so we
             // don't attach a stale bundle id / title to freshly typed text.
-            TextField("or type an app, site, or window title…", text: $newRuleItem)
+            TextField("或输入软件、网站、窗口标题…", text: $newRuleItem)
                 .textFieldStyle(.plain)
                 .font(.ac(11))
                 .padding(.leading, 9)
@@ -832,7 +832,7 @@ struct ProfilesTab: View {
 
             // Add — the single confirmation action
             Button { submitRule() } label: {
-                Text("add")
+                Text("添加")
                     .font(.ac(10, weight: .semibold))
                     .foregroundStyle(!newRuleItem.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? accent : Color.secondary.opacity(0.25))
                     .padding(.horizontal, 11)
@@ -884,7 +884,7 @@ struct ProfilesTab: View {
             )
         }
         .buttonStyle(.plain)
-        .help(isWindow ? "Match this specific window/site" : "Match the whole app")
+        .help(isWindow ? "只匹配这个窗口或网站" : "匹配整个软件")
     }
 
     private func stage(_ target: RuleTarget) {
@@ -903,12 +903,12 @@ struct ProfilesTab: View {
 
     private func ruleKindLabel(_ kind: PolicyRuleKind) -> String {
         switch kind {
-        case .allow:          return "allow"
-        case .tolerate:       return "tolerate"
-        case .disallow:       return "block"
-        case .discourage:     return "limit"
-        case .limit:          return "cap"
-        case .tonePreference: return "tone"
+        case .allow:          return "允许"
+        case .tolerate:       return "容忍"
+        case .disallow:       return "禁止"
+        case .discourage:     return "少用"
+        case .limit:          return "限时"
+        case .tonePreference: return "口气"
         }
     }
 
@@ -1017,7 +1017,7 @@ struct ProfilesTab: View {
         let count = controller.state.profiles.filter { !$0.isDefault }.count
         let color = colors[count % colors.count]
         let emoji = emojis[count % emojis.count]
-        let name = "Focus \(count + 1)"
+        let name = "专注 \(count + 1)"
         let profile = FocusProfile(
             name: name,
             emoji: emoji,

@@ -70,13 +70,13 @@ enum CompanionPolicy {
             } else {
                 action = .showOverlay(
                     OverlayPresentation(
-                        headline: "Pause for a second.",
-                        body: "This still looks off-track. Want to explain why it helps?",
-                        prompt: "This looks a bit off-track — what's going on?",
-                        appName: "Current app",
+                        headline: "先停一下。",
+                        body: "这看起来还是跑题了，要解释一下吗？",
+                        prompt: "这看起来有点跑题，怎么了？",
+                        appName: "当前软件",
                         evaluationID: evaluationID,
-                        submitButtonTitle: "Explain",
-                        secondaryButtonTitle: "Back to work"
+                        submitButtonTitle: "我来解释",
+                        secondaryButtonTitle: "回去做事"
                     )
                 )
                 blockReason = nil

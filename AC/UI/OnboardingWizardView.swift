@@ -166,7 +166,7 @@ struct OnboardingWizardView: View {
                     .animation(.acSnap, value: step)
             }
             Spacer()
-            Text("You can change this later in Settings.")
+            Text("以后可以在设置里改。")
                 .font(.ac(10))
                 .foregroundStyle(Color.acTextPrimary.opacity(0.38))
             Button {
@@ -179,7 +179,7 @@ struct OnboardingWizardView: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .help("Close")
+            .help("关闭")
         }
     }
 
@@ -212,19 +212,19 @@ struct OnboardingWizardView: View {
                     )
                 }
 
-                Text("Meet your focus companion.")
+                Text("认识一下你的专注伙伴。")
                     .font(.ac(22, weight: .semibold))
                     .foregroundStyle(Color.acTextPrimary)
 
                 Text(
-                    "AccountyCat watches looks over your shoulder and nudges you when you drift — not by blocking anything, just a quiet word from a cat in your menu bar."
+                    "AccountyCat 在旁边看着，你走神时提醒你。它不封任何网站，只是菜单栏里的一只猫轻轻说一句。"
                 )
                 .font(.ac(13))
                 .foregroundStyle(Color.acTextPrimary.opacity(0.75))
                 .fixedSize(horizontal: false, vertical: true)
             }
 
-            Button("Get started →") {
+            Button("开始 →") {
                 withAnimation(.acSpring) { step = .promo }
             }
             .buttonStyle(ACPrimaryButton())
@@ -235,26 +235,26 @@ struct OnboardingWizardView: View {
 
     private var promoScreen: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("Got a free trial code?")
+            Text("有免费试用码吗？")
                 .font(.ac(17, weight: .semibold))
                 .foregroundStyle(Color.acTextPrimary)
 
             Text(
-                "Paste it and AccountyCat sets itself up for free — no account, no card. No code? Skip this and choose how to power AC yourself."
+                "粘贴试用码就能免费用，不用注册、不用绑卡。没有就跳过，自己选 AC 用哪种 AI。"
             )
             .font(.ac(12))
             .foregroundStyle(Color.acTextPrimary.opacity(0.75))
             .fixedSize(horizontal: false, vertical: true)
 
             Text(
-                "A code creates a capped $0.50 OpenRouter key. This setup request contacts AccountyCat; after that your AI requests go directly to OpenRouter."
+                "试用码会生成一个上限 $0.50 的 OpenRouter key。这一步会联系 AccountyCat 的服务器，之后的 AI 请求直接发给 OpenRouter。"
             )
             .font(.ac(10))
             .foregroundStyle(.secondary)
             .fixedSize(horizontal: false, vertical: true)
 
             HStack(spacing: 8) {
-                TextField("e.g. ACFIRST", text: $promoCode)
+                TextField("例如 ACFIRST", text: $promoCode)
                     .textFieldStyle(.roundedBorder)
                     .font(.system(size: 12, design: .monospaced))
                     .autocorrectionDisabled(true)
@@ -265,7 +265,7 @@ struct OnboardingWizardView: View {
                     if isRedeemingPromo {
                         ProgressView().controlSize(.small)
                     } else {
-                        Text("Activate")
+                        Text("启用")
                     }
                 }
                 .buttonStyle(ACPrimaryButton())
@@ -290,10 +290,10 @@ struct OnboardingWizardView: View {
                 Image(systemName: "info.circle")
                     .font(.system(size: 10))
                     .foregroundStyle(.secondary)
-                Text("Codes are limited.")
+                Text("试用码数量有限。")
                     .font(.ac(10))
                     .foregroundStyle(.secondary)
-                Button("Get one →") {
+                Button("领取 →") {
                     NSWorkspace.shared.open(URL(string: "https://accountycat.com/trial")!)
                 }
                 .buttonStyle(.plain)
@@ -302,10 +302,10 @@ struct OnboardingWizardView: View {
             }
 
             HStack {
-                Button("← Back") { withAnimation(.acSpring) { step = .welcome } }
+                Button("← 返回") { withAnimation(.acSpring) { step = .welcome } }
                     .buttonStyle(ACSecondaryButton())
                 Spacer()
-                Button("I don't have a code →") {
+                Button("我没有试用码 →") {
                     isPromoFlow = false
                     withAnimation(.acSpring) { step = .modeSelection }
                 }
@@ -342,17 +342,17 @@ struct OnboardingWizardView: View {
 
     private var modeScreen: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("How do you want to power AccountyCat?")
+            Text("AccountyCat 用哪种 AI？")
                 .font(.ac(17, weight: .semibold))
                 .foregroundStyle(Color.acTextPrimary)
 
             VStack(spacing: 8) {
                 WizardModeCard(
                     icon: "key.fill",
-                    title: "Bring Your Own Key",
-                    badge: AITier.byokRecommendedOverLocal ? "Recommended" : nil,
+                    title: "用自己的 key",
+                    badge: AITier.byokRecommendedOverLocal ? "推荐" : nil,
                     description:
-                        "Use your DeepSeek or OpenRouter key. You pay only for what you use. Smarter models understand your context better, with fewer false nudges.",
+                        "用你的 DeepSeek 或 OpenRouter key，用多少付多少。模型更聪明，更懂你在做什么，误提醒更少。",
                     isSelected: selectedMode == .byok,
                     isDisabled: false,
                     onSelect: { selectedMode = .byok }
@@ -360,9 +360,9 @@ struct OnboardingWizardView: View {
 
                 WizardModeCard(
                     icon: "lock.fill",
-                    title: "Fully Private",
+                    title: "完全私密",
                     description:
-                        "Runs entirely on your Mac. No internet, no account, no data ever leaves your machine. Uses a local AI model via llama.cpp.",
+                        "全部在你的 Mac 上运行，不联网、不用账号，数据不外传。用 llama.cpp 跑本机模型。",
                     isSelected: selectedMode == .offline,
                     isDisabled: false,
                     onSelect: { selectedMode = .offline }
@@ -370,10 +370,10 @@ struct OnboardingWizardView: View {
 
                 WizardModeCard(
                     icon: "sparkles",
-                    title: "Effortless",
-                    badge: "Coming soon",
+                    title: "省心版",
+                    badge: "还没上线",
                     description:
-                        "Pay a flat monthly fee. We handle everything — no API key, no configuration. Just works.",
+                        "每月固定付费，原作者全部包办，不用 key、不用配置。",
                     isSelected: selectedMode == .managed,
                     isDisabled: true,
                     onSelect: { selectedMode = .managed }
@@ -385,7 +385,7 @@ struct OnboardingWizardView: View {
                     Image(systemName: "envelope")
                         .font(.system(size: 11))
                         .foregroundStyle(.secondary)
-                    Text("Already on the waitlist? You'll get an email when it's ready.")
+                    Text("已经在等候名单里？上线后会收到邮件。")
                         .font(.ac(11))
                         .foregroundStyle(.secondary)
                 }
@@ -402,16 +402,16 @@ struct OnboardingWizardView: View {
             }
 
             HStack {
-                Button("← Back") { withAnimation(.acSpring) { step = .promo } }
+                Button("← 返回") { withAnimation(.acSpring) { step = .promo } }
                     .buttonStyle(ACSecondaryButton())
                 Spacer()
                 if selectedMode == .managed {
-                    Button("Join waitlist →") {
+                    Button("加入等候名单 →") {
                         NSWorkspace.shared.open(URL(string: "https://accountycat.com/waitlist")!)
                     }
                     .buttonStyle(ACPrimaryButton())
                 } else {
-                    Button("Continue →") {
+                    Button("继续 →") {
                         applyModeSelection()
                         withAnimation(.acSpring) { step = .tierSelection }
                     }
@@ -434,7 +434,7 @@ struct OnboardingWizardView: View {
 
     private var tierScreen: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("How much intelligence do you want?")
+            Text("要多聪明？")
                 .font(.ac(17, weight: .semibold))
                 .foregroundStyle(Color.acTextPrimary)
 
@@ -447,10 +447,10 @@ struct OnboardingWizardView: View {
             )
 
             HStack {
-                Button("← Back") { withAnimation(.acSpring) { step = .modeSelection } }
+                Button("← 返回") { withAnimation(.acSpring) { step = .modeSelection } }
                     .buttonStyle(ACSecondaryButton())
                 Spacer()
-                Button("Continue →") { withAnimation(.acSpring) { step = .permissions } }
+                Button("继续 →") { withAnimation(.acSpring) { step = .permissions } }
                     .buttonStyle(ACPrimaryButton())
             }
         }
@@ -460,16 +460,16 @@ struct OnboardingWizardView: View {
 
     private var permissionsScreen: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("Two quick permissions")
+            Text("打开两个权限")
                 .font(.ac(17, weight: .semibold))
                 .foregroundStyle(Color.acTextPrimary)
 
             VStack(spacing: 10) {
                 WizardPermissionRow(
                     icon: "camera.viewfinder",
-                    title: "Screen Recording",
+                    title: "录屏",
                     description:
-                        "Takes a screenshot every few minutes to understand what you're working on. Analyzed and immediately discarded — nothing is stored or sent except to the AI you configured.",
+                        "每隔几分钟截一次屏，判断你在做什么。分析完马上丢弃，只发给你设置的 AI。",
                     state: controller.state.permissions.screenRecording,
                     onRequest: {
                         attemptedScreenRecording = true
@@ -479,9 +479,9 @@ struct OnboardingWizardView: View {
 
                 WizardPermissionRow(
                     icon: "accessibility",
-                    title: "Accessibility",
+                    title: "辅助功能",
                     description:
-                        "Used only to read the name of the active app. Never logs keystrokes or input.",
+                        "只用来读当前软件和窗口的名字，不记录按键和输入。",
                     state: controller.state.permissions.accessibility,
                     onRequest: { controller.requestAccessibilityPermission() }
                 )
@@ -492,7 +492,7 @@ struct OnboardingWizardView: View {
                     .foregroundStyle(accent)
                     .font(.system(size: 12))
                 Text(
-                    "Want AC only in certain apps? Limit or exclude apps anytime in Settings → You."
+                    "只想让 AC 看某些软件？随时到“设置 → 你”里限定或排除。"
                 )
                 .font(.ac(11))
                 .foregroundStyle(Color.acTextPrimary.opacity(0.82))
@@ -514,13 +514,13 @@ struct OnboardingWizardView: View {
                         .foregroundStyle(.orange)
                         .font(.system(size: 12))
                     Text(
-                        "Accessibility is required so AccountyCat can read the active app name. Open System Settings → Privacy & Security to grant it."
+                        "需要“辅助功能”权限，AccountyCat 才能读到当前软件名。请到“系统设置 → 隐私与安全性”里打开。"
                     )
                     .font(.ac(11))
                     .foregroundStyle(Color.acTextPrimary.opacity(0.82))
                     .fixedSize(horizontal: false, vertical: true)
                     Spacer()
-                    Button("Open") {
+                    Button("打开") {
                         NSWorkspace.shared.open(
                             URL(
                                 string:
@@ -548,7 +548,7 @@ struct OnboardingWizardView: View {
                         .foregroundStyle(accent)
                         .font(.system(size: 12))
                     Text(
-                        "Screen Recording is off — AC can still run using only app names, but it will be much less accurate without screenshots."
+                        "录屏没有打开。AC 只看软件名也能运行，但没有截图会不准很多。"
                     )
                     .font(.ac(11))
                     .foregroundStyle(Color.acTextPrimary.opacity(0.82))
@@ -573,13 +573,13 @@ struct OnboardingWizardView: View {
                         .foregroundStyle(accent)
                         .font(.system(size: 12))
                     Text(
-                        "Already enabled Screen Recording in System Settings? macOS needs AccountyCat to restart to apply it."
+                        "已经在系统设置里打开了录屏？重启 AccountyCat 才会生效。"
                     )
                     .font(.ac(11))
                     .foregroundStyle(Color.acTextPrimary.opacity(0.82))
                     .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 8)
-                    Button("Restart") { AppRelocationService.relaunch() }
+                    Button("重启") { AppRelocationService.relaunch() }
                         .buttonStyle(ACSecondaryButton())
                 }
                 .padding(10)
@@ -594,7 +594,7 @@ struct OnboardingWizardView: View {
             }
 
             HStack {
-                Button("← Back") {
+                Button("← 返回") {
                     withAnimation(.acSpring) { step = isPromoFlow ? .promo : .tierSelection }
                 }
                 .buttonStyle(ACSecondaryButton())
@@ -605,8 +605,8 @@ struct OnboardingWizardView: View {
                     Image(systemName: "arrow.clockwise")
                 }
                 .buttonStyle(ACIconButton())
-                .help("Refresh permission status")
-                Button("Continue →") {
+                .help("刷新权限状态")
+                Button("继续 →") {
                     withAnimation(.acSpring) {
                         step =
                             (selectedMode == .byok && !controller.hasOnlineAPIKeyConfigured)
@@ -630,19 +630,19 @@ struct OnboardingWizardView: View {
 
     private var apiKeyScreen: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("Your API key")
+            Text("你的 API key")
                 .font(.ac(17, weight: .semibold))
                 .foregroundStyle(Color.acTextPrimary)
 
             VStack(alignment: .leading, spacing: 6) {
                 Text(
-                    "Paste a DeepSeek key (sk-…) and AC calls DeepSeek directly with deepseek-flash. An OpenRouter key (sk-or-…) also works."
+                    "粘贴 DeepSeek 的 key（sk-…），AC 会直接用 deepseek-flash。OpenRouter 的 key（sk-or-…）也可以。"
                 )
                 .font(.ac(12))
                 .foregroundStyle(Color.acTextPrimary.opacity(0.75))
                 .fixedSize(horizontal: false, vertical: true)
 
-                Button("Get a key at platform.deepseek.com →") {
+                Button("到 platform.deepseek.com 创建 key →") {
                     NSWorkspace.shared.open(URL(string: "https://platform.deepseek.com/api_keys")!)
                 }
                 .buttonStyle(.plain)
@@ -654,10 +654,10 @@ struct OnboardingWizardView: View {
                 .environmentObject(controller)
 
             HStack {
-                Button("← Back") { withAnimation(.acSpring) { step = .permissions } }
+                Button("← 返回") { withAnimation(.acSpring) { step = .permissions } }
                     .buttonStyle(ACSecondaryButton())
                 Spacer()
-                Button("Continue →") { withAnimation(.acSpring) { step = .completion } }
+                Button("继续 →") { withAnimation(.acSpring) { step = .completion } }
                     .buttonStyle(ACPrimaryButton())
                     .disabled(!controller.hasOnlineAPIKeyConfigured)
             }
@@ -673,7 +673,7 @@ struct OnboardingWizardView: View {
                     .font(.system(size: 32, weight: .semibold))
                     .foregroundStyle(.green)
 
-                Text("You're all set.")
+                Text("都设置好了。")
                     .font(.ac(22, weight: .semibold))
                     .foregroundStyle(Color.acTextPrimary)
 
@@ -681,15 +681,15 @@ struct OnboardingWizardView: View {
                     completionSummaryRow(
                         icon: selectedMode == .offline ? "lock.fill" : "key.fill",
                         label: isPromoFlow
-                            ? "Free trial — OpenRouter"
+                            ? "免费试用：OpenRouter"
                             : (selectedMode == .offline
-                                ? "Fully Private — local AI" : "Bring Your Own Key — \(controller.activeOnlineProvider.displayName)")
+                                ? "完全私密：本机 AI" : "用自己的 key：\(controller.activeOnlineProvider.displayName)")
                     )
                     completionSummaryRow(
                         icon: "brain",
                         label: selectedMode != .offline && controller.usesDeepSeek
                             ? controller.activeModelShortName
-                            : "\(controller.currentAITier.displayName) tier · \(tierDetailLabel)"
+                            : "\(controller.currentAITier.displayName)档 · \(tierDetailLabel)"
                     )
                 }
                 .padding(12)
@@ -702,7 +702,7 @@ struct OnboardingWizardView: View {
                                 Color.acHairline, lineWidth: 1))
                 )
 
-                Text("You can adjust any of this in Settings → AI.")
+                Text("这些都可以在“设置 → AI”里改。")
                     .font(.ac(11))
                     .foregroundStyle(.secondary)
             }
@@ -714,7 +714,7 @@ struct OnboardingWizardView: View {
                         .foregroundStyle(accent)
                         .padding(.top, 1)
                     Text(
-                        "Your trial includes \(promoLimitLabel) of model use. When it runs out, add your own OpenRouter key or switch to Local in Settings → AI."
+                        "试用包含 \(promoLimitLabel) 的模型用量。用完后，到“设置 → AI”填自己的 key，或者改成本机模式。"
                     )
                     .font(.ac(11))
                     .foregroundStyle(.secondary)
@@ -737,7 +737,7 @@ struct OnboardingWizardView: View {
                         .foregroundStyle(.secondary)
                         .padding(.top, 1)
                     Text(
-                        "Local mode requires a one-time download (~2–5 GB depending on tier). It will start in the background and you'll see progress in the Home tab."
+                        "本机模式要一次性下载约 2–5 GB（看档位）。下载在后台进行，主页能看到进度。"
                     )
                     .font(.ac(11))
                     .foregroundStyle(.secondary)
@@ -753,7 +753,7 @@ struct OnboardingWizardView: View {
                 )
             }
 
-            Button("Start focusing →") {
+            Button("开始专注 →") {
                 controller.completeOnboardingWizard()
                 if selectedMode == .offline && !controller.setupDiagnostics.isReady {
                     controller.installRuntime()
@@ -951,7 +951,7 @@ struct WizardTierPicker: View {
                     Image(systemName: "info.circle")
                         .font(.system(size: 10))
                         .foregroundStyle(.secondary)
-                    Text("Your Mac has \(AITier.totalPhysicalMemoryGB) GB RAM. \(AITier.recommendedLocalTier().displayName) is the best fit for local — for smarter results, try BYOK.")
+                    Text("你的 Mac 有 \(AITier.totalPhysicalMemoryGB) GB 内存，本机模式最适合“\(AITier.recommendedLocalTier().displayName)”档。想更聪明，就用自己的 key。")
                         .font(.ac(10))
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -978,7 +978,7 @@ struct WizardTierPicker: View {
                     .font(.system(size: 10))
                     .foregroundStyle(.secondary)
                 Text(
-                    "Offline: \(selectedTier.localModelDisplayName) · \(selectedTier.localRAMEstimate)"
+                    "本机：\(selectedTier.localModelDisplayName) · \(selectedTier.localRAMEstimate)"
                 )
                 .font(.ac(10))
                 .foregroundStyle(.secondary)
@@ -992,7 +992,7 @@ struct WizardTierPicker: View {
                     for: selectedTier.byokModelIdentifierText)
                 let imageShort = AppController.shortModelName(
                     for: selectedTier.byokModelIdentifierImage)
-                Text("OpenRouter key: \(textShort) · \(imageShort) · \(selectedTier.byokCostEstimate)\nDeepSeek key: always \(AppController.shortModelName(for: OnlineProviderRouting.deepSeekModelIdentifier))")
+                Text("OpenRouter key：\(textShort) · \(imageShort) · \(selectedTier.byokCostEstimate)\nDeepSeek key：都用 \(AppController.shortModelName(for: OnlineProviderRouting.deepSeekModelIdentifier))")
                     .font(.ac(10))
                     .foregroundStyle(.secondary)
             }
@@ -1024,7 +1024,7 @@ private struct TierSegment: View {
                     }
                 }
                 if isRecommended {
-                    Text("Our pick")
+                    Text("推荐")
                         .font(.ac(9))
                         .foregroundStyle(
                             isSelected ? accent.opacity(0.8) : Color.secondary.opacity(0.5))
@@ -1069,7 +1069,7 @@ private struct WizardPermissionRow: View {
                         .font(.ac(13, weight: .semibold))
                         .foregroundStyle(Color.acTextPrimary)
                     if state == .granted {
-                        Text("Granted")
+                        Text("已打开")
                             .font(.ac(10, weight: .medium))
                             .foregroundStyle(.green.opacity(0.85))
                     }
@@ -1080,7 +1080,7 @@ private struct WizardPermissionRow: View {
                     .fixedSize(horizontal: false, vertical: true)
 
                 if state != .granted {
-                    Button("Grant \(title)") { onRequest() }
+                    Button("打开“\(title)”") { onRequest() }
                         .buttonStyle(ACSecondaryButton())
                         .padding(.top, 2)
                 }

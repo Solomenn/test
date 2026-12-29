@@ -49,7 +49,7 @@ struct CustomModelAddCard<Fields: View>: View {
             HStack(spacing: 6) {
                 Image(systemName: hasDraft ? "square.and.pencil" : "plus.circle")
                     .font(.system(size: 11, weight: .semibold))
-                Text(hasDraft ? "Continue adding model…" : "Add a custom model")
+                Text(hasDraft ? "继续添加模型…" : "添加自定义模型")
                     .font(.ac(11, weight: .medium))
             }
             .foregroundStyle(accent)
@@ -66,7 +66,7 @@ struct CustomModelAddCard<Fields: View>: View {
     private var expandedForm: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 6) {
-                Text("Add a custom model")
+                Text("添加自定义模型")
                     .font(.ac(12, weight: .semibold))
                     .foregroundStyle(Color.acTextPrimary)
                 Spacer()
@@ -80,11 +80,11 @@ struct CustomModelAddCard<Fields: View>: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .help("Collapse — your entries are kept")
+                .help("收起，填的内容会保留")
             }
 
             VStack(alignment: .leading, spacing: 5) {
-                customModelFieldLabel("name")
+                customModelFieldLabel("名字")
                 TextField(namePlaceholder, text: $name)
                     .textFieldStyle(.roundedBorder)
                     .font(.ac(12))
@@ -102,7 +102,7 @@ struct CustomModelAddCard<Fields: View>: View {
 
             HStack(spacing: 10) {
                 if hasDraft {
-                    Button("Clear", action: onClear)
+                    Button("清空", action: onClear)
                         .buttonStyle(.plain)
                         .font(.ac(11, weight: .medium))
                         .foregroundStyle(.secondary)

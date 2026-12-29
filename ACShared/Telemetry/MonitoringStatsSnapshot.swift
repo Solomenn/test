@@ -118,7 +118,7 @@ struct MonitoringStatsSnapshot: Sendable {
         if unclearRateValue >= 15 {
             items.append(
                 WatchItem(
-                    label: "Unclear rate",
+                    label: "判断不清的比例",
                     message: "\(Self.percentString(unclearRateValue)) is high. Raise the title-only threshold or keep vision on for more contexts.",
                     status: .alert
                 )
@@ -128,7 +128,7 @@ struct MonitoringStatsSnapshot: Sendable {
         if visionRetryRateValue > 20 {
             items.append(
                 WatchItem(
-                    label: "Vision retries",
+                    label: "截图重试",
                     message: "\(Self.percentString(visionRetryRateValue)) of decisions retried with vision. The text-only gate is probably too loose.",
                     status: .alert
                 )
@@ -138,7 +138,7 @@ struct MonitoringStatsSnapshot: Sendable {
         if focusedRateValue > 90, monitoringCallsPerActiveHourValue >= 4 {
             items.append(
                 WatchItem(
-                    label: "Focused saturation",
+                    label: "判为专注的比例",
                     message: "\(Self.percentString(focusedRateValue)) focused at \(String(format: "%.1f", monitoringCallsPerActiveHourValue)) monitoring calls/hr (active). Skip logic may still be too eager.",
                     status: .watch
                 )
@@ -148,7 +148,7 @@ struct MonitoringStatsSnapshot: Sendable {
         if visionAttachRateValue > 70 {
             items.append(
                 WatchItem(
-                    label: "Vision attach rate",
+                    label: "带截图的比例",
                     message: "\(Self.percentString(visionAttachRateValue)) of calls still include screenshots. Raise the threshold only if unclear and retry rates stay healthy.",
                     status: .watch
                 )
@@ -158,7 +158,7 @@ struct MonitoringStatsSnapshot: Sendable {
         if items.isEmpty {
             items.append(
                 WatchItem(
-                    label: "Vision gate",
+                    label: "截图条件",
                     message: "Unclear, retry, and call-volume signals look healthy in this window.",
                     status: .healthy
                 )
@@ -234,11 +234,11 @@ struct MonitoringStatsSnapshot: Sendable {
         let visionRetryCount = metricsRecords.filter { $0.kind == .visionRetried }.count
         let visionRetryRateValue = percentValue(part: visionRetryCount, total: decisionTotal)
         let decisionMix = [
-            Row(label: "focused", value: "\(focused) · \(percent(part: focused, total: decisionTotal))"),
-            Row(label: "tolerated", value: "\(tolerated) · \(percent(part: tolerated, total: decisionTotal))"),
-            Row(label: "distracted", value: "\(distracted) · \(percent(part: distracted, total: decisionTotal))"),
-            Row(label: "unclear", value: "\(unclear) · \(percent(part: unclear, total: decisionTotal))"),
-            Row(label: "abstain action", value: "\(abstain) · \(percent(part: abstain, total: decisionTotal))")
+            Row(label: "专注", value: "\(focused) · \(percent(part: focused, total: decisionTotal))"),
+            Row(label: "可以接受", value: "\(tolerated) · \(percent(part: tolerated, total: decisionTotal))"),
+            Row(label: "走神", value: "\(distracted) · \(percent(part: distracted, total: decisionTotal))"),
+            Row(label: "不清楚", value: "\(unclear) · \(percent(part: unclear, total: decisionTotal))"),
+            Row(label: "没有动作", value: "\(abstain) · \(percent(part: abstain, total: decisionTotal))")
         ]
 
         let skipRows = groupedRows(
@@ -424,8 +424,8 @@ struct MonitoringStatsSnapshot: Sendable {
         guard activeHours > 0, totalTokens > 0 || totalLLMRequests > 0 else {
             return [
                 Row(
-                    label: "Need more data",
-                    value: "Use AC while monitoring for a while, then refresh"
+                    label: "数据不够",
+                    value: "先用一段时间再刷新"
                 )
             ]
         }
@@ -439,31 +439,31 @@ struct MonitoringStatsSnapshot: Sendable {
 
         var rows: [Row] = [
             Row(
-                label: "Tokens / active hr",
-                value: "\(formatCount(Int(tokensPerActiveHour.rounded()))) (observed)"
+                label: "每活跃小时 token 数",
+                value: "\(formatCount(Int(tokensPerActiveHour.rounded())))（实际）"
             ),
             Row(
-                label: "LLM calls / active hr",
+                label: "每活跃小时模型调用",
                 value: String(format: "%.1f", llmPerActiveHour)
             ),
             Row(
-                label: "Monitoring evals / active hr",
+                label: "每活跃小时检查次数",
                 value: String(format: "%.1f", monitoringPerActiveHour)
             ),
             Row(
-                label: "Tokens @ \(Int(hoursPerDay))h day",
+                label: "每天 \(Int(hoursPerDay)) 小时的 token 数",
                 value: formatCount(Int((tokensPerActiveHour * hoursPerDay).rounded()))
             ),
             Row(
-                label: "LLM calls @ \(Int(hoursPerDay))h day",
+                label: "每天 \(Int(hoursPerDay)) 小时的模型调用",
                 value: formatCount(Int((llmPerActiveHour * hoursPerDay).rounded()))
             ),
             Row(
-                label: "Tokens @ \(Int(hoursPerDay))h × \(Int(daysPerWeek))d",
+                label: "\(Int(hoursPerDay)) 小时 × \(Int(daysPerWeek)) 天的 token 数",
                 value: formatCount(Int((tokensPerActiveHour * weeklyActiveHours).rounded()))
             ),
             Row(
-                label: "LLM calls @ \(Int(hoursPerDay))h × \(Int(daysPerWeek))d",
+                label: "\(Int(hoursPerDay)) 小时 × \(Int(daysPerWeek)) 天的模型调用",
                 value: formatCount(Int((llmPerActiveHour * weeklyActiveHours).rounded()))
             )
         ]
@@ -472,13 +472,13 @@ struct MonitoringStatsSnapshot: Sendable {
             let costPerActiveHour = totalCostUSD / activeHours
             rows.append(
                 Row(
-                    label: "Cost @ \(Int(hoursPerDay))h day",
+                    label: "每天 \(Int(hoursPerDay)) 小时的费用",
                     value: formatUSD(costPerActiveHour * hoursPerDay)
                 )
             )
             rows.append(
                 Row(
-                    label: "Cost @ \(Int(hoursPerDay))h × \(Int(daysPerWeek))d",
+                    label: "\(Int(hoursPerDay)) 小时 × \(Int(daysPerWeek)) 天的费用",
                     value: formatUSD(costPerActiveHour * weeklyActiveHours)
                 )
             )
@@ -488,15 +488,15 @@ struct MonitoringStatsSnapshot: Sendable {
         let dailyRequests = Int((Double(totalLLMRequests) / window.daysInWindow).rounded())
         rows.insert(
             Row(
-                label: "Avg tokens / calendar day",
-                value: "\(formatCount(dailyTokens)) (in \(window.label) window)"
+                label: "平均每天 token 数",
+                value: "\(formatCount(dailyTokens))（\(window.label) 内）"
             ),
             at: 0
         )
         rows.insert(
             Row(
-                label: "Avg LLM calls / calendar day",
-                value: "\(formatCount(dailyRequests)) (in \(window.label) window)"
+                label: "平均每天模型调用",
+                value: "\(formatCount(dailyRequests))（\(window.label) 内）"
             ),
             at: 1
         )

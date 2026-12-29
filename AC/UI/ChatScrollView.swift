@@ -52,11 +52,11 @@ struct ChatScrollView: View {
     }
 
     private func dayLabel(for date: Date) -> String {
-        if Calendar.current.isDateInToday(date) { return "Today" }
-        if Calendar.current.isDateInYesterday(date) { return "Yesterday" }
+        if Calendar.current.isDateInToday(date) { return "今天" }
+        if Calendar.current.isDateInYesterday(date) { return "昨天" }
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.dateFormat = "MMM d"
+        formatter.dateFormat = "M月d日"
         return formatter.string(from: date)
     }
 }
@@ -100,7 +100,7 @@ private struct ChatMessageRow: View {
             }
         }
         .contextMenu {
-            Button("Delete message", role: .destructive) {
+            Button("删除消息", role: .destructive) {
                 _ = controller.deleteChatMessage(id: message.id)
             }
         }
@@ -194,7 +194,7 @@ private struct ChatMessageRow: View {
     private var timeLabel: String {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.dateFormat = "h:mm a"
+        formatter.dateFormat = "HH:mm"
         return formatter.string(from: message.timestamp)
     }
 }
@@ -215,7 +215,7 @@ private struct ProfileEventCard: View {
                 )
 
             VStack(alignment: .leading, spacing: 4) {
-                Text("focus session")
+                Text("专注时段")
                     .font(.ac(10.5, weight: .semibold))
                     .foregroundStyle(accent.opacity(0.9))
                 Text(message.text)
@@ -262,7 +262,7 @@ private struct WinCard: View {
                     .font(.ac(13, weight: .semibold))
                     .foregroundStyle(Color.acTextPrimary)
                     .lineLimit(3)
-                Text("focus win")
+                Text("专注成果")
                     .font(.ac(11))
                     .foregroundStyle(.secondary)
             }
@@ -299,7 +299,7 @@ private struct NudgeCard: View {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(alignment: .top, spacing: 10) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("drift detected")
+                        Text("发现走神")
                             .font(.ac(11.5, weight: .semibold))
                             .foregroundStyle(accent)
                         Text(message.text)
@@ -313,9 +313,9 @@ private struct NudgeCard: View {
                 HStack {
                     Spacer()
                     Button {
-                        controller.composerDraft = "Wrong nudge — "
+                        controller.composerDraft = "提醒错了——"
                     } label: {
-                        Text("wrong call? →")
+                        Text("判断错了？→")
                             .font(.ac(10, weight: .medium))
                             .foregroundStyle(Color.acTextPrimary.opacity(0.38))
                     }
@@ -391,9 +391,9 @@ private struct EmptyV2ChatState: View {
     @Environment(\.acAccent) private var accent
 
     private let suggestions = [
-        "I want to focus on coding for an hour",
-        "Don't let me scroll Instagram today",
-        "Help me stay off social media this afternoon",
+        "接下来一小时我要专心写代码",
+        "今天别让我刷 B 站",
+        "今天下午帮我远离社交软件",
     ]
 
     var body: some View {
@@ -408,7 +408,7 @@ private struct EmptyV2ChatState: View {
                 .frame(width: 34, height: 34)
 
                 Text(
-                    "Hey — I'm AC. I look over your shoulder and gently nudge you when you drift. Tell me what you're focusing on or what you want to avoid — and if I ever get it wrong, just say so and I'll remember."
+                    "嗨，我是 AC。我会在旁边看着，你走神时轻轻提醒你。告诉我你要做什么、想避开什么；我要是判断错了，直接说，我会记住。"
                 )
                 .font(.ac(13))
                 .lineSpacing(2)

@@ -107,25 +107,25 @@ enum OnlineModelError: LocalizedError, Equatable, Sendable {
     var errorDescription: String? {
         switch self {
         case let .missingAPIKey(provider):
-            return "\(provider.displayName) API key is missing."
+            return "没有填 \(provider.displayName) 的 API key。"
         case let .invalidEndpoint(provider):
-            return "The \(provider.displayName) endpoint is invalid."
+            return "\(provider.displayName) 的地址无效。"
         case let .invalidImageData(path):
-            return "Couldn't encode screenshot for upload: \(path)"
+            return "截图没法上传：\(path)"
         case let .httpFailure(provider, statusCode, message, rawBody):
             if Self.isBillingOrCreditFailure(provider: provider, statusCode: statusCode, message: message, rawBody: rawBody) {
-                return "\(provider.displayName) key has no remaining credits or budget. Top up \(provider.displayName), then retry."
+                return "\(provider.displayName) 余额不足。给 \(provider.displayName) 充值后再试。"
             }
-            return "\(provider.displayName) request failed (\(statusCode)): \(message) | raw body: \(rawBody)"
+            return "\(provider.displayName) 请求失败（\(statusCode)）：\(message) | 原始返回：\(rawBody)"
         case let .emptyResponse(provider):
-            return "\(provider.displayName) returned no message content."
+            return "\(provider.displayName) 返回了空内容。"
         case let .malformedResponse(provider):
-            return "\(provider.displayName) returned an unexpected response."
+            return "\(provider.displayName) 返回了看不懂的内容。"
         case let .allRequestsFailed(messages):
             let detail = messages.suffix(3).joined(separator: " | ")
             return detail.isEmpty
-                ? "All online backup requests failed."
-                : "All online backup requests failed: \(detail)"
+                ? "备用请求全部失败。"
+                : "备用请求全部失败：\(detail)"
         }
     }
 
@@ -189,7 +189,7 @@ enum OnlineModelValidationError: LocalizedError, Equatable, Sendable {
                 ? "\u{201C}\(id)\u{201D} doesn't accept image input, so it can't be used as the vision model."
                 : "\u{201C}\(id)\u{201D} can't be used as a text model."
         case let .catalogUnavailable(detail):
-            return "Couldn't verify the models with OpenRouter: \(detail)"
+            return "没法向 OpenRouter 核对模型：\(detail)"
         }
     }
 }

@@ -1,6 +1,6 @@
-# AccountyCat（可用 DeepSeek key）
+# AccountyCat（中文版，可用 DeepSeek key）
 
-基于 [strjonas/AccountyCat](https://github.com/strjonas/AccountyCat) 1.0.5（MIT 许可）。加了一件事：填 DeepSeek 的 key（sk- 开头）时，AccountyCat 直接调用 api.deepseek.com，文字和截图都用 deepseek-flash；填 OpenRouter 的 key（sk-or- 开头）时和原版一样。
+基于 [strjonas/AccountyCat](https://github.com/strjonas/AccountyCat) 1.0.5（MIT 许可）。界面和 AI 说的话都是中文。填 DeepSeek 的 key（sk- 开头）时，AccountyCat 直接调用 api.deepseek.com，文字和截图都用 deepseek-flash；填 OpenRouter 的 key（sk-or- 开头）时和原版一样。
 
 安装和更新（Apple 芯片，macOS 26 或更新），在「终端」里运行：
 

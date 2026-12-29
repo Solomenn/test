@@ -74,11 +74,11 @@ struct SettingsView: View {
             Image(systemName: "sparkles")
                 .font(.system(size: 11, weight: .semibold))
                 .foregroundStyle(accent)
-            Text("AccountyCat \(update.latestVersion) is available.")
+            Text("原版 AccountyCat 出了 \(update.latestVersion)。装原版会覆盖这个 DeepSeek 中文版。")
                 .font(.ac(11))
                 .foregroundStyle(Color.acTextPrimary.opacity(0.85))
             Spacer(minLength: 8)
-            Button("View release") {
+            Button("查看") {
                 NSWorkspace.shared.open(update.releaseURL)
             }
             .buttonStyle(.link)
@@ -101,7 +101,7 @@ struct SettingsView: View {
 
     private var header: some View {
         HStack(spacing: 10) {
-            Text("SETTINGS")
+            Text("设置")
                 .font(.system(size: 10, weight: .bold, design: .rounded))
                 .tracking(0.06)
                 .foregroundStyle(Color.acTextPrimary.opacity(0.45))
@@ -153,7 +153,7 @@ struct SettingsView: View {
                         )
                 }
                 .buttonStyle(.plain)
-                .help("Back to chat")
+                .help("返回聊天")
             }
 
             ForEach(SettingsTab.allCases, id: \.self) { tab in

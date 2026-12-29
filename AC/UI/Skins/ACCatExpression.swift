@@ -23,11 +23,11 @@ enum ACCatExpression: String, Codable, CaseIterable, Sendable {
 extension ACCatExpression {
     var displayName: String {
         switch self {
-        case .neutral:   return "neutral"
-        case .blink:     return "blink"
-        case .happy:     return "happy"
-        case .sleep:     return "sleep"
-        case .concerned: return "concerned"
+        case .neutral:   return "平静"
+        case .blink:     return "眨眼"
+        case .happy:     return "开心"
+        case .sleep:     return "睡觉"
+        case .concerned: return "担心"
         }
     }
 }

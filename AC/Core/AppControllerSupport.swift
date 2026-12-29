@@ -21,47 +21,47 @@ enum AppControllerSetupSupport {
             directOpenAIEnabled: directOpenAIEnabled
         )
         if installingDependencies {
-            return "Installing missing dependencies."
+            return "正在安装缺少的工具。"
         } else if installingRuntime {
             if diagnostics.runtimePresent {
-                return "Downloading and warming the selected local model."
+                return "正在下载并加载本机模型。"
             }
-            return "Building and warming the local runtime."
+            return "正在编译并启动本机运行环境。"
         } else if !state.permissions.satisfies(requirements) {
             if requirements.requiresScreenRecording {
-                return "Waiting for Screen Recording and Accessibility permissions."
+                return "等你打开录屏和辅助功能权限。"
             }
-            return "Waiting for Accessibility permission."
+            return "等你打开辅助功能权限。"
         } else if usesOnlineInference && !hasOnlineAPIKey {
             return directOpenAIEnabled
-                ? "Add your OpenAI API key in Settings before AC can monitor online."
-                : "Add your DeepSeek or OpenRouter API key in Settings before AC can monitor online."
+                ? "请先在设置里填 OpenAI 的 API key。"
+                : "请先在设置里填 DeepSeek 或 OpenRouter 的 API key。"
         } else if usesOnlineInference && state.isPaused {
-            return "Monitoring is paused."
+            return "已暂停。"
         } else if usesOnlineInference {
             let providerName = OnlineProviderRouting.activeProvider(
                 onlineAPIKey: OnlineProviderCredentialStore.loadOpenRouterAPIKey(),
                 directOpenAIEnabled: directOpenAIEnabled
             ).displayName
             return requirements.requiresScreenRecording
-                ? "Monitoring is active via \(providerName) with screenshot upload."
-                : "Monitoring is active via \(providerName) without screenshot upload."
+                ? "正在看着你，用 \(providerName)，会上传截图。"
+                : "正在看着你，用 \(providerName)，不上传截图。"
         } else if !diagnostics.missingTools.isEmpty {
-            return "Install the missing build tools before AC can finish setup."
+            return "请先安装缺少的编译工具。"
         } else if !diagnostics.runtimePresent || !diagnostics.modelCachePresent {
-            return "Install and warm up the local runtime before AC can watch or chat."
+            return "请先安装本机运行环境，AC 才能工作。"
         } else if !diagnostics.modelArtifactsPresent {
-            return "Model files are downloading or warming up. AC will start monitoring automatically when ready."
+            return "模型正在下载或加载，好了会自动开始。"
         } else if state.isPaused {
-            return "Monitoring is paused."
+            return "已暂停。"
         } else {
-            return "Monitoring is active."
+            return "正在看着你。"
         }
     }
 }
 
 enum AppControllerChatSupport {
-    private static let systemMessage = "I'm AC, your calm focus companion. I watch what you're doing and gently nudge you when you drift. You can chat with me anytime — tell me your goals, start a focus session, or ask why I nudged."
+    private static let systemMessage = "我是 AC，你的专注伙伴。我看着你在做什么，走神时轻轻提醒你。随时可以跟我聊：告诉我目标、开始一段专注，或者问我为什么提醒你。"
     static let maxChatMessageLength = 1000
     static let maxChatContextCharacters = 4000
     static let maxLocalChatContextCharacters = 1800
@@ -145,6 +145,15 @@ enum AppControllerChatSupport {
     static func looksLikeNegativeChatFeedback(_ text: String) -> Bool {
         let lowered = text.cleanedSingleLine.lowercased()
         let markers = [
+            "烦",
+            "别提醒",
+            "不要提醒",
+            "别管我",
+            "别吵",
+            "太频繁",
+            "没用",
+            "判断错",
+            "提醒错",
             "annoying",
             "dislike",
             "didn't like",
@@ -162,6 +171,15 @@ enum AppControllerChatSupport {
     static func looksLikeExplicitDistractionCorrection(_ text: String) -> Bool {
         let lowered = text.cleanedSingleLine.lowercased()
         let markers = [
+            "提醒错",
+            "判断错",
+            "误判",
+            "不是走神",
+            "没走神",
+            "没有走神",
+            "我在做事",
+            "我在工作",
+            "我在学习",
             "wasn't a distraction",
             "was not a distraction",
             "wasnt a distraction",
@@ -178,6 +196,15 @@ enum AppControllerChatSupport {
     static func looksLikeWorkJustificationCorrection(_ text: String) -> Bool {
         let lowered = text.cleanedSingleLine.lowercased()
         let markers = [
+            "是项目的一部分",
+            "是任务的一部分",
+            "项目需要",
+            "任务需要",
+            "工作需要",
+            "学习需要",
+            "这是工作",
+            "这是学习",
+            "在查资料",
             "part of my project",
             "part of my task",
             "belongs to my project",
@@ -195,6 +222,19 @@ enum AppControllerChatSupport {
     static func looksLikeImmediateMonitoringAllowance(_ text: String) -> Bool {
         let lowered = text.cleanedSingleLine.lowercased()
         let markers = [
+            "没关系",
+            "别提醒",
+            "不要提醒",
+            "别管我",
+            "先别管",
+            "休息一下",
+            "休息一会",
+            "我在休息",
+            "要做别的事",
+            "做点别的",
+            "已经结束了",
+            "已经做完了",
+            "专注结束",
             "it's fine",
             "its fine",
             "that is fine",

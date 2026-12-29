@@ -18,28 +18,28 @@ enum MonitoringCadenceMode: String, Codable, CaseIterable, Hashable, Sendable {
 
     nonisolated var displayName: String {
         switch self {
-        case .sharp: return "Sharp"
-        case .balanced: return "Balanced"
-        case .gentle: return "Gentle"
+        case .sharp: return "勤"
+        case .balanced: return "适中"
+        case .gentle: return "少"
         }
     }
 
     nonisolated var description: String {
         switch self {
         case .sharp:
-            return "Checks sooner after context changes. Best when fast drift prevention matters."
+            return "切换窗口后更快检查，适合想马上被拉回来的时候。"
         case .balanced:
-            return "Default timing with conservative call gates. Good all-day companion behavior."
+            return "默认节奏，适合全天开着。"
         case .gentle:
-            return "Checks less often and gives you more room before AC steps in."
+            return "检查少一些，给你多留余地。"
         }
     }
 
     nonisolated var byokCostHint: String {
         switch self {
-        case .sharp: return "Higher usage"
-        case .balanced: return "Moderate usage"
-        case .gentle: return "Lower usage"
+        case .sharp: return "用量较高"
+        case .balanced: return "用量中等"
+        case .gentle: return "用量较低"
         }
     }
 

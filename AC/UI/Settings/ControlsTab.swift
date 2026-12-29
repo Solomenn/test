@@ -18,11 +18,11 @@ struct ControlsTab: View {
         VStack(alignment: .leading, spacing: 18) {
             // Display mode (orb / menu bar / both) now lives in the Look tab,
             // alongside the character picker.
-            sectionLabel("when AC intervenes")
-            ToggleRow(label: "escalation overlay", hint: "visual-novel screen if nudge is ignored ~3 min", isOn: $escalationOverlayOn)
+            sectionLabel("AC 怎么提醒")
+            ToggleRow(label: "全屏提醒", hint: "约 3 分钟不理提醒，就弹出全屏提醒", isOn: $escalationOverlayOn)
             ToggleRow(
-                label: "auto-quiet on calls",
-                hint: "zoom, facetime, meet, teams",
+                label: "通话时安静",
+                hint: "Zoom、FaceTime、Meet、Teams",
                 isOn: Binding(
                     get: { controller.state.autoQuietOnCalls },
                     set: { controller.updateAutoQuietOnCalls($0) }
@@ -31,9 +31,9 @@ struct ControlsTab: View {
 
             Divider().opacity(0.3)
 
-            sectionLabel("sounds")
-            ToggleRow(label: "nudge chime", hint: "gentle once", isOn: $nudgeChimeOn)
-            ToggleRow(label: "celebration", hint: "streak milestones, completed profiles", isOn: $celebrationSoundOn)
+            sectionLabel("声音")
+            ToggleRow(label: "提醒声", hint: "轻轻响一下", isOn: $nudgeChimeOn)
+            ToggleRow(label: "庆祝声", hint: "连续天数达标、专注完成时", isOn: $celebrationSoundOn)
         }
     }
 

@@ -77,18 +77,18 @@ struct YouTab: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
-            sectionLabel("your name")
+            sectionLabel("你的名字")
             nameField
 
             // Memory entries
             HStack {
-                sectionLabel("what \(controller.state.character.displayName.lowercased()) knows about you")
+                sectionLabel("\(controller.state.character.displayName.lowercased()) 记得你的事")
                 Spacer()
                 HStack(spacing: 10) {
                     Button {
                         withAnimation(.acSnap) { memoryFocused = true }
                     } label: {
-                        Text("+ add")
+                        Text("+ 添加")
                             .font(.ac(10, weight: .medium))
                             .foregroundStyle(accent)
                     }
@@ -98,7 +98,7 @@ struct YouTab: View {
                         Button {
                             controller.consolidateMemoryNow()
                         } label: {
-                            Text("clean up")
+                            Text("整理")
                                 .font(.ac(10, weight: .medium))
                                 .foregroundStyle(Color.acTextPrimary.opacity(0.5))
                         }
@@ -108,7 +108,7 @@ struct YouTab: View {
                 }
             }
 
-            Text("locked items are never auto-removed during cleanup.")
+            Text("整理时不会删掉锁定的内容。")
                 .font(.acCaption)
                 .foregroundStyle(.secondary)
                 .padding(.top, -12)
@@ -125,12 +125,12 @@ struct YouTab: View {
             CalendarIntelligenceSection()
                 .environmentObject(controller)
 
-            sectionLabel("app scope")
+            sectionLabel("看哪些软件")
                 .id(YouTab.appScopeAnchor)
             appMonitoringScopeSection
 
             // Version & actions
-            sectionLabel("version")
+            sectionLabel("版本")
             Text("AccountyCat \(appVersion) · macOS \(systemVersion)")
                 .font(.acCaption)
                 .foregroundStyle(.secondary)
@@ -138,7 +138,7 @@ struct YouTab: View {
             VStack(alignment: .leading, spacing: 0) {
                 settingsLinkRow(
                     icon: "lock.shield",
-                    label: "privacy & data",
+                    label: "隐私与数据",
                     action: {
                         if let url = URL(string: "https://accountycat.com/privacy") {
                             NSWorkspace.shared.open(url)
@@ -150,7 +150,7 @@ struct YouTab: View {
 
                 settingsLinkRow(
                     icon: "envelope",
-                    label: "tell us how it's going",
+                    label: "给原作者反馈",
                     action: {
                         let subject = "AccountyCat feedback"
                             .addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ""
@@ -164,7 +164,7 @@ struct YouTab: View {
 
                 settingsLinkRow(
                     icon: "square.and.arrow.up",
-                    label: "export everything",
+                    label: "导出全部",
                     action: { exportState() }
                 )
 
@@ -172,25 +172,25 @@ struct YouTab: View {
 
                 settingsLinkRow(
                     icon: "arrow.counterclockwise",
-                    label: "reset all data",
+                    label: "清空全部数据",
                     isDestructive: true,
                     action: { showingResetConfirm = true }
                 )
-                .alert("Reset all data?", isPresented: $showingResetConfirm) {
-                    Button("Reset", role: .destructive) {
+                .alert("清空全部数据？", isPresented: $showingResetConfirm) {
+                    Button("清空", role: .destructive) {
                         controller.resetAlgorithmProfile()
                         dismiss()
                     }
-                    Button("Cancel", role: .cancel) { }
+                    Button("取消", role: .cancel) { }
                 } message: {
-                    Text("This clears learned memory, recent behavior context, chat history, and usage context. Your profiles and settings will also reset to defaults.")
+                    Text("会清空记住的内容、最近行为、聊天记录和用量，模式和设置也恢复默认。")
                 }
 
                 Divider().opacity(0.15).padding(.leading, 36)
 
                 settingsLinkRow(
                     icon: "power",
-                    label: "quit AccountyCat",
+                    label: "退出 AccountyCat",
                     isMuted: true,
                     action: {
                         NSApp.terminate(nil)
@@ -252,7 +252,7 @@ struct YouTab: View {
     // MARK: - Name field
 
     private var nameField: some View {
-        TextField("What should AC call you?", text: $nameDraft)
+        TextField("AC 怎么称呼你？", text: $nameDraft)
             .textFieldStyle(.plain)
             .font(.ac(13))
             .padding(.horizontal, 10)
@@ -276,7 +276,7 @@ struct YouTab: View {
 
     private var memoryInput: some View {
         HStack(spacing: 8) {
-            TextField("Add something AC should remember…", text: $newMemoryDraft)
+            TextField("添加要 AC 记住的事…", text: $newMemoryDraft)
                 .textFieldStyle(.plain)
                 .font(.ac(12))
                 .focused($memoryFocused)
@@ -325,7 +325,7 @@ struct YouTab: View {
 
     private var appMonitoringScopeSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Keep AC everywhere, only inside selected apps, or everywhere except selected apps. This is separate from rules and profiles.")
+            Text("让 AC 看全部软件、只看选中的，或跳过选中的。和规则、模式互不影响。")
                 .font(.acCaption)
                 .foregroundStyle(.secondary)
 
@@ -356,7 +356,7 @@ struct YouTab: View {
                     .buttonStyle(ACSecondaryButton())
 
                     if !sortedAppMonitoringSelections.isEmpty {
-                        Text("\(sortedAppMonitoringSelections.count) selected")
+                        Text("已选 \(sortedAppMonitoringSelections.count) 个")
                             .font(.acCaption)
                             .foregroundStyle(.secondary)
                     }
@@ -391,7 +391,7 @@ struct YouTab: View {
                                         .lineLimit(1)
                                 }
                                 Spacer()
-                                Button("Remove") {
+                                Button("移除") {
                                     controller.removeAppMonitoringSelection(bundleIdentifier: app.bundleIdentifier)
                                 }
                                 .buttonStyle(.plain)
@@ -421,7 +421,7 @@ struct YouTab: View {
 
     private var browserPrivacyScopeSection: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Browser privacy")
+            Text("浏览器隐私")
                 .font(.ac(11, weight: .semibold))
                 .foregroundStyle(Color.acTextPrimary.opacity(0.8))
 
@@ -431,18 +431,18 @@ struct YouTab: View {
                     DispatchQueue.main.async { controller.setSkipPrivateBrowserWindows(enabled) }
                 }
             )) {
-                Text("Skip private/incognito browser windows")
+                Text("跳过无痕窗口")
                     .font(.ac(11))
                     .foregroundStyle(Color.acTextPrimary.opacity(0.82))
             }
             .toggleStyle(.checkbox)
 
-            Text("Hide specific tabs from AC. Pick from sites you've recently visited — AC never reads a tab just to add it here.")
+            Text("不让 AC 看某些标签页，从最近访问过的里面选。")
                 .font(.acCaption)
                 .foregroundStyle(.secondary)
 
             if recentBrowserTabTargets.isEmpty {
-                Text("No recent tabs yet. Browse a site, then come back here to hide it.")
+                Text("还没有最近的标签页。先打开网站，再回来添加。")
                     .font(.ac(11))
                     .foregroundStyle(.secondary)
                     .padding(.horizontal, 10)
@@ -507,7 +507,7 @@ struct YouTab: View {
                                     .lineLimit(1)
                             }
                             Spacer()
-                            Button("Remove") {
+                            Button("移除") {
                                 controller.removeBrowserTabMonitoringExclusion(id: tab.id)
                             }
                             .buttonStyle(.plain)
@@ -536,7 +536,7 @@ struct YouTab: View {
         let entries = controller.state.memoryEntries.sorted { $0.createdAt > $1.createdAt }
         if entries.isEmpty {
             return AnyView(
-                Text("No memories yet. AC will build memory as you interact.")
+                Text("还没有记住什么，用着用着就有了。")
                     .font(.acCaption)
                     .foregroundStyle(.secondary)
             )
@@ -586,7 +586,7 @@ struct YouTab: View {
                                 )
                         }
                         .buttonStyle(.plain)
-                        .help(entry.isLocked ? "Unlock — allow cleanup to remove" : "Lock — keep on cleanup")
+                        .help(entry.isLocked ? "解锁，整理时可以删" : "锁定，整理时保留")
 
                         Button {
                             controller.deleteMemoryEntry(id: entry.id)
@@ -603,7 +603,7 @@ struct YouTab: View {
                         }
                         .buttonStyle(.plain)
                         .disabled(entry.isLocked)
-                        .help("Delete this memory entry")
+                        .help("删除这条")
                     }
                     .padding(.horizontal, 10)
                     .padding(.vertical, 8)
@@ -632,7 +632,7 @@ struct YouTab: View {
 
     private nonisolated static let memoryDateFormatter: DateFormatter = {
         let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.locale = Locale(identifier: "zh_CN")
         formatter.setLocalizedDateFormatFromTemplate("MMM d")
         return formatter
     }()
@@ -668,9 +668,9 @@ struct YouTab: View {
 
     private var proposalsSection: some View {
         VStack(alignment: .leading, spacing: 8) {
-            sectionLabel("waiting on you")
+            sectionLabel("等你确认")
 
-            Text("ac noticed a pattern but didn't apply anything yet. accept or dismiss.")
+            Text("AC 发现了规律，还没有生效。接受或忽略。")
                 .font(.acCaption)
                 .foregroundStyle(.secondary)
                 .padding(.top, -4)
@@ -710,7 +710,7 @@ struct YouTab: View {
                 Button {
                     controller.acceptProposedChange(id: proposal.id)
                 } label: {
-                    Text("accept")
+                    Text("接受")
                         .font(.ac(10, weight: .semibold))
                         .foregroundStyle(Color.white)
                         .padding(.horizontal, 10)
@@ -722,7 +722,7 @@ struct YouTab: View {
                 Button {
                     controller.dismissProposedChange(id: proposal.id)
                 } label: {
-                    Text("dismiss")
+                    Text("忽略")
                         .font(.ac(10, weight: .semibold))
                         .foregroundStyle(Color.acTextPrimary.opacity(0.55))
                         .padding(.horizontal, 10)
@@ -764,23 +764,23 @@ struct YouTab: View {
     private func proposalSummary(for proposal: ProposedPolicyChange) -> String {
         switch proposal.kind {
         case .rule:
-            guard let rule = proposal.proposedRule else { return "Proposed rule" }
+            guard let rule = proposal.proposedRule else { return "建议的规则" }
             let target = rule.scope.titleContains.first
                 ?? rule.scope.appName
                 ?? rule.scope.bundleIdentifier
                 ?? rule.summary
             let kind: String
             switch rule.kind {
-            case .allow: kind = "Allow"
-            case .tolerate: kind = "Tolerate"
-            case .disallow: kind = "Block"
-            case .discourage: kind = "Discourage"
-            case .limit: kind = "Limit"
-            case .tonePreference: kind = "Tone"
+            case .allow: kind = "允许"
+            case .tolerate: kind = "容忍"
+            case .disallow: kind = "禁止"
+            case .discourage: kind = "少用"
+            case .limit: kind = "限时"
+            case .tonePreference: kind = "口气"
             }
             return "\(kind) \(target)"
         case .memory:
-            return proposal.proposedMemoryNote ?? "Proposed memory entry"
+            return proposal.proposedMemoryNote ?? "建议记住的内容"
         }
     }
 }

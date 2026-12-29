@@ -25,7 +25,7 @@ struct OpenRouterKeyField: View {
                         .font(.system(size: 11, weight: .semibold))
                         .foregroundStyle(accent)
                 }
-                Text(controller.hasOnlineAPIKeyConfigured ? "\(controller.activeOnlineProvider.displayName) API key" : "DeepSeek or OpenRouter API key")
+                Text(controller.hasOnlineAPIKeyConfigured ? "\(controller.activeOnlineProvider.displayName) 的 API key" : "DeepSeek 或 OpenRouter 的 API key")
                     .font(.ac(compact ? 11 : 12, weight: .semibold))
                     .foregroundStyle(compact ? .secondary : Color.acTextPrimary)
                 Spacer(minLength: 0)
@@ -33,7 +33,7 @@ struct OpenRouterKeyField: View {
                     NSWorkspace.shared.open(URL(string: "https://platform.deepseek.com/api_keys")!)
                 } label: {
                     HStack(spacing: 3) {
-                        Text("Get a key")
+                        Text("创建 key")
                         Image(systemName: "arrow.up.right.square")
                     }
                     .font(.ac(10, weight: .medium))
@@ -44,7 +44,7 @@ struct OpenRouterKeyField: View {
 
             // Key field
             SecureField(
-                "Paste your DeepSeek (sk-…) or OpenRouter (sk-or-…) key",
+                "粘贴 DeepSeek（sk-…）或 OpenRouter（sk-or-…）的 key",
                 text: Binding(
                     get: { controller.onlineAPIKeyDraft },
                     set: { controller.updateOnlineAPIKey($0) }
@@ -61,8 +61,8 @@ struct OpenRouterKeyField: View {
                             .font(.system(size: 10))
                             .foregroundStyle(.green)
                         Text(controller.usesDeepSeek
-                            ? "Key saved to macOS Keychain · Model: \(controller.activeModelShortName)"
-                            : "Key saved to macOS Keychain · Models: \(AppController.shortModelName(for: controller.state.monitoringConfiguration.onlineModelIdentifierText ?? controller.state.monitoringConfiguration.onlineModelIdentifier)) · \(AppController.shortModelName(for: controller.state.monitoringConfiguration.onlineModelIdentifierImage ?? controller.state.monitoringConfiguration.onlineModelIdentifier))"
+                            ? "key 已存进 macOS 钥匙串 · 模型：\(controller.activeModelShortName)"
+                            : "key 已存进 macOS 钥匙串 · 模型：\(AppController.shortModelName(for: controller.state.monitoringConfiguration.onlineModelIdentifierText ?? controller.state.monitoringConfiguration.onlineModelIdentifier)) · \(AppController.shortModelName(for: controller.state.monitoringConfiguration.onlineModelIdentifierImage ?? controller.state.monitoringConfiguration.onlineModelIdentifier))"
                         )
                         .font(.ac(10))
                         .foregroundStyle(.secondary)
@@ -72,7 +72,7 @@ struct OpenRouterKeyField: View {
                             Image(systemName: "creditcard.fill")
                                 .font(.system(size: 10))
                                 .foregroundStyle(.secondary)
-                            Text("Balance: \(balance.displayText)")
+                            Text("余额：\(balance.displayText)")
                                 .font(.ac(10))
                                 .foregroundStyle(balance.isAvailable ? .secondary : Color.orange)
                         }
@@ -82,7 +82,7 @@ struct OpenRouterKeyField: View {
                                 .font(.system(size: 10))
                                 .foregroundStyle(.secondary)
                             Text(
-                                "Used \(String(format: "%.2f", info.data.usage)) / remaining \(info.data.limitRemaining.map { String(format: "%.2f", $0) } ?? "unlimited") USD"
+                                "已用 \(String(format: "%.2f", info.data.usage)) / 剩余 \(info.data.limitRemaining.map { String(format: "%.2f", $0) } ?? "不限") 美元"
                             )
                             .font(.ac(10))
                             .foregroundStyle(.secondary)
@@ -92,7 +92,7 @@ struct OpenRouterKeyField: View {
                             Image(systemName: "exclamationmark.triangle.fill")
                                 .font(.system(size: 10))
                                 .foregroundStyle(.orange)
-                            Text("Usage info unavailable: \(error)")
+                            Text("查不到余额：\(error)")
                                 .font(.ac(10))
                                 .foregroundStyle(.orange.opacity(0.85))
                         }
@@ -101,13 +101,13 @@ struct OpenRouterKeyField: View {
             } else {
                 // Inline quick-start guide shown until a key is entered
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("No account yet? It takes 2 minutes:")
+                    Text("还没有 key？两分钟就好：")
                         .font(.ac(10, weight: .semibold))
                         .foregroundStyle(.secondary)
                     VStack(alignment: .leading, spacing: 3) {
-                        guidanceStep("1", "Go to platform.deepseek.com, sign up and top up")
-                        guidanceStep("2", "Open API keys → create a new key")
-                        guidanceStep("3", "Paste the key above")
+                        guidanceStep("1", "打开 platform.deepseek.com，注册并充值")
+                        guidanceStep("2", "打开 API keys，新建一个 key")
+                        guidanceStep("3", "粘贴到上面")
                     }
                     Button("platform.deepseek.com/api_keys →") {
                         NSWorkspace.shared.open(URL(string: "https://platform.deepseek.com/api_keys")!)

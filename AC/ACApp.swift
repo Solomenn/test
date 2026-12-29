@@ -187,8 +187,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
             if active.isDefault {
                 button.title = "\(active.name)\(unreadDot)"
                 button.toolTip = controller.hasUnreadChatMessages
-                    ? "Active focus profile: \(active.name) — new message"
-                    : "Active focus profile: \(active.name)"
+                    ? "当前专注模式：\(active.name)，有新消息"
+                    : "当前专注模式：\(active.name)"
                 return
             }
             let nameSegment = active.name
@@ -207,8 +207,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
             }
             button.title = "\(nameSegment)\(remainingSegment)\(unreadDot)"
             button.toolTip = controller.hasUnreadChatMessages
-                ? "Active focus profile: \(nameSegment) — new message"
-                : "Active focus profile: \(nameSegment)"
+                ? "当前专注模式：\(nameSegment)，有新消息"
+                : "当前专注模式：\(nameSegment)"
         }
     }
 
@@ -587,21 +587,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     private func showContextMenu(for button: NSStatusBarButton) {
         let menu = NSMenu()
 
-        let openItem = NSMenuItem(title: "Open AccountyCat",
+        let openItem = NSMenuItem(title: "打开 AccountyCat",
                                    action: #selector(openMainPopoverFromMenu),
                                    keyEquivalent: "")
         openItem.target = self
         menu.addItem(openItem)
 
         if controller.state.displayMode.showsOrb {
-            let locateItem = NSMenuItem(title: "Locate AC",
+            let locateItem = NSMenuItem(title: "找到 AC",
                                         action: #selector(locateAC),
                                         keyEquivalent: "")
             locateItem.target = self
             menu.addItem(locateItem)
         }
 
-        let pauseTitle = controller.state.isPaused ? "Resume Monitoring" : "Pause Monitoring"
+        let pauseTitle = controller.state.isPaused ? "继续看着我" : "暂停"
         let pauseItem = NSMenuItem(title: pauseTitle,
                                    action: #selector(togglePause),
                                    keyEquivalent: "p")
@@ -610,7 +610,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
 
         menu.addItem(.separator())
 
-        let quitItem = NSMenuItem(title: "Quit AccountyCat",
+        let quitItem = NSMenuItem(title: "退出 AccountyCat",
                                   action: #selector(quitApp),
                                   keyEquivalent: "q")
         quitItem.target = self

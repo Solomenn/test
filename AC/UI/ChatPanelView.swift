@@ -66,7 +66,7 @@ struct ChatPanelView: View {
                         .foregroundStyle(Color.orange.opacity(0.7))
                 }
                 .buttonStyle(.plain)
-                .help("Developer Tools")
+                .help("开发者工具")
                 .padding(.trailing, 10)
                 #endif
             }
@@ -223,7 +223,7 @@ struct ChatPanelView: View {
 
     private func checkAndShowCelebration() {
         guard controller.state.sessionCelebrationPending, !showSettings else { return }
-        celebrationSessionName = controller.state.recentlyEndedSession?.name ?? "Focus"
+        celebrationSessionName = controller.state.recentlyEndedSession?.name ?? "专注"
         controller.state.sessionCelebrationPending = false
         withAnimation(.spring(response: 0.45, dampingFraction: 0.72)) { showCelebration = true }
         DispatchQueue.main.asyncAfter(deadline: .now() + 3.5) {
@@ -287,7 +287,7 @@ struct ChatPanelView: View {
                     Image(systemName: "bolt.slash.fill")
                         .font(.system(size: 11))
                         .foregroundStyle(.yellow)
-                    Text("Low Power Mode is on — offline models may be slower or stall. Consider switching to BYOK if performance matters.")
+                    Text("低电量模式已打开，本机模型可能变慢或卡住。在意速度的话，可以改用在线模型。")
                         .font(.ac(11, weight: .medium))
                         .foregroundStyle(Color.acTextPrimary.opacity(0.9))
                     Spacer()
@@ -381,9 +381,9 @@ struct ChatPanelView: View {
               controller.state.setupStatus == .ready else { return nil }
         switch controller.localModelWarmupState {
         case .warming:
-            return "Getting local AI ready. The first local reply can take a little longer; later replies are usually faster."
+            return "正在准备本机 AI。第一次回复会慢一点，之后通常会快些。"
         case .startingForRequest:
-            return "Starting local AI. This can take a little longer while the model loads; later replies are usually faster."
+            return "正在启动本机 AI。加载模型需要一点时间，之后的回复通常会快些。"
         case .idle, .ready:
             return nil
         }
@@ -528,10 +528,10 @@ private struct SessionCelebrationCard: View {
             }
 
             VStack(alignment: .leading, spacing: 3) {
-                Text("\(sessionName) complete!")
+                Text("\(sessionName) 完成！")
                     .font(.ac(13, weight: .semibold))
                     .foregroundStyle(Color.acTextPrimary)
-                Text("Really proud of you. That's what it takes.")
+                Text("真为你骄傲，就是要这样。")
                     .font(.ac(11))
                     .foregroundStyle(Color.acTextPrimary.opacity(0.6))
                     .lineLimit(2)

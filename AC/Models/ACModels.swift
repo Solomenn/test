@@ -23,17 +23,17 @@ enum ACGlassMode: String, Codable, CaseIterable, Sendable {
 
     var displayName: String {
         switch self {
-        case .auto: return "auto"
-        case .on: return "on"
-        case .off: return "off"
+        case .auto: return "自动"
+        case .on: return "打开"
+        case .off: return "关闭"
         }
     }
 
     var blurb: String {
         switch self {
-        case .auto: return "follows macOS"
-        case .on: return "always translucent"
-        case .off: return "always solid"
+        case .auto: return "跟随 macOS"
+        case .on: return "总是半透明"
+        case .off: return "总是不透明"
         }
     }
 }
@@ -67,10 +67,10 @@ enum LogLevel: String, CaseIterable, Codable {
 
     var displayName: String {
         switch self {
-        case .error: return "Errors Only"
-        case .standard: return "Standard"
-        case .more: return "More"
-        case .verbose: return "Verbose"
+        case .error: return "只记错误"
+        case .standard: return "标准"
+        case .more: return "较多"
+        case .verbose: return "详细"
         }
     }
 
@@ -89,9 +89,9 @@ enum ACDisplayMode: String, Codable, CaseIterable, Sendable {
 
     var displayName: String {
         switch self {
-        case .orb: return "Orb"
-        case .menuBar: return "Menu Bar"
-        case .both: return "Both"
+        case .orb: return "悬浮球"
+        case .menuBar: return "菜单栏"
+        case .both: return "两者"
         }
     }
 
@@ -109,9 +109,9 @@ enum ACStatusBarStyle: String, Codable, CaseIterable, Sendable {
 
     var displayName: String {
         switch self {
-        case .profile: return "Profile"
+        case .profile: return "模式"
         case .ac: return "\"AC\""
-        case .icon: return "Cat"
+        case .icon: return "猫"
         }
     }
 }
@@ -135,29 +135,29 @@ enum AppMonitoringScopeMode: String, Codable, CaseIterable, Sendable {
 
     var displayName: String {
         switch self {
-        case .disabled: return "All apps"
-        case .allowlist: return "Only these"
-        case .blocklist: return "All except these"
+        case .disabled: return "全部软件"
+        case .allowlist: return "只看这些"
+        case .blocklist: return "跳过这些"
         }
     }
 
     var blurb: String {
         switch self {
         case .disabled:
-            return "AC watches whichever app is frontmost."
+            return "AC 看着你正在用的软件。"
         case .allowlist:
-            return "AC only monitors the apps you picked."
+            return "AC 只看你选的软件。"
         case .blocklist:
-            return "AC skips the apps you picked."
+            return "AC 跳过你选的软件。"
         }
     }
 
     /// Label for the app picker button, phrased for the active mode.
     var addAppsButtonTitle: String {
         switch self {
-        case .disabled: return "Choose apps…"
-        case .allowlist: return "Add apps to monitor…"
-        case .blocklist: return "Add apps to skip…"
+        case .disabled: return "选择软件…"
+        case .allowlist: return "添加要看的软件…"
+        case .blocklist: return "添加要跳过的软件…"
         }
     }
 
@@ -167,8 +167,8 @@ enum AppMonitoringScopeMode: String, Codable, CaseIterable, Sendable {
     var emptySelectionNote: String {
         switch self {
         case .disabled: return ""
-        case .allowlist: return "No apps yet — AC keeps watching everything until you add some."
-        case .blocklist: return "No apps yet — AC isn't skipping anything."
+        case .allowlist: return "还没有选，AC 先看全部软件。"
+        case .blocklist: return "还没有选，AC 没有跳过任何软件。"
         }
     }
 }
@@ -620,21 +620,19 @@ nonisolated struct RecurringSchedule: Codable, Hashable, Sendable {
         let startTime = String(format: "%02d:%02d", hour, minute)
         let days: String
         if let weekdays {
-            let fmt = DateFormatter()
-            fmt.locale = Locale(identifier: "en_US_POSIX")
             let shortNames = weekdays.compactMap { d -> String? in
                 guard d >= 1, d <= 7 else { return nil }
-                return fmt.shortWeekdaySymbols[d - 1]
+                return ["周日", "周一", "周二", "周三", "周四", "周五", "周六"][d - 1]
             }
-            days = shortNames.isEmpty ? "every day" : shortNames.joined(separator: ",")
+            days = shortNames.isEmpty ? "每天" : shortNames.joined(separator: "、")
         } else {
-            days = "every day"
+            days = "每天"
         }
         if let eh = endHour, let em = endMinute {
             let endTime = String(format: "%02d:%02d", eh, em)
             return "\(days) \(startTime)–\(endTime)"
         }
-        return "\(days) at \(startTime)"
+        return "\(days) \(startTime)"
     }
 }
 
@@ -672,17 +670,15 @@ nonisolated struct RecurringNudge: Identifiable, Codable, Hashable, Sendable {
         let time = String(format: "%02d:%02d", hour, minute)
         let days: String
         if let weekdays {
-            let fmt = DateFormatter()
-            fmt.locale = Locale(identifier: "en_US_POSIX")
             let shortNames = weekdays.compactMap { d -> String? in
                 guard d >= 1, d <= 7 else { return nil }
-                return fmt.shortWeekdaySymbols[d - 1]
+                return ["周日", "周一", "周二", "周三", "周四", "周五", "周六"][d - 1]
             }
-            days = shortNames.isEmpty ? "every day" : shortNames.joined(separator: ",")
+            days = shortNames.isEmpty ? "每天" : shortNames.joined(separator: "、")
         } else {
-            days = "every day"
+            days = "每天"
         }
-        return "\(days) at \(time)"
+        return "\(days) \(time)"
     }
 
     func matches(now: Date, calendar: Calendar = .current) -> Bool {
@@ -1001,7 +997,7 @@ struct DistractionMetadata: Codable, Sendable, Equatable {
 
 struct ACState: Codable, Sendable {
     static let defaultGoalsText = """
-        I want to spend most of my time studying, building, and gaining experience. Short social check-ins are okay, but not long scrolling sessions.
+        我想把大部分时间用在学习、做项目和积累经验上。偶尔看一下社交软件可以，但不要长时间刷视频。
         """
     static let usageHistoryRetentionDays = 35
 
@@ -1809,7 +1805,7 @@ struct FocusProfile: Codable, Identifiable, Equatable, Hashable, Sendable {
 
     /// Display name shown in the menu bar and Brain tab when the default is active.
     /// Picked over "Default" to feel less system-y while staying neutral.
-    nonisolated static let defaultDisplayName = "Everyday"
+    nonisolated static let defaultDisplayName = "日常"
 
     let id: String
     var name: String
@@ -1925,7 +1921,7 @@ struct FocusProfile: Codable, Identifiable, Equatable, Hashable, Sendable {
             id: PolicyRule.defaultProfileID,
             name: defaultDisplayName,
             isDefault: true,
-            description: "Everyday baseline. Active when no named focus session is running.",
+            description: "日常模式，没有在专注时用它。",
             emoji: "◎",
             color: "#9aa1a8",
             defaultDurationMin: nil,

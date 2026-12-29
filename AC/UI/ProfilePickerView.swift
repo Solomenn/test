@@ -63,7 +63,7 @@ struct ProfilePickerView: View {
             }
             .buttonStyle(.plain)
 
-            Text("pick a focus")
+            Text("选择专注模式")
                 .font(.ac(13, weight: .semibold))
                 .foregroundStyle(Color.acTextPrimary)
 
@@ -116,9 +116,9 @@ struct ProfilePickerView: View {
     }
 
     private var startLabel: String {
-        if isAlreadyActive { return "already active" }
-        if selectedProfile.isDefault { return "switch to everyday" }
-        return "start \(selectedProfile.name)  ·  \(chipLabel(for: selectedDuration))"
+        if isAlreadyActive { return "已经在用" }
+        if selectedProfile.isDefault { return "切回日常" }
+        return "开始 \(selectedProfile.name)  ·  \(chipLabel(for: selectedDuration))"
     }
 
     // MARK: - Profile row
@@ -142,10 +142,10 @@ struct ProfilePickerView: View {
                     .background(Circle().fill(color.opacity(0.16)))
 
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(profile.isDefault ? "everyday" : profile.name)
+                    Text(profile.isDefault ? "日常" : profile.name)
                         .font(.ac(13, weight: .semibold))
                         .foregroundStyle(Color.acTextPrimary)
-                    Text(profile.description ?? (profile.isDefault ? "passive watching, no timer" : "focused session"))
+                    Text(profile.description ?? (profile.isDefault ? "只是看着，不计时" : "专注时段"))
                         .font(.ac(11))
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
@@ -154,7 +154,7 @@ struct ProfilePickerView: View {
                 Spacer(minLength: 8)
 
                 if controller.state.activeProfileID == profile.id {
-                    Text("active")
+                    Text("使用中")
                         .font(.ac(9, weight: .semibold))
                         .foregroundStyle(.white)
                         .padding(.horizontal, 6)
