@@ -34,7 +34,7 @@ struct SoftProfileExpiryTests {
 
         let stamped = try #require(state.profiles.first(where: { $0.id == profile.id }))
         #expect(stamped.prewarnSentAt != nil)
-        #expect(state.chatHistory.last?.text.contains("session ends in 3 min") == true)
+        #expect(state.chatHistory.last?.text.contains("还有 3 分钟结束") == true)
         #expect(state.chatHistory.last?.style == .profileEvent)
 
         // Second pass within the same activation must NOT re-warn (idempotent).
@@ -44,7 +44,7 @@ struct SoftProfileExpiryTests {
             now: now.addingTimeInterval(30)
         )
         #expect(secondOutcome == .idle)
-        #expect(state.chatHistory.filter { $0.text.contains("session ends in") }.count == 1)
+        #expect(state.chatHistory.filter { $0.text.contains("分钟结束") }.count == 1)
     }
 
     @Test
@@ -87,7 +87,7 @@ struct SoftProfileExpiryTests {
         #expect(recentlyEnded.name == profile.name)
         #expect(recentlyEnded.goalSummary == "Essay sprint")
         #expect(state.chatHistory.last?.style == .profileEvent)
-        #expect(state.chatHistory.last?.text.contains("everyday mode") == true)
+        #expect(state.chatHistory.last?.text.contains("日常模式") == true)
     }
 
     @Test

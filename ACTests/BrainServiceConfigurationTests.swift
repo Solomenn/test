@@ -291,7 +291,7 @@ struct BrainServiceConfigurationTests {
             timedOut: true
         )
         #expect(earlyTimeout.banner == nil)
-        #expect(earlyTimeout.status.contains("timed out"))
+        #expect(earlyTimeout.status.contains("超时"))
 
         let repeatedTimeout = BrainService.monitoringFailureNotice(
             consecutiveFailures: 3,
@@ -305,7 +305,7 @@ struct BrainServiceConfigurationTests {
             timedOut: false
         )
         #expect(repeatedProviderFailure.banner != nil)
-        #expect(repeatedProviderFailure.status.contains("trouble reaching the model provider"))
+        #expect(repeatedProviderFailure.status.contains("连不上 AI 服务商"))
 
         let billingFailure = BrainService.monitoringFailureNotice(
             consecutiveFailures: 1,
@@ -314,7 +314,7 @@ struct BrainServiceConfigurationTests {
         )
         #expect(billingFailure.banner != nil)
         #expect(billingFailure.status.contains("OpenRouter"))
-        #expect(billingFailure.status.contains("credits"))
+        #expect(billingFailure.status.contains("余额不足"))
         #expect(!billingFailure.status.contains("backup models"))
     }
 

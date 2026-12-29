@@ -1073,7 +1073,8 @@ final class BrainService: NSObject {
         // without touching the keyboard) should not reset monitoring. Use a much longer idle gate
         // so AC keeps checking while the user is visibly off-task.
         let lastDistracted = state.algorithmState.llmPolicy.distraction.lastAssessment == .distracted
-        let idleThreshold: TimeInterval = lastDistracted ? 5 * 60 : 60
+        // 几分钟不动鼠标键盘才算人不在？10 分钟。看视频时人往往不动，60 秒太短，会漏掉。
+        let idleThreshold: TimeInterval = 10 * 60
         if idleSeconds >= idleThreshold {
             cancelActiveEvaluationIfNeeded(reason: "idle_reset")
             await endActiveEpisode(

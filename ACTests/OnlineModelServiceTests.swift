@@ -79,8 +79,8 @@ struct OnlineModelServiceTests {
 
         #expect(!OnlineModelService.isRetryable(error: error))
         #expect(OnlineModelService.apiFailureMessage(for: error) == OnlineModelService.openRouterBillingFailureMessage)
-        #expect(error.localizedDescription.contains("credits"))
-        #expect(error.localizedDescription.contains("budget"))
+        #expect(error.localizedDescription.contains("余额不足"))
+        #expect(error.localizedDescription.contains("充值"))
     }
 
     @Test
@@ -108,11 +108,11 @@ struct OnlineModelServiceTests {
             )
         )
 
-        #expect(reply.contains("overloaded"))
+        #expect(reply.contains("太忙"))
         if provider == .openRouter {
-            #expect(reply.contains("backup path"))
+            #expect(reply.contains("备用线路"))
         } else {
-            #expect(!reply.contains("backup path"))
+            #expect(!reply.contains("备用线路"))
         }
     }
 
@@ -127,9 +127,9 @@ struct OnlineModelServiceTests {
             )
         )
 
-        #expect(reply.contains("credits"))
-        #expect(reply.contains("budget"))
-        #expect(!reply.contains("backup path"))
+        #expect(reply.contains("余额不足"))
+        #expect(reply.contains("充值"))
+        #expect(!reply.contains("备用线路"))
     }
 
     @Test

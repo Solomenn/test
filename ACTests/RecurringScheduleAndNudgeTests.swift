@@ -92,10 +92,10 @@ struct RecurringScheduleTests {
 
         let weekdaySchedule = RecurringSchedule(hour: 21, minute: 0, weekdays: [2, 3, 4, 5, 6])
         let desc = weekdaySchedule.scheduleDescription()
-        #expect(desc.contains("at 21:00"))
-        #expect(desc.contains("Mon"))
-        #expect(desc.contains("Fri"))
-        #expect(!desc.contains("Sun"))
+        #expect(desc.contains("21:00"))
+        #expect(desc.contains("周一"))
+        #expect(desc.contains("周五"))
+        #expect(!desc.contains("周日"))
     }
 
     @Test
@@ -299,7 +299,7 @@ struct LRUEvictionTests {
         #expect(controller.state.chatHistory.count == 1)
         let message = controller.state.chatHistory.last
         #expect(message?.text.contains("Evening Wind-Down") == true)
-        #expect(message?.text.contains("recurring schedule") == true)
+        #expect(message?.text.contains("定时重复") == true)
         // The schedule itself is preserved — no deletion happened
         #expect(controller.state.profiles.contains(where: { $0.id == "evening" }))
         let eveningProfile = controller.state.profiles.first(where: { $0.id == "evening" })
@@ -388,7 +388,7 @@ struct LRUEvictionTests {
         // Should still post a message, but about removing via Settings
         #expect(controller.state.chatHistory.count == 1)
         let message = controller.state.chatHistory.last
-        #expect(message?.text.contains("Remove a profile first via Settings") == true)
+        #expect(message?.text.contains("模式太多了") == true)
     }
 }
 

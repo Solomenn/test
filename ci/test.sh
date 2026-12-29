@@ -49,14 +49,13 @@ sleep 8; shot 1-edge
 /Applications/AC.app/Contents/MacOS/AC > "$S/ac-out.txt" 2>&1 &
 sleep 8
 osa() { osascript -e "$1" & local P=$!; ( sleep 20; kill $P ) 2>/dev/null & wait $P; }
-osa 'tell application "Microsoft Edge" to activate'
-for i in 1 2 3 4 5 6 7; do sleep 13; shot 2-watch-$i; done
-osa 'tell application "System Events" to tell process "AC" to click menu bar item 1 of menu bar 2' || osa 'tell application "System Events" to tell process "AC" to click menu bar item 1 of menu bar 1'
-sleep 3; shot 3-panel
-osa 'tell application "System Events" to keystroke "," using command down'; sleep 3; shot 4-settings
-osa 'tell application "System Events" to tell process "AC" to get {role, description, name} of entire contents of window 1' > "$S/ui.txt" 2>&1
-ls -R "$HOME/Library/Application Support/AC" | head -60 > "$S/files.txt"
+swiftc -O -parse-as-library ci/Mouse.swift -o /tmp/Mouse
+( while true; do /tmp/Mouse hover 300 $((400 + RANDOM % 60)) ; sleep 4; done ) & HOVER=$!
+for i in $(seq 1 12); do sleep 11; shot 2-watch-$(printf %02d $i); done
+kill $HOVER; sleep 1
+/tmp/Mouse click 905 640; sleep 3; shot 3-panel
+/tmp/Mouse cmd 43 0 0; sleep 3; shot 4-settings
+/tmp/Mouse click 905 640; sleep 1
 cp "$HOME/Library/Application Support/AC/state.json" "$S/state.txt"
 find "$HOME/Library/Application Support/AC" -name "*.log" -exec tail -c 60000 {} \; > "$S/ac-log.txt"
-{ pgrep -x AC; ls ~/Library/Logs/DiagnosticReports; } > "$S/alive.txt"
-pkill -x "Microsoft Edge"; true
+pgrep -x AC > "$S/alive.txt"; pkill -x "Microsoft Edge"; true

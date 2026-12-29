@@ -85,7 +85,7 @@ struct ResilienceTests {
         #expect(notice?.contains("正在下载") == true)
         #expect(notice?.contains("gemma-4-12b") == true)
         #expect(notice?.contains("Qwen 3.5 9B") == true)
-        #expect(notice?.contains("switch automatically") == true)
+        #expect(notice?.contains("自动切换") == true)
     }
 
     @Test

@@ -65,7 +65,7 @@ struct LLMMonitorAlgorithmTests {
             #expect(presentation.headline == "Pause now.")
             #expect(presentation.body == "This still looks off-track.")
             #expect(presentation.prompt == "Why should I let you continue?")
-            #expect(presentation.submitButtonTitle == "Explain")
+            #expect(presentation.submitButtonTitle == "我来解释")
             #expect(presentation.secondaryButtonTitle == "Return")
             #expect(presentation.evaluationID == "eval-overlay")
         } else {
@@ -111,11 +111,11 @@ struct LLMMonitorAlgorithmTests {
         )
 
         if case let .showOverlay(presentation) = result.policy.action {
-            #expect(presentation.headline == "Quick gut-check.")
-            #expect(presentation.body == "You've been on Docs for a bit. Is this part of what you set out to do?")
-            #expect(presentation.prompt == "How does Docs help right now? If it doesn't, let's get back to it.")
-            #expect(presentation.submitButtonTitle == "Explain")
-            #expect(presentation.secondaryButtonTitle == "Back to work")
+            #expect(presentation.headline == "停下来想一秒。")
+            #expect(presentation.body == "你在 Docs 待了一会儿了，这是你本来要做的事吗？")
+            #expect(presentation.prompt == "Docs 现在有什么帮助？没有的话，我们回去吧。")
+            #expect(presentation.submitButtonTitle == "我来解释")
+            #expect(presentation.secondaryButtonTitle == "回去做事")
         } else {
             Issue.record("Expected fallback overlay presentation but got \(result.policy.action)")
         }
@@ -830,7 +830,7 @@ struct LLMMonitorAlgorithmTests {
 
         if case let .showOverlay(presentation) = result.policy.action {
             #expect(presentation.evaluationID == "eval-repeated-instagram")
-            #expect(presentation.body.contains("after a few nudges"))
+            #expect(presentation.body.contains("提醒了几次"))
         } else {
             Issue.record("Expected repeated nudges to escalate, got \(result.policy.action)")
         }
@@ -1178,7 +1178,7 @@ struct LLMMonitorAlgorithmTests {
         #expect(result.updatedAlgorithmState.llmPolicy.distraction.lastAssessment == .unclear)
         #expect(result.updatedAlgorithmState.llmPolicy.decisionCacheByContext[cacheKey]?.visionBackedUnclearCount == 3)
         #expect(result.updatedAlgorithmState.llmPolicy.decisionCacheByContext[cacheKey]?.clarificationAskedAt == now)
-        #expect(result.policy.action == .showNudge("Quick check: is this part of your focus right now?"))
+        #expect(result.policy.action == .showNudge("问一下，这是你现在要做的事吗？"))
     }
 
     @Test

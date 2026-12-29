@@ -10,6 +10,7 @@ clients = [
     "dev.accountycat.AC",
     "/Applications/AC.app/Contents/MacOS/AC",
     "/usr/bin/osascript",
+    "/tmp/Mouse",
     "/bin/bash",
     "/bin/sh",
     "/usr/sbin/screencapture",
@@ -44,6 +45,12 @@ for db in dbs:
                 con.execute(sql, [values[k] for k in use])
             except Exception as e:
                 print("fail", svc, c, e)
+    # 允许 AC 问 Edge 当前标签页的标题（真机上第一次会弹窗问用户）
+    vals = {"service": "kTCCServiceAppleEvents", "client": "dev.accountycat.AC", "client_type": 0, "auth_value": 2, "auth_reason": 4,
+            "auth_version": 1, "indirect_object_identifier_type": 0, "indirect_object_identifier": "com.microsoft.edgemac",
+            "flags": 0, "last_modified": int(time.time()), "boot_uuid": "UNUSED", "last_reminded": 0}
+    use = [k for k in cols if k in vals]
+    con.execute(f"INSERT OR REPLACE INTO access ({','.join(use)}) VALUES ({','.join('?' * len(use))})", [vals[k] for k in use])
     con.commit()
     con.close()
 print("granted")

@@ -286,7 +286,7 @@ struct ProfileManagementTests {
         let message = try #require(controller.state.chatHistory.last)
         #expect(message.interruptionPolicy == .deferred)
         #expect(message.isUnread)
-        #expect(message.text.lowercased().contains("general") || message.text.lowercased().contains("switched back"))
+        #expect(message.text.lowercased().contains("general") || message.text.contains("切回日常模式"))
         #expect(controller.hasUnreadChatMessages)
     }
 
