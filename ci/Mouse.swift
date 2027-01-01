@@ -1,5 +1,5 @@
 // 测试用：模拟鼠标
-// 用法：Mouse release 0 0（松开所有修饰键）/ down x y / move x y / up x y / click x y / hover x y / dclick x y / rclick x y / mclick x y / scroll x y 行数 / key 键码 0 0 / ctrl 键码 0 0（按住 ⌃ 再按这个键）/ chord 键码 0 0（按住 ⌃⌥ 再按这个键）/ cmd 键码 0 0（按住 ⌘ 再按这个键）/ cmdshift 键码 0 0（按住 ⌘⇧ 再按这个键）
+// 用法：Mouse release 0 0（松开所有修饰键）/ down x y / move x y / up x y / click x y / jclick x y dx dy（点一下，按着时滑动 dx、dy 点）/ hover x y / dclick x y / rclick x y / mclick x y / scroll x y 行数 / key 键码 0 0 / ctrl 键码 0 0（按住 ⌃ 再按这个键）/ chord 键码 0 0（按住 ⌃⌥ 再按这个键）/ cmd 键码 0 0（按住 ⌘ 再按这个键）/ cmdshift 键码 0 0（按住 ⌘⇧ 再按这个键）
 // （x、y 以主屏幕左上角为原点；scroll 的行数为负是往下滚）
 import CoreGraphics
 import Foundation
@@ -35,6 +35,16 @@ enum Main {
             post(.leftMouseUp)
         case "click":
             post(.mouseMoved); usleep(150_000); post(.leftMouseDown); usleep(80_000); post(.leftMouseUp)
+        case "jclick":
+            // 点一下，但按下到松开之间鼠标滑动了 (dx, dy) 点：jclick x y dx dy
+            post(.mouseMoved); usleep(150_000); post(.leftMouseDown); usleep(30_000)
+            let dx = Double(a[4])!, dy = Double(a[5])!
+            for i in 1...3 {
+                let q = CGPoint(x: p.x + dx * Double(i) / 3, y: p.y + dy * Double(i) / 3)
+                CGEvent(mouseEventSource: nil, mouseType: .leftMouseDragged, mouseCursorPosition: q, mouseButton: .left)?.post(tap: .cghidEventTap)
+                usleep(15_000)
+            }
+            CGEvent(mouseEventSource: nil, mouseType: .leftMouseUp, mouseCursorPosition: CGPoint(x: p.x + dx, y: p.y + dy), mouseButton: .left)?.post(tap: .cghidEventTap)
         case "dclick":
             post(.mouseMoved); usleep(150_000)
             for n in 1...2 {

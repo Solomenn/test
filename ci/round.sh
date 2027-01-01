@@ -32,11 +32,17 @@ if bash ci/build.sh > shots/build.txt 2>&1; then
   ( cd build && ditto -c -k --keepParent DesktopBoxes.app DesktopBoxes.zip )
   DBX_ZIP=$PWD/build/DesktopBoxes.zip DBX_NOOPEN=1 bash install.sh > shots/install.txt 2>&1
   sudo python3 ci/grant.py "$PWD" > shots/grant.txt 2>&1
+  # 有 ci/only 这个文件 → 只跑它里面写的那个测试，不发布新版本；没有 → 先跑 ci/jump.sh，再跑全部测试，然后发布
   # 一轮测试最多 8 分钟，超时就停下，照样把已有的截图推上去
+  if [ -f ci/only ]; then
+    perl -e 'alarm 240; exec @ARGV' bash "$(cat ci/only)" > shots/test-trace.txt 2>&1
+  else
+  perl -e 'alarm 240; exec @ARGV' bash ci/jump.sh > shots/jump-trace.txt 2>&1
   perl -e 'alarm 480; exec @ARGV' bash ci/test.sh > shots/test-trace.txt 2>&1
   gh release view desktop-boxes >/dev/null 2>&1 \
     && gh release upload desktop-boxes build/DesktopBoxes.zip --clobber \
     || gh release create desktop-boxes build/DesktopBoxes.zip --target desktop-boxes --latest=false --title "桌面盒子" --notes "用 README 里的一行命令安装。"
+  fi
 else
   echo "编译失败" > shots/result.txt
 fi
