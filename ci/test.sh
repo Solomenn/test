@@ -17,7 +17,8 @@ import json,sys
 d,box,what=sys.argv[1:]
 for b in json.load(open(d)):
     if b["name"]==box:
-        p={"@title":(b["x"]+b["w"]/2-20,b["y"]+16),"@button":(b["x"]+b["w"]-20,b["y"]+16),"@corner":(b["x"]+b["w"]-8,b["y"]+b["h"]-8),"@blank":(b["x"]+b["w"]/2,b["y"]+b["h"]-14)}.get(what) or b["items"][what]
+        up=b["up"]; ty=b["y"]+(b["h"]-16 if up else 16)   # 朝上展开时标题在盒子最下面
+        p={"@title":(b["x"]+b["w"]/2-20,ty),"@button":(b["x"]+b["w"]-20,ty),"@corner":(b["x"]+b["w"]-8,b["y"]+(8 if up else b["h"]-8)),"@blank":(b["x"]+b["w"]/2,b["y"]+b["h"]-14)}.get(what) or b["items"][what]
         print(int(p[0]),int(p[1]))
 P
 }
@@ -195,9 +196,9 @@ drag $(at 文件夹 limestart-extension) $(at 项目 @blank); shot 12-into-new-b
 say "limestart-extension in 项目: $(has 项目 limestart-extension), still on desktop $([ -d $D/limestart-extension ] && echo yes) (want yes yes)"
 
 # ===== 几段完整的用户操作 =====
-# 1. "其他"放在屏幕底部附近、开着自动收起：鼠标移上去展开 → 整个盒子要在屏幕可用区域里（往上挪），移开后回到原位
-G0=$(geo 其他); $B/Mouse hover $(at 其他 @title); sleep 1.2; shot 13-bottom-box-open
-say "bottom auto box: folded $(box 其他 folded), in screen $(box 其他 inScreen), $G0 -> $(geo 其他) (want False True, moved up)"
+# 1. "其他"放在屏幕底部附近、开着自动收起：鼠标移上去 → 朝上展开，标题不动，整个盒子在屏幕可用区域里；移开后回到原位
+G0=$(geo 其他); T0=$(at 其他 @title); $B/Mouse hover $(at 其他 @title); sleep 1.2; shot 13-bottom-box-open
+say "bottom auto box: folded $(box 其他 folded), in screen $(box 其他 inScreen), $G0 -> $(geo 其他), title $T0 -> $(at 其他 @title) (want False True, title same)"
 $B/Mouse hover 520 740; sleep 1.8
 say "bottom auto box after mouse left: $(geo 其他) (want $G0)"
 
@@ -237,9 +238,9 @@ drag $(at 文档 新文件.md) 760 520 0.8; shot 17-drag-to-finder
 say "drag to Finder: in ~/Documents $([ -f ~/Documents/新文件.md ] && echo yes), left desktop $([ -e $D/新文件.md ] || echo yes), gone from 文档 $( [ "$(has 文档 新文件.md)" = no ] && echo yes) (want yes yes yes)"
 osascript -e 'tell application "Finder" to close every window'; sleep 1
 
-# 6. 辅助线：按住"文档"的标题往右挪 4 点、往下挪 3 点，停住截图（应该吸回原位，画出黄色辅助线），再松开
+# 6. 辅助线：按住"文档"的标题先往右挪 12 点（超过 8 点才算拖动），再挪回到右 4 点、下 3 点，停住截图（应该吸回原位，画出黄色辅助线），再松开
 G1=$(geo 文档); read X Y < <(at 文档 @title)
-$B/Mouse down $X $Y; for i in 1 2 3 4; do $B/Mouse move $((X+i)) $((Y+i*3/4)); done; sleep 0.8; shot 18-guides; $B/Mouse up $((X+4)) $((Y+3)); sleep 1
+$B/Mouse down $X $Y; for i in 4 8 12 8 4; do $B/Mouse move $((X+i)) $((Y+3)); done; sleep 0.8; shot 18-guides; $B/Mouse up $((X+4)) $((Y+3)); sleep 1
 say "nudge 文档 by 4,3: $G1 -> $(geo 文档) (want same 吸回原位)"
 # 拖着"文档"往右挪 60 点（附近没有可以对齐的东西）→ 不吸，挪 60
 read X Y < <(at 文档 @title); drag $X $Y $((X+60)) $Y; say "move 文档 right 60: $(geo 文档) (want x 加 60)"

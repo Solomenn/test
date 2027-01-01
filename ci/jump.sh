@@ -34,7 +34,7 @@ for spec in "图片 0 0" "图片 -5 2" "其他 4 -4" "最近使用 -6 1" "文件
   $B/Mouse jclick $X $Y $2 $3; sleep 1; P1=$(title $1); I1=$(info $1); shot "j-$1-$2-open"
   $B/Mouse jclick $X $Y $2 $3; sleep 1; P2=$(title $1); I2=$(info $1)
   [ "$P0" = "$P1" ] && [ "$P0" = "$P2" ] && [[ "$I1" == "folded False"*"inScreen True" ]] && [[ "$I2" == "folded True"* ]] && R=通过 || R=失败
-  say "$R 点 $1（滑动 $2,$3）：标题 $P0 → 展开后 $P1（$I1）→ 收起后 $P2（$I2）"
+  say "$R 点 ${1}（滑动 $2,${3}）：标题 $P0 → 展开后 ${P1}（${I1}）→ 收起后 ${P2}（${I2}）"
 done
 # 连着快点五下（展开、收起的动画还没放完就点下一次）→ 位置不变
 P0=$(title 最近使用); read X Y <<< "$P0"; X=$(python3 -c "print(int($X+170))"); Y=$(python3 -c "print(int($Y+16))")
@@ -48,7 +48,7 @@ for n in 最近使用 文档; do
   $B/Mouse click 300 400; sleep 1; P2=$(title $n)
   $B/Mouse click $((X-120)) $Y; sleep 1; P3=$(title $n); I3=$(info $n); shot "j-$n-dragged"; $B/Mouse click 300 400; sleep 1
   [ "$P1" = "$P2" ] && [ "$P1" = "$P3" ] && [ "$I0" = "$I3" ] && [ "$P0" != "$P1" ] && R=通过 || R=失败
-  say "$R 展开着拖 $n：$P0 → $P1，收起 $P2，再展开 $P3（$I0 → $I3）"
+  say "$R 展开着拖 ${n}：$P0 → ${P1}，收起 ${P2}，再展开 ${P3}（$I0 → ${I3}）"
 done
 osascript -e 'quit app id "com.solomenn.desktopboxes"'; sleep 2
 cp ~/Library/Logs/DiagnosticReports/DesktopBoxes* $S/ 2>/dev/null

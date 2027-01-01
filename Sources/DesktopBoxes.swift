@@ -330,7 +330,7 @@ final class FileList: NSCollectionView, QLPreviewPanelDataSource, QLPreviewPanel
 
 // 拖标题移动盒子；右键弹出盒子的菜单；右边的按钮切换列表和图标
 // 收起和展开：
-//   展开方式是"点击标题展开" → 单击标题切换（按下到松开之间挪动超过 3 点算拖动，不切换；双击的第二下不算）
+//   展开方式是"点击标题展开" → 单击标题切换（按下到松开之间挪动超过 8 点算拖动，不切换；双击的第二下不算）
 //   其他展开方式 → 双击标题切换
 // 拖着文件经过标题时，收起的盒子会展开，好把文件放进去
 final class TitleBar: NSView {
@@ -338,7 +338,7 @@ final class TitleBar: NSView {
     let label = NSTextField(labelWithString: "")
     let viewButton = NSButton()
     var grab: (mouse: NSPoint, origin: NSPoint)?
-    var moved = false            // 这次按下以后，鼠标挪动有没有超过 3 点（超过就是在拖动盒子）
+    var moved = false            // 这次按下以后，鼠标挪动有没有超过 8 点（超过就是在拖动盒子）
     override init(frame: NSRect) {
         super.init(frame: frame)
         label.font = .systemFont(ofSize: 12.5, weight: .medium)
@@ -376,12 +376,17 @@ final class TitleBar: NSView {
             grab = (NSEvent.mouseLocation, window!.frame.origin)
         }
     }
-    // 跟着鼠标挪盒子；锁定了就不动。挪的时候靠近别的盒子或屏幕的边、中线，或者和别的盒子间距相等 → 吸过去并画黄色辅助线（见 App.snapMove）
+    // 鼠标挪动不到 8 点 → 还算点击，盒子不动（用触控板点的时候，手指常会带着鼠标滑几点）
+    // 超过 8 点 → 跟着鼠标挪盒子；锁定了就不动。挪的时候靠近别的盒子或屏幕的边、中线，或者和别的盒子间距相等 → 吸过去并画黄色辅助线（见 App.snapMove）
     override func mouseDragged(with event: NSEvent) {
         guard let g = grab, let w = window else { return }
         let m = NSEvent.mouseLocation
-        if hypot(m.x - g.mouse.x, m.y - g.mouse.y) > 3 { moved = true }
-        guard box.info.locked != true, moved else { return }
+        if !moved, hypot(m.x - g.mouse.x, m.y - g.mouse.y) > 8 {
+            moved = true
+            // 伸缩动画还没放完就开始拖 → 先把动画直接放到最后，从盒子最后的位置开始拖，免得动画和鼠标抢着挪盒子
+            if box.info.locked != true { box.finishAnimation(); grab?.origin = w.frame.origin }
+        }
+        guard box.info.locked != true, moved, let g = grab else { return }
         let raw = NSRect(origin: NSPoint(x: g.origin.x + m.x - g.mouse.x, y: g.origin.y + m.y - g.mouse.y), size: w.frame.size)
         let (f, lines) = box.app.snapMove(box, raw)
         w.setFrameOrigin(f.origin)
@@ -391,7 +396,7 @@ final class TitleBar: NSView {
         guard grab != nil else { return }
         grab = nil
         box.app.guides.hide()
-        if moved { box.saveFrame() } else if box.info.clickFold == true && event.clickCount < 2 { box.toggleCollapsed() }
+        if moved { if box.info.locked != true { box.saveFrame() } } else if box.info.clickFold == true && event.clickCount < 2 { box.toggleCollapsed() }
     }
     override func menu(for event: NSEvent) -> NSMenu? { window?.makeKey(); return box.boxMenu() }
     override func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation { box.dragOver(); return [] }
@@ -401,14 +406,16 @@ final class TitleBar: NSView {
 //   没有液态玻璃（macOS 26 以前）时画一圈细边框；液态玻璃自己有亮边，不画
 //   鼠标在盒子上、盒子展开、没锁定时，在右下角画两道斜线，提示这里可以拖
 //   边缘 6 点宽的一圈（右下角放宽到 20 点）：拖它改大小，中间的点击都让给下面的内容。
+//     盒子朝上展开时，标题在最下面，这个放宽的角和斜线换到右上角
 //     右下角要放宽：盒子是圆角，最角落是透明的，点击会穿过去，所以要能在圆角里面一点的地方拖
 //   鼠标进出盒子时告诉盒子（自动收起要用）
 final class EdgeView: NSView {
     weak var box: Box!
     var grab: (mouse: NSPoint, frame: NSRect, left: Bool, right: Bool, top: Bool, bottom: Bool)?
     func edges(_ p: NSPoint) -> (Bool, Bool, Bool, Bool) {
-        let b = bounds, corner = p.x > b.width - 20 && p.y < 20
-        return (p.x < 6, p.x > b.width - 6 || corner, p.y > b.height - 6, p.y < 6 || corner)
+        let b = bounds, up = box.up
+        let corner = p.x > b.width - 20 && (up ? p.y > b.height - 20 : p.y < 20)
+        return (p.x < 6, p.x > b.width - 6 || corner, p.y > b.height - 6 || (corner && up), p.y < 6 || (corner && !up))
     }
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
     override func hitTest(_ point: NSPoint) -> NSView? {
@@ -448,7 +455,7 @@ final class EdgeView: NSView {
         box.app.guides.show(lines)
     }
     override func mouseUp(with event: NSEvent) {
-        if grab != nil { box.saveFrame() }
+        if grab != nil { box.saveFrame(resized: true) }
         grab = nil
         box.app.guides.hide()
     }
@@ -464,8 +471,8 @@ final class EdgeView: NSView {
         NSColor.white.withAlphaComponent(0.3).setStroke()
         for d in [5.0, 9.0] {
             let p = NSBezierPath()
-            p.move(to: NSPoint(x: bounds.width - 5 - d, y: 5))
-            p.line(to: NSPoint(x: bounds.width - 5, y: 5 + d))
+            p.move(to: NSPoint(x: bounds.width - 5 - d, y: box.up ? bounds.height - 5 : 5))
+            p.line(to: NSPoint(x: bounds.width - 5, y: box.up ? bounds.height - 5 - d : 5 + d))
             p.stroke()
         }
     }
@@ -575,6 +582,10 @@ final class Box: NSObject, NSCollectionViewDataSource, NSCollectionViewDelegateF
     //   dragging：拖着文件经过标题 → true，拖到盒子外面 → false
     var hovering = false
     var dragging = false
+    // up：这次是不是朝上展开（标题在盒子最下面）；默认 false，每次展开时在 applyFrame 里重新定，收起时不变
+    var up = false
+    // goal：伸缩动画放完以后盒子的位置和大小；没有动画在放时是 nil
+    var goal: NSRect?
     var hoverTimer: Timer?
     var dragTimer: Timer?
     var mode: ViewMode { info.view ?? .list }
@@ -670,29 +681,51 @@ final class Box: NSObject, NSCollectionViewDataSource, NSCollectionViewDelegateF
         title.viewButton.toolTip = mode == .list ? "用图标显示" : "用列表显示"
         edge.needsDisplay = true
     }
-    // 收起时只留标题，标题的位置不动，往上收
-    // 展开时：
-    //   展开后底边会跑到屏幕可用区域下面（盒子放在屏幕底部附近）→ 整个盒子往上挪，刚好放得下；收起后回到原来的位置
-    //   这个盒子放到同一层的其他盒子上面，免得展开的部分被旁边的盒子盖住
+    // 收起和展开时，标题的位置都不动：
+    //   收起 → 只留标题
+    //   展开 → 标题下面到屏幕可用区域底边的空间：
+    //     放得下整个盒子 → 朝下展开
+    //     放不下，标题上面的空间更大 → 朝上展开，标题在盒子最下面（例：标题贴着屏幕底部的盒子）
+    //     放不下，标题下面的空间更大 → 还是朝下展开
+    //     选好的那一边也放不下整个盒子 → 盒子只展开到屏幕可用区域的边，里面的内容可以滚动；设置里存的大小不变
+    //   展开方式是"一直展开"的盒子，打开程序或换屏幕时（没有动画）→ 不朝上展开；底边超出屏幕可用区域就往上挪，刚好放得下
+    // 展开时，这个盒子放到同一层的其他盒子上面，免得展开的部分被旁边的盒子盖住
     // animated = true：在 0.22 秒里平滑地伸缩（先慢、中间快、最后慢）；false：直接跳到新大小（打开程序、换屏幕时）
     func applyFrame(animated: Bool = false) {
-        let top = info.y + info.h
+        let th = Double(titleHeight), top = info.y + info.h
         let fold = folded
-        let h = fold ? Double(titleHeight) : info.h
+        var h = fold ? th : info.h
         var y = top - h
-        if !fold, let vf = (panel.screen ?? NSScreen.screens.first)?.visibleFrame, y < vf.minY { y = vf.minY }
+        if !fold {
+            up = false
+            // 标题所在的那块屏幕
+            let bar = NSRect(x: info.x, y: top - th, width: info.w, height: th)
+            let area = { (s: NSScreen) -> CGFloat in let r = s.frame.intersection(bar); return r.width * r.height }
+            if let vf = NSScreen.screens.max(by: { area($0) < area($1) })?.visibleFrame, y < vf.minY {
+                if !animated && info.autoCollapse != true && info.clickFold != true {
+                    y = vf.minY
+                } else {
+                    let below = top - vf.minY, above = vf.maxY - (top - th)
+                    up = above > below
+                    h = min(info.h, max(up ? above : below, 110))
+                    y = up ? top - th : top - h
+                }
+            }
+        }
         let target = NSRect(x: info.x, y: y, width: info.w, height: h)
         if !fold {
             scroll.isHidden = false
             if panel.isVisible { panel.orderFrontRegardless() }
         }
         guard animated, panel.isVisible else {
+            goal = nil
             panel.setFrame(target, display: true)
             scroll.isHidden = fold
             arrange()
             app.dump()
             return
         }
+        goal = target
         NSAnimationContext.runAnimationGroup({ c in
             c.duration = animTime(0.22)
             c.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
@@ -702,11 +735,23 @@ final class Box: NSObject, NSCollectionViewDataSource, NSCollectionViewDelegateF
                 guard let self else { return }
                 // 动画中间状态又变了（例如鼠标刚移开又移回来）→ 以最后的状态为准，不在这里收
                 if self.folded == fold { self.scroll.isHidden = fold }
+                if self.goal == target { self.goal = nil }
                 self.arrange()
                 self.app.dump()
             }
         })
     }
+    // 伸缩动画正在放 → 马上放到最后；没有动画 → 什么也不做
+    func finishAnimation() {
+        guard let g = goal else { return }
+        goal = nil
+        NSAnimationContext.runAnimationGroup { c in
+            c.duration = 0
+            panel.animator().setFrame(g, display: true)
+        }
+        panel.setFrame(g, display: true)
+    }
+    // 标题平时在盒子最上面，朝上展开时（up）在最下面；内容占剩下的地方
     func arrange() {
         guard let b = panel.contentView?.bounds else { return }
         let fold = b.height <= titleHeight + 1
@@ -716,17 +761,20 @@ final class Box: NSObject, NSCollectionViewDataSource, NSCollectionViewDelegateF
         tint.frame = b
         edge.frame = b
         edge.needsDisplay = true
-        title.frame = NSRect(x: 0, y: b.height - titleHeight, width: b.width, height: titleHeight)
-        scroll.frame = NSRect(x: 6, y: 6, width: max(0, b.width - 12), height: max(0, b.height - titleHeight - 6))
+        title.frame = NSRect(x: 0, y: up ? 0 : b.height - titleHeight, width: b.width, height: titleHeight)
+        scroll.frame = NSRect(x: 6, y: up ? titleHeight : 6, width: max(0, b.width - 12), height: max(0, b.height - titleHeight - 6))
         list.collectionViewLayout?.invalidateLayout()
     }
     func windowDidResize(_ n: Notification) { arrange() }
-    func saveFrame() {
+    // 用户拖动或改大小以后，记下盒子的位置和大小。存的 y 总是按"朝下展开整个盒子"算：标题顶边 − 整个盒子的高
+    //   resized = true（改了大小）→ 高度也记下；false（只是拖动）→ 高度不变，这样因为屏幕放不下而变矮的盒子，不会一直矮下去
+    func saveFrame(resized: Bool = false) {
         let f = panel.frame
+        let top = up && !folded ? f.minY + titleHeight : f.maxY
         info.x = f.minX
         info.w = f.width
-        if !folded { info.h = f.height }
-        info.y = f.maxY - info.h
+        if resized && !folded { info.h = f.height }
+        info.y = top - info.h
         app.save(info)
     }
     func toggleCollapsed() {
@@ -1751,7 +1799,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 }
                 out.append(["name": info.name, "id": info.id, "x": f.minX, "y": top - f.maxY, "w": f.width, "h": f.height,
                             "items": items, "order": order, "view": b.mode.rawValue, "folded": b.folded,
-                            "level": b.panel.level.rawValue, "locked": info.locked == true, "color": info.color ?? "",
+                            "level": b.panel.level.rawValue, "locked": info.locked == true, "up": b.up && !b.folded, "color": info.color ?? "",
                             "inScreen": NSScreen.screens.contains { $0.visibleFrame.insetBy(dx: -1, dy: -1).contains(f) }])
             }
             if let d = try? JSONSerialization.data(withJSONObject: out, options: [.prettyPrinted, .sortedKeys]) { try? d.write(to: URL(fileURLWithPath: path)) }
