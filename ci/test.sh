@@ -254,6 +254,8 @@ $B/Mouse hover 520 740; sleep 0.6; frames 2-collapse 6; sleep 1
 $B/Mouse dclick 474 600; frames 3-hide 6; sleep 1
 $B/Mouse dclick 474 600; frames 4-show 6; sleep 1
 $B/Mouse click $(at 文档 @button); frames 5-view 4; sleep 1
+$B/Mouse hover $(at 其他 @title); frames 6-expand-up 6; sleep 1
+$B/Mouse hover 520 740; sleep 0.6; frames 7-collapse-up 6; sleep 1
 defaults delete com.solomenn.desktopboxes slowAnimations; sleep 1
 
 # 程序被强制结束 → 桌面图标回来；再打开 → 设置都在
