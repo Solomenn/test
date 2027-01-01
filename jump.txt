@@ -1,0 +1,10 @@
+通过 点 图片（滑动 0,0）：标题 664 60 → 展开后 664 60（folded False size 340 x 210 inScreen True）→ 收起后 664 60（folded True size 340 x 32 inScreen True）
+通过 点 图片（滑动 -5,2）：标题 664 60 → 展开后 664 60（folded False size 340 x 210 inScreen True）→ 收起后 664 60（folded True size 340 x 32 inScreen True）
+通过 点 其他（滑动 4,-4）：标题 664 110 → 展开后 664 110（folded False size 340 x 240 inScreen True）→ 收起后 664 110（folded True size 340 x 32 inScreen True）
+通过 点 最近使用（滑动 -6,1）：标题 664 160 → 展开后 664 160（folded False size 340 x 210 inScreen True）→ 收起后 664 160（folded True size 340 x 32 inScreen True）
+通过 点 文件夹（滑动 3,5）：标题 664 210 → 展开后 664 210（folded False size 340 x 495 inScreen True）→ 收起后 664 210（folded True size 340 x 32 inScreen True）
+通过 点 文档（滑动 0,0）：标题 604 600 → 展开后 604 600（folded False size 400 x 300 inScreen True）→ 收起后 604 600（folded True size 400 x 32 inScreen True）
+通过 点 文档（滑动 -5,3）：标题 604 600 → 展开后 604 600（folded False size 400 x 300 inScreen True）→ 收起后 604 600（folded True size 400 x 32 inScreen True）
+通过 快速连点 最近使用：664 160 → 664 160
+通过 展开着拖 最近使用：664 160 → 544 158，收起 544 158，再展开 544 158（folded False size 340 x 210 inScreen True → folded False size 340 x 210 inScreen True）
+通过 展开着拖 文档：604 600 → 484 600，收起 484 600，再展开 484 600（folded False size 400 x 300 inScreen True → folded False size 400 x 300 inScreen True）

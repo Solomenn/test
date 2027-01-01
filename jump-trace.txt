@@ -1,0 +1,586 @@
+++ dirname ci/jump.sh
++ cd ci/..
++ S=/Users/runner/work/test/test/shots
++ B=build
++ D=/Users/runner/Desktop
++ DUMP=/Users/runner/work/test/test/shots/dump.json
++ mkdir -p /Users/runner/Desktop
++ for f in $'�\224�' $'�\231' $'�\231'
++ mkdir -p $'/Users/runner/Desktop/�\224�'
++ echo x
++ cp /System/Library/CoreServices/DefaultDesktop.heic $'/Users/runner/Desktop/�\224�.heic'
++ echo x
++ for f in $'�\224�' $'�\231' $'�\231'
++ mkdir -p $'/Users/runner/Desktop/�\231'
++ echo x
++ cp /System/Library/CoreServices/DefaultDesktop.heic $'/Users/runner/Desktop/�\231.heic'
++ echo x
++ for f in $'�\224�' $'�\231' $'�\231'
++ mkdir -p $'/Users/runner/Desktop/�\231'
++ echo x
++ cp /System/Library/CoreServices/DefaultDesktop.heic $'/Users/runner/Desktop/�\231.heic'
++ echo x
++ python3 -
+++ cat /tmp/saved.hex
++ defaults write com.solomenn.desktopboxes saved -data 7b22626f786573223a205b7b226964223a2022696d616765222c20226e616d65223a2022e59bbee78987222c20226b696e64223a2022696d616765222c202278223a203636342c202279223a203439382c202277223a203334302c202268223a203231302c2022636f6c6c6170736564223a20747275652c2022636c69636b466f6c64223a20747275657d2c207b226964223a20226f74686572222c20226e616d65223a2022e585b6e4bb96222c20226b696e64223a20226f74686572222c202278223a203636342c202279223a203431382c202277223a203334302c202268223a203234302c2022636f6c6c6170736564223a20747275652c2022636c69636b466f6c64223a20747275657d2c207b226964223a2022726563656e74222c20226e616d65223a2022e69c80e8bf91e4bdbfe794a8222c20226b696e64223a2022726563656e74222c202278223a203636342c202279223a203339382c202277223a203334302c202268223a203231302c2022636f6c6c6170736564223a20747275652c2022636c69636b466f6c64223a20747275657d2c207b226964223a2022666f6c646572222c20226e616d65223a2022e69687e4bbb6e5a4b9222c20226b696e64223a2022666f6c646572222c202278223a203636342c202279223a202d322c202277223a203334302c202268223a203536302c2022636f6c6c6170736564223a20747275652c2022636c69636b466f6c64223a20747275657d2c207b226964223a2022646f63756d656e74222c20226e616d65223a2022e69687e6a1a3222c20226b696e64223a2022646f63756d656e74222c202278223a203630342c202279223a202d3133322c202277223a203430302c202268223a203330302c2022636f6c6c6170736564223a20747275652c2022636c69636b466f6c64223a20747275657d5d2c202261737369676e223a207b7d2c2022696e6f6465223a207b7d7d
++ defaults write com.solomenn.desktopboxes dumpPath /Users/runner/work/test/test/shots/dump.json
++ open /Applications/DesktopBoxes.app
++ sleep 7
++ shot j0-start
++ screencapture -x /Users/runner/work/test/test/shots/j0-start.png
++ for spec in '"图片 0 0"' '"图片 -5 2"' '"其他 4 -4"' '"最近使用 -6 1"' '"文件夹 3 5"' '"文档 0 0"' '"文档 -5 3"'
++ set -- $'�\233��\211\207' 0 0
+++ title $'�\233��\211\207'
+++ python3 -c '
+import json
+for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')):
+    if b['\''name'\'']=='\''图片'\'': print(round(b['\''x'\''],1), round(b['\''y'\'']+(b['\''h'\'']-32 if b.get('\''up'\'') else 0),1))'
++ P0='664 60'
++ read X Y
+++ python3 -c 'print(int(664+170))'
++ X=834
+++ python3 -c 'print(int(60+16))'
++ Y=76
++ build/Mouse jclick 834 76 0 0
++ sleep 1
+++ title $'�\233��\211\207'
+++ python3 -c '
+import json
+for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')):
+    if b['\''name'\'']=='\''图片'\'': print(round(b['\''x'\''],1), round(b['\''y'\'']+(b['\''h'\'']-32 if b.get('\''up'\'') else 0),1))'
++ P1='664 60'
+++ info $'�\233��\211\207'
+++ python3 -c '
+import json
+for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')):
+    if b['\''name'\'']=='\''图片'\'': print('\''folded'\'', b['\''folded'\''], '\''size'\'', round(b['\''w'\'']), '\''x'\'', round(b['\''h'\'']), '\''inScreen'\'', b['\''inScreen'\''])'
++ I1='folded False size 340 x 210 inScreen True'
++ shot $'j-�\233��\211\207-0-open'
++ screencapture -x $'/Users/runner/work/test/test/shots/j-�\233��\211\207-0-open.png'
++ build/Mouse jclick 834 76 0 0
++ sleep 1
+++ title $'�\233��\211\207'
+++ python3 -c '
+import json
+for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')):
+    if b['\''name'\'']=='\''图片'\'': print(round(b['\''x'\''],1), round(b['\''y'\'']+(b['\''h'\'']-32 if b.get('\''up'\'') else 0),1))'
++ P2='664 60'
+++ info $'�\233��\211\207'
+++ python3 -c '
+import json
+for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')):
+    if b['\''name'\'']=='\''图片'\'': print('\''folded'\'', b['\''folded'\''], '\''size'\'', round(b['\''w'\'']), '\''x'\'', round(b['\''h'\'']), '\''inScreen'\'', b['\''inScreen'\''])'
++ I2='folded True size 340 x 32 inScreen True'
++ '[' '664 60' = '664 60' ']'
++ '[' '664 60' = '664 60' ']'
++ [[ folded False size 340 x 210 inScreen True == \f\o\l\d\e\d\ \F\a\l\s\e*\i\n\S\c\r\e\e\n\ \T\r\u\e ]]
++ [[ folded True size 340 x 32 inScreen True == \f\o\l\d\e\d\ \T\r\u\e* ]]
++ R=$'�\200\232�\207'
++ say '通过 点 图片（滑动 0,0）：标题 664 60 → 展开后 664 60（folded False size 340 x 210 inScreen True）→ 收起后 664 60（folded True size 340 x 32 inScreen True）'
++ echo '通过 点 图片（滑动 0,0）：标题 664 60 → 展开后 664 60（folded False size 340 x 210 inScreen True）→ 收起后 664 60（folded True size 340 x 32 inScreen True）'
++ tee -a /Users/runner/work/test/test/shots/jump.txt
+通过 点 图片（滑动 0,0）：标题 664 60 → 展开后 664 60（folded False size 340 x 210 inScreen True）→ 收起后 664 60（folded True size 340 x 32 inScreen True）
++ for spec in '"图片 0 0"' '"图片 -5 2"' '"其他 4 -4"' '"最近使用 -6 1"' '"文件夹 3 5"' '"文档 0 0"' '"文档 -5 3"'
++ set -- $'�\233��\211\207' -5 2
+++ title $'�\233��\211\207'
+++ python3 -c '
+import json
+for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')):
+    if b['\''name'\'']=='\''图片'\'': print(round(b['\''x'\''],1), round(b['\''y'\'']+(b['\''h'\'']-32 if b.get('\''up'\'') else 0),1))'
++ P0='664 60'
++ read X Y
+++ python3 -c 'print(int(664+170))'
++ X=834
+++ python3 -c 'print(int(60+16))'
++ Y=76
++ build/Mouse jclick 834 76 -5 2
++ sleep 1
+++ title $'�\233��\211\207'
+++ python3 -c '
+import json
+for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')):
+    if b['\''name'\'']=='\''图片'\'': print(round(b['\''x'\''],1), round(b['\''y'\'']+(b['\''h'\'']-32 if b.get('\''up'\'') else 0),1))'
++ P1='664 60'
+++ info $'�\233��\211\207'
+++ python3 -c '
+import json
+for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')):
+    if b['\''name'\'']=='\''图片'\'': print('\''folded'\'', b['\''folded'\''], '\''size'\'', round(b['\''w'\'']), '\''x'\'', round(b['\''h'\'']), '\''inScreen'\'', b['\''inScreen'\''])'
++ I1='folded False size 340 x 210 inScreen True'
++ shot $'j-�\233��\211\207--5-open'
++ screencapture -x $'/Users/runner/work/test/test/shots/j-�\233��\211\207--5-open.png'
++ build/Mouse jclick 834 76 -5 2
++ sleep 1
+++ title $'�\233��\211\207'
+++ python3 -c '
+import json
+for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')):
+    if b['\''name'\'']=='\''图片'\'': print(round(b['\''x'\''],1), round(b['\''y'\'']+(b['\''h'\'']-32 if b.get('\''up'\'') else 0),1))'
++ P2='664 60'
+++ info $'�\233��\211\207'
+++ python3 -c '
+import json
+for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')):
+    if b['\''name'\'']=='\''图片'\'': print('\''folded'\'', b['\''folded'\''], '\''size'\'', round(b['\''w'\'']), '\''x'\'', round(b['\''h'\'']), '\''inScreen'\'', b['\''inScreen'\''])'
++ I2='folded True size 340 x 32 inScreen True'
++ '[' '664 60' = '664 60' ']'
++ '[' '664 60' = '664 60' ']'
++ [[ folded False size 340 x 210 inScreen True == \f\o\l\d\e\d\ \F\a\l\s\e*\i\n\S\c\r\e\e\n\ \T\r\u\e ]]
++ [[ folded True size 340 x 32 inScreen True == \f\o\l\d\e\d\ \T\r\u\e* ]]
++ R=$'�\200\232�\207'
++ say '通过 点 图片（滑动 -5,2）：标题 664 60 → 展开后 664 60（folded False size 340 x 210 inScreen True）→ 收起后 664 60（folded True size 340 x 32 inScreen True）'
++ echo '通过 点 图片（滑动 -5,2）：标题 664 60 → 展开后 664 60（folded False size 340 x 210 inScreen True）→ 收起后 664 60（folded True size 340 x 32 inScreen True）'
++ tee -a /Users/runner/work/test/test/shots/jump.txt
+通过 点 图片（滑动 -5,2）：标题 664 60 → 展开后 664 60（folded False size 340 x 210 inScreen True）→ 收起后 664 60（folded True size 340 x 32 inScreen True）
++ for spec in '"图片 0 0"' '"图片 -5 2"' '"其他 4 -4"' '"最近使用 -6 1"' '"文件夹 3 5"' '"文档 0 0"' '"文档 -5 3"'
++ set -- $'�\205��\226' 4 -4
+++ title $'�\205��\226'
+++ python3 -c '
+import json
+for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')):
+    if b['\''name'\'']=='\''其他'\'': print(round(b['\''x'\''],1), round(b['\''y'\'']+(b['\''h'\'']-32 if b.get('\''up'\'') else 0),1))'
++ P0='664 110'
++ read X Y
+++ python3 -c 'print(int(664+170))'
++ X=834
+++ python3 -c 'print(int(110+16))'
++ Y=126
++ build/Mouse jclick 834 126 4 -4
++ sleep 1
+++ title $'�\205��\226'
+++ python3 -c '
+import json
+for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')):
+    if b['\''name'\'']=='\''其他'\'': print(round(b['\''x'\''],1), round(b['\''y'\'']+(b['\''h'\'']-32 if b.get('\''up'\'') else 0),1))'
++ P1='664 110'
+++ info $'�\205��\226'
+++ python3 -c '
+import json
+for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')):
+    if b['\''name'\'']=='\''其他'\'': print('\''folded'\'', b['\''folded'\''], '\''size'\'', round(b['\''w'\'']), '\''x'\'', round(b['\''h'\'']), '\''inScreen'\'', b['\''inScreen'\''])'
++ I1='folded False size 340 x 240 inScreen True'
++ shot $'j-�\205��\226-4-open'
++ screencapture -x $'/Users/runner/work/test/test/shots/j-�\205��\226-4-open.png'
++ build/Mouse jclick 834 126 4 -4
++ sleep 1
+++ title $'�\205��\226'
+++ python3 -c '
+import json
+for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')):
+    if b['\''name'\'']=='\''其他'\'': print(round(b['\''x'\''],1), round(b['\''y'\'']+(b['\''h'\'']-32 if b.get('\''up'\'') else 0),1))'
++ P2='664 110'
+++ info $'�\205��\226'
+++ python3 -c '
+import json
+for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')):
+    if b['\''name'\'']=='\''其他'\'': print('\''folded'\'', b['\''folded'\''], '\''size'\'', round(b['\''w'\'']), '\''x'\'', round(b['\''h'\'']), '\''inScreen'\'', b['\''inScreen'\''])'
++ I2='folded True size 340 x 32 inScreen True'
++ '[' '664 110' = '664 110' ']'
++ '[' '664 110' = '664 110' ']'
++ [[ folded False size 340 x 240 inScreen True == \f\o\l\d\e\d\ \F\a\l\s\e*\i\n\S\c\r\e\e\n\ \T\r\u\e ]]
++ [[ folded True size 340 x 32 inScreen True == \f\o\l\d\e\d\ \T\r\u\e* ]]
++ R=$'�\200\232�\207'
++ say '通过 点 其他（滑动 4,-4）：标题 664 110 → 展开后 664 110（folded False size 340 x 240 inScreen True）→ 收起后 664 110（folded True size 340 x 32 inScreen True）'
++ tee -a /Users/runner/work/test/test/shots/jump.txt
++ echo '通过 点 其他（滑动 4,-4）：标题 664 110 → 展开后 664 110（folded False size 340 x 240 inScreen True）→ 收起后 664 110（folded True size 340 x 32 inScreen True）'
+通过 点 其他（滑动 4,-4）：标题 664 110 → 展开后 664 110（folded False size 340 x 240 inScreen True）→ 收起后 664 110（folded True size 340 x 32 inScreen True）
++ for spec in '"图片 0 0"' '"图片 -5 2"' '"其他 4 -4"' '"最近使用 -6 1"' '"文件夹 3 5"' '"文档 0 0"' '"文档 -5 3"'
++ set -- $'�\234\200�\221使�\224�' -6 1
+++ title $'�\234\200�\221使�\224�'
+++ python3 -c '
+import json
+for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')):
+    if b['\''name'\'']=='\''最近使用'\'': print(round(b['\''x'\''],1), round(b['\''y'\'']+(b['\''h'\'']-32 if b.get('\''up'\'') else 0),1))'
++ P0='664 160'
++ read X Y
+++ python3 -c 'print(int(664+170))'
++ X=834
+++ python3 -c 'print(int(160+16))'
++ Y=176
++ build/Mouse jclick 834 176 -6 1
++ sleep 1
+++ title $'�\234\200�\221使�\224�'
+++ python3 -c '
+import json
+for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')):
+    if b['\''name'\'']=='\''最近使用'\'': print(round(b['\''x'\''],1), round(b['\''y'\'']+(b['\''h'\'']-32 if b.get('\''up'\'') else 0),1))'
++ P1='664 160'
+++ info $'�\234\200�\221使�\224�'
+++ python3 -c '
+import json
+for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')):
+    if b['\''name'\'']=='\''最近使用'\'': print('\''folded'\'', b['\''folded'\''], '\''size'\'', round(b['\''w'\'']), '\''x'\'', round(b['\''h'\'']), '\''inScreen'\'', b['\''inScreen'\''])'
++ I1='folded False size 340 x 210 inScreen True'
++ shot $'j-�\234\200�\221使�\224�--6-open'
++ screencapture -x $'/Users/runner/work/test/test/shots/j-�\234\200�\221使�\224�--6-open.png'
++ build/Mouse jclick 834 176 -6 1
++ sleep 1
+++ title $'�\234\200�\221使�\224�'
+++ python3 -c '
+import json
+for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')):
+    if b['\''name'\'']=='\''最近使用'\'': print(round(b['\''x'\''],1), round(b['\''y'\'']+(b['\''h'\'']-32 if b.get('\''up'\'') else 0),1))'
++ P2='664 160'
+++ info $'�\234\200�\221使�\224�'
+++ python3 -c '
+import json
+for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')):
+    if b['\''name'\'']=='\''最近使用'\'': print('\''folded'\'', b['\''folded'\''], '\''size'\'', round(b['\''w'\'']), '\''x'\'', round(b['\''h'\'']), '\''inScreen'\'', b['\''inScreen'\''])'
++ I2='folded True size 340 x 32 inScreen True'
++ '[' '664 160' = '664 160' ']'
++ '[' '664 160' = '664 160' ']'
++ [[ folded False size 340 x 210 inScreen True == \f\o\l\d\e\d\ \F\a\l\s\e*\i\n\S\c\r\e\e\n\ \T\r\u\e ]]
++ [[ folded True size 340 x 32 inScreen True == \f\o\l\d\e\d\ \T\r\u\e* ]]
++ R=$'�\200\232�\207'
++ say '通过 点 最近使用（滑动 -6,1）：标题 664 160 → 展开后 664 160（folded False size 340 x 210 inScreen True）→ 收起后 664 160（folded True size 340 x 32 inScreen True）'
++ echo '通过 点 最近使用（滑动 -6,1）：标题 664 160 → 展开后 664 160（folded False size 340 x 210 inScreen True）→ 收起后 664 160（folded True size 340 x 32 inScreen True）'
++ tee -a /Users/runner/work/test/test/shots/jump.txt
+通过 点 最近使用（滑动 -6,1）：标题 664 160 → 展开后 664 160（folded False size 340 x 210 inScreen True）→ 收起后 664 160（folded True size 340 x 32 inScreen True）
++ for spec in '"图片 0 0"' '"图片 -5 2"' '"其他 4 -4"' '"最近使用 -6 1"' '"文件夹 3 5"' '"文档 0 0"' '"文档 -5 3"'
++ set -- $'�\226\207件夹' 3 5
+++ title $'�\226\207件夹'
+++ python3 -c '
+import json
+for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')):
+    if b['\''name'\'']=='\''文件夹'\'': print(round(b['\''x'\''],1), round(b['\''y'\'']+(b['\''h'\'']-32 if b.get('\''up'\'') else 0),1))'
++ P0='664 210'
++ read X Y
+++ python3 -c 'print(int(664+170))'
++ X=834
+++ python3 -c 'print(int(210+16))'
++ Y=226
++ build/Mouse jclick 834 226 3 5
++ sleep 1
+++ title $'�\226\207件夹'
+++ python3 -c '
+import json
+for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')):
+    if b['\''name'\'']=='\''文件夹'\'': print(round(b['\''x'\''],1), round(b['\''y'\'']+(b['\''h'\'']-32 if b.get('\''up'\'') else 0),1))'
++ P1='664 210'
+++ info $'�\226\207件夹'
+++ python3 -c '
+import json
+for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')):
+    if b['\''name'\'']=='\''文件夹'\'': print('\''folded'\'', b['\''folded'\''], '\''size'\'', round(b['\''w'\'']), '\''x'\'', round(b['\''h'\'']), '\''inScreen'\'', b['\''inScreen'\''])'
++ I1='folded False size 340 x 495 inScreen True'
++ shot $'j-�\226\207件夹-3-open'
++ screencapture -x $'/Users/runner/work/test/test/shots/j-�\226\207件夹-3-open.png'
++ build/Mouse jclick 834 226 3 5
++ sleep 1
+++ title $'�\226\207件夹'
+++ python3 -c '
+import json
+for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')):
+    if b['\''name'\'']=='\''文件夹'\'': print(round(b['\''x'\''],1), round(b['\''y'\'']+(b['\''h'\'']-32 if b.get('\''up'\'') else 0),1))'
++ P2='664 210'
+++ info $'�\226\207件夹'
+++ python3 -c '
+import json
+for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')):
+    if b['\''name'\'']=='\''文件夹'\'': print('\''folded'\'', b['\''folded'\''], '\''size'\'', round(b['\''w'\'']), '\''x'\'', round(b['\''h'\'']), '\''inScreen'\'', b['\''inScreen'\''])'
++ I2='folded True size 340 x 32 inScreen True'
++ '[' '664 210' = '664 210' ']'
++ '[' '664 210' = '664 210' ']'
++ [[ folded False size 340 x 495 inScreen True == \f\o\l\d\e\d\ \F\a\l\s\e*\i\n\S\c\r\e\e\n\ \T\r\u\e ]]
++ [[ folded True size 340 x 32 inScreen True == \f\o\l\d\e\d\ \T\r\u\e* ]]
++ R=$'�\200\232�\207'
++ say '通过 点 文件夹（滑动 3,5）：标题 664 210 → 展开后 664 210（folded False size 340 x 495 inScreen True）→ 收起后 664 210（folded True size 340 x 32 inScreen True）'
++ echo '通过 点 文件夹（滑动 3,5）：标题 664 210 → 展开后 664 210（folded False size 340 x 495 inScreen True）→ 收起后 664 210（folded True size 340 x 32 inScreen True）'
++ tee -a /Users/runner/work/test/test/shots/jump.txt
+通过 点 文件夹（滑动 3,5）：标题 664 210 → 展开后 664 210（folded False size 340 x 495 inScreen True）→ 收起后 664 210（folded True size 340 x 32 inScreen True）
++ for spec in '"图片 0 0"' '"图片 -5 2"' '"其他 4 -4"' '"最近使用 -6 1"' '"文件夹 3 5"' '"文档 0 0"' '"文档 -5 3"'
++ set -- $'�\226\207档' 0 0
+++ title $'�\226\207档'
+++ python3 -c '
+import json
+for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')):
+    if b['\''name'\'']=='\''文档'\'': print(round(b['\''x'\''],1), round(b['\''y'\'']+(b['\''h'\'']-32 if b.get('\''up'\'') else 0),1))'
++ P0='604 600'
++ read X Y
+++ python3 -c 'print(int(604+170))'
++ X=774
+++ python3 -c 'print(int(600+16))'
++ Y=616
++ build/Mouse jclick 774 616 0 0
++ sleep 1
+++ title $'�\226\207档'
+++ python3 -c '
+import json
+for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')):
+    if b['\''name'\'']=='\''文档'\'': print(round(b['\''x'\''],1), round(b['\''y'\'']+(b['\''h'\'']-32 if b.get('\''up'\'') else 0),1))'
++ P1='604 600'
+++ info $'�\226\207档'
+++ python3 -c '
+import json
+for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')):
+    if b['\''name'\'']=='\''文档'\'': print('\''folded'\'', b['\''folded'\''], '\''size'\'', round(b['\''w'\'']), '\''x'\'', round(b['\''h'\'']), '\''inScreen'\'', b['\''inScreen'\''])'
++ I1='folded False size 400 x 300 inScreen True'
++ shot $'j-�\226\207档-0-open'
++ screencapture -x $'/Users/runner/work/test/test/shots/j-�\226\207档-0-open.png'
++ build/Mouse jclick 774 616 0 0
++ sleep 1
+++ title $'�\226\207档'
+++ python3 -c '
+import json
+for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')):
+    if b['\''name'\'']=='\''文档'\'': print(round(b['\''x'\''],1), round(b['\''y'\'']+(b['\''h'\'']-32 if b.get('\''up'\'') else 0),1))'
++ P2='604 600'
+++ info $'�\226\207档'
+++ python3 -c '
+import json
+for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')):
+    if b['\''name'\'']=='\''文档'\'': print('\''folded'\'', b['\''folded'\''], '\''size'\'', round(b['\''w'\'']), '\''x'\'', round(b['\''h'\'']), '\''inScreen'\'', b['\''inScreen'\''])'
++ I2='folded True size 400 x 32 inScreen True'
++ '[' '604 600' = '604 600' ']'
++ '[' '604 600' = '604 600' ']'
++ [[ folded False size 400 x 300 inScreen True == \f\o\l\d\e\d\ \F\a\l\s\e*\i\n\S\c\r\e\e\n\ \T\r\u\e ]]
++ [[ folded True size 400 x 32 inScreen True == \f\o\l\d\e\d\ \T\r\u\e* ]]
++ R=$'�\200\232�\207'
++ say '通过 点 文档（滑动 0,0）：标题 604 600 → 展开后 604 600（folded False size 400 x 300 inScreen True）→ 收起后 604 600（folded True size 400 x 32 inScreen True）'
++ echo '通过 点 文档（滑动 0,0）：标题 604 600 → 展开后 604 600（folded False size 400 x 300 inScreen True）→ 收起后 604 600（folded True size 400 x 32 inScreen True）'
++ tee -a /Users/runner/work/test/test/shots/jump.txt
+通过 点 文档（滑动 0,0）：标题 604 600 → 展开后 604 600（folded False size 400 x 300 inScreen True）→ 收起后 604 600（folded True size 400 x 32 inScreen True）
++ for spec in '"图片 0 0"' '"图片 -5 2"' '"其他 4 -4"' '"最近使用 -6 1"' '"文件夹 3 5"' '"文档 0 0"' '"文档 -5 3"'
++ set -- $'�\226\207档' -5 3
+++ title $'�\226\207档'
+++ python3 -c '
+import json
+for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')):
+    if b['\''name'\'']=='\''文档'\'': print(round(b['\''x'\''],1), round(b['\''y'\'']+(b['\''h'\'']-32 if b.get('\''up'\'') else 0),1))'
++ P0='604 600'
++ read X Y
+++ python3 -c 'print(int(604+170))'
++ X=774
+++ python3 -c 'print(int(600+16))'
++ Y=616
++ build/Mouse jclick 774 616 -5 3
++ sleep 1
+++ title $'�\226\207档'
+++ python3 -c '
+import json
+for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')):
+    if b['\''name'\'']=='\''文档'\'': print(round(b['\''x'\''],1), round(b['\''y'\'']+(b['\''h'\'']-32 if b.get('\''up'\'') else 0),1))'
++ P1='604 600'
+++ info $'�\226\207档'
+++ python3 -c '
+import json
+for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')):
+    if b['\''name'\'']=='\''文档'\'': print('\''folded'\'', b['\''folded'\''], '\''size'\'', round(b['\''w'\'']), '\''x'\'', round(b['\''h'\'']), '\''inScreen'\'', b['\''inScreen'\''])'
++ I1='folded False size 400 x 300 inScreen True'
++ shot $'j-�\226\207档--5-open'
++ screencapture -x $'/Users/runner/work/test/test/shots/j-�\226\207档--5-open.png'
++ build/Mouse jclick 774 616 -5 3
++ sleep 1
+++ title $'�\226\207档'
+++ python3 -c '
+import json
+for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')):
+    if b['\''name'\'']=='\''文档'\'': print(round(b['\''x'\''],1), round(b['\''y'\'']+(b['\''h'\'']-32 if b.get('\''up'\'') else 0),1))'
++ P2='604 600'
+++ info $'�\226\207档'
+++ python3 -c '
+import json
+for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')):
+    if b['\''name'\'']=='\''文档'\'': print('\''folded'\'', b['\''folded'\''], '\''size'\'', round(b['\''w'\'']), '\''x'\'', round(b['\''h'\'']), '\''inScreen'\'', b['\''inScreen'\''])'
++ I2='folded True size 400 x 32 inScreen True'
++ '[' '604 600' = '604 600' ']'
++ '[' '604 600' = '604 600' ']'
++ [[ folded False size 400 x 300 inScreen True == \f\o\l\d\e\d\ \F\a\l\s\e*\i\n\S\c\r\e\e\n\ \T\r\u\e ]]
++ [[ folded True size 400 x 32 inScreen True == \f\o\l\d\e\d\ \T\r\u\e* ]]
++ R=$'�\200\232�\207'
++ say '通过 点 文档（滑动 -5,3）：标题 604 600 → 展开后 604 600（folded False size 400 x 300 inScreen True）→ 收起后 604 600（folded True size 400 x 32 inScreen True）'
++ echo '通过 点 文档（滑动 -5,3）：标题 604 600 → 展开后 604 600（folded False size 400 x 300 inScreen True）→ 收起后 604 600（folded True size 400 x 32 inScreen True）'
++ tee -a /Users/runner/work/test/test/shots/jump.txt
+通过 点 文档（滑动 -5,3）：标题 604 600 → 展开后 604 600（folded False size 400 x 300 inScreen True）→ 收起后 604 600（folded True size 400 x 32 inScreen True）
+++ title $'�\234\200�\221使�\224�'
+++ python3 -c '
+import json
+for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')):
+    if b['\''name'\'']=='\''最近使用'\'': print(round(b['\''x'\''],1), round(b['\''y'\'']+(b['\''h'\'']-32 if b.get('\''up'\'') else 0),1))'
++ P0='664 160'
++ read X Y
+++ python3 -c 'print(int(664+170))'
++ X=834
+++ python3 -c 'print(int(160+16))'
++ Y=176
++ for i in 1 2 3 4 5
++ build/Mouse jclick 834 176 4 2
++ for i in 1 2 3 4 5
++ build/Mouse jclick 834 176 4 2
++ for i in 1 2 3 4 5
++ build/Mouse jclick 834 176 4 2
++ for i in 1 2 3 4 5
++ build/Mouse jclick 834 176 4 2
++ for i in 1 2 3 4 5
++ build/Mouse jclick 834 176 4 2
++ sleep 1.2
++ build/Mouse click 300 400
++ sleep 1.2
+++ title $'�\234\200�\221使�\224�'
+++ python3 -c '
+import json
+for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')):
+    if b['\''name'\'']=='\''最近使用'\'': print(round(b['\''x'\''],1), round(b['\''y'\'']+(b['\''h'\'']-32 if b.get('\''up'\'') else 0),1))'
++ P1='664 160'
++ '[' '664 160' = '664 160' ']'
++ R=$'�\200\232�\207'
++ say '通过 快速连点 最近使用：664 160 → 664 160'
++ echo '通过 快速连点 最近使用：664 160 → 664 160'
++ tee -a /Users/runner/work/test/test/shots/jump.txt
+通过 快速连点 最近使用：664 160 → 664 160
++ for n in $'�\234\200�\221使�\224�' $'�\226\207档'
+++ title $'�\234\200�\221使�\224�'
+++ python3 -c '
+import json
+for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')):
+    if b['\''name'\'']=='\''最近使用'\'': print(round(b['\''x'\''],1), round(b['\''y'\'']+(b['\''h'\'']-32 if b.get('\''up'\'') else 0),1))'
++ P0='664 160'
++ read X Y
+++ python3 -c 'print(int(664+170))'
++ X=834
+++ python3 -c 'print(int(160+16))'
++ Y=176
++ build/Mouse click 834 176
++ sleep 1
+++ info $'�\234\200�\221使�\224�'
+++ python3 -c '
+import json
+for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')):
+    if b['\''name'\'']=='\''最近使用'\'': print('\''folded'\'', b['\''folded'\''], '\''size'\'', round(b['\''w'\'']), '\''x'\'', round(b['\''h'\'']), '\''inScreen'\'', b['\''inScreen'\''])'
++ I0='folded False size 340 x 210 inScreen True'
++ build/Mouse down 834 176
++ for i in 1 2 3 4 5 6
++ build/Mouse move 814 176
++ for i in 1 2 3 4 5 6
++ build/Mouse move 794 176
++ for i in 1 2 3 4 5 6
++ build/Mouse move 774 176
++ for i in 1 2 3 4 5 6
++ build/Mouse move 754 176
++ for i in 1 2 3 4 5 6
++ build/Mouse move 734 176
++ for i in 1 2 3 4 5 6
++ build/Mouse move 714 176
++ build/Mouse up 714 176
++ sleep 1
+++ title $'�\234\200�\221使�\224�'
+++ python3 -c '
+import json
+for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')):
+    if b['\''name'\'']=='\''最近使用'\'': print(round(b['\''x'\''],1), round(b['\''y'\'']+(b['\''h'\'']-32 if b.get('\''up'\'') else 0),1))'
++ P1='544 158'
++ build/Mouse click 300 400
++ sleep 1
+++ title $'�\234\200�\221使�\224�'
+++ python3 -c '
+import json
+for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')):
+    if b['\''name'\'']=='\''最近使用'\'': print(round(b['\''x'\''],1), round(b['\''y'\'']+(b['\''h'\'']-32 if b.get('\''up'\'') else 0),1))'
++ P2='544 158'
++ build/Mouse click 714 176
++ sleep 1
+++ title $'�\234\200�\221使�\224�'
+++ python3 -c '
+import json
+for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')):
+    if b['\''name'\'']=='\''最近使用'\'': print(round(b['\''x'\''],1), round(b['\''y'\'']+(b['\''h'\'']-32 if b.get('\''up'\'') else 0),1))'
++ P3='544 158'
+++ info $'�\234\200�\221使�\224�'
+++ python3 -c '
+import json
+for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')):
+    if b['\''name'\'']=='\''最近使用'\'': print('\''folded'\'', b['\''folded'\''], '\''size'\'', round(b['\''w'\'']), '\''x'\'', round(b['\''h'\'']), '\''inScreen'\'', b['\''inScreen'\''])'
++ I3='folded False size 340 x 210 inScreen True'
++ shot $'j-�\234\200�\221使�\224�-dragged'
++ screencapture -x $'/Users/runner/work/test/test/shots/j-�\234\200�\221使�\224�-dragged.png'
++ build/Mouse click 300 400
++ sleep 1
++ '[' '544 158' = '544 158' ']'
++ '[' '544 158' = '544 158' ']'
++ '[' 'folded False size 340 x 210 inScreen True' = 'folded False size 340 x 210 inScreen True' ']'
++ '[' '664 160' '!=' '544 158' ']'
++ R=$'�\200\232�\207'
++ say '通过 展开着拖 最近使用：664 160 → 544 158，收起 544 158，再展开 544 158（folded False size 340 x 210 inScreen True → folded False size 340 x 210 inScreen True）'
++ echo '通过 展开着拖 最近使用：664 160 → 544 158，收起 544 158，再展开 544 158（folded False size 340 x 210 inScreen True → folded False size 340 x 210 inScreen True）'
++ tee -a /Users/runner/work/test/test/shots/jump.txt
+通过 展开着拖 最近使用：664 160 → 544 158，收起 544 158，再展开 544 158（folded False size 340 x 210 inScreen True → folded False size 340 x 210 inScreen True）
++ for n in $'�\234\200�\221使�\224�' $'�\226\207档'
+++ title $'�\226\207档'
+++ python3 -c '
+import json
+for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')):
+    if b['\''name'\'']=='\''文档'\'': print(round(b['\''x'\''],1), round(b['\''y'\'']+(b['\''h'\'']-32 if b.get('\''up'\'') else 0),1))'
++ P0='604 600'
++ read X Y
+++ python3 -c 'print(int(604+170))'
++ X=774
+++ python3 -c 'print(int(600+16))'
++ Y=616
++ build/Mouse click 774 616
++ sleep 1
+++ info $'�\226\207档'
+++ python3 -c '
+import json
+for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')):
+    if b['\''name'\'']=='\''文档'\'': print('\''folded'\'', b['\''folded'\''], '\''size'\'', round(b['\''w'\'']), '\''x'\'', round(b['\''h'\'']), '\''inScreen'\'', b['\''inScreen'\''])'
++ I0='folded False size 400 x 300 inScreen True'
++ build/Mouse down 774 616
++ for i in 1 2 3 4 5 6
++ build/Mouse move 754 616
++ for i in 1 2 3 4 5 6
++ build/Mouse move 734 616
++ for i in 1 2 3 4 5 6
++ build/Mouse move 714 616
++ for i in 1 2 3 4 5 6
++ build/Mouse move 694 616
++ for i in 1 2 3 4 5 6
++ build/Mouse move 674 616
++ for i in 1 2 3 4 5 6
++ build/Mouse move 654 616
++ build/Mouse up 654 616
++ sleep 1
+++ title $'�\226\207档'
+++ python3 -c '
+import json
+for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')):
+    if b['\''name'\'']=='\''文档'\'': print(round(b['\''x'\''],1), round(b['\''y'\'']+(b['\''h'\'']-32 if b.get('\''up'\'') else 0),1))'
++ P1='484 600'
++ build/Mouse click 300 400
++ sleep 1
+++ title $'�\226\207档'
+++ python3 -c '
+import json
+for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')):
+    if b['\''name'\'']=='\''文档'\'': print(round(b['\''x'\''],1), round(b['\''y'\'']+(b['\''h'\'']-32 if b.get('\''up'\'') else 0),1))'
++ P2='484 600'
++ build/Mouse click 654 616
++ sleep 1
+++ title $'�\226\207档'
+++ python3 -c '
+import json
+for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')):
+    if b['\''name'\'']=='\''文档'\'': print(round(b['\''x'\''],1), round(b['\''y'\'']+(b['\''h'\'']-32 if b.get('\''up'\'') else 0),1))'
++ P3='484 600'
+++ info $'�\226\207档'
+++ python3 -c '
+import json
+for b in json.load(open('\''/Users/runner/work/test/test/shots/dump.json'\'')):
+    if b['\''name'\'']=='\''文档'\'': print('\''folded'\'', b['\''folded'\''], '\''size'\'', round(b['\''w'\'']), '\''x'\'', round(b['\''h'\'']), '\''inScreen'\'', b['\''inScreen'\''])'
++ I3='folded False size 400 x 300 inScreen True'
++ shot $'j-�\226\207档-dragged'
++ screencapture -x $'/Users/runner/work/test/test/shots/j-�\226\207档-dragged.png'
++ build/Mouse click 300 400
++ sleep 1
++ '[' '484 600' = '484 600' ']'
++ '[' '484 600' = '484 600' ']'
++ '[' 'folded False size 400 x 300 inScreen True' = 'folded False size 400 x 300 inScreen True' ']'
++ '[' '604 600' '!=' '484 600' ']'
++ R=$'�\200\232�\207'
++ say '通过 展开着拖 文档：604 600 → 484 600，收起 484 600，再展开 484 600（folded False size 400 x 300 inScreen True → folded False size 400 x 300 inScreen True）'
++ echo '通过 展开着拖 文档：604 600 → 484 600，收起 484 600，再展开 484 600（folded False size 400 x 300 inScreen True → folded False size 400 x 300 inScreen True）'
++ tee -a /Users/runner/work/test/test/shots/jump.txt
+通过 展开着拖 文档：604 600 → 484 600，收起 484 600，再展开 484 600（folded False size 400 x 300 inScreen True → folded False size 400 x 300 inScreen True）
++ osascript -e 'quit app id "com.solomenn.desktopboxes"'
++ sleep 2
++ cp '/Users/runner/Library/Logs/DiagnosticReports/DesktopBoxes*' /Users/runner/work/test/test/shots/
++ true
