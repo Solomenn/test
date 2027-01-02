@@ -1,0 +1,127 @@
+++ dirname ci/test.sh
++ cd ci/..
++ S=shots
++ B=build
+++ sudo ls /etc/sudoers.d
++ for f in '$(sudo ls /etc/sudoers.d)'
++ sudo mv /etc/sudoers.d/anka /etc/sudoers.d/00-anka
++ for f in '$(sudo ls /etc/sudoers.d)'
++ sudo mv /etc/sudoers.d/runner /etc/sudoers.d/00-runner
++ sudo tee /etc/sudoers.d/01-pmset
+++ id -un
++ echo 'runner ALL=(ALL) PASSWD: /usr/bin/pmset'
++ sudo chmod 0440 /etc/sudoers.d/01-pmset
+++ free -a disablesleep 0
+++ sudo -n /usr/bin/pmset -a disablesleep 0
+++ echo $'�\201�\206�\201'
++ check '0. 安装前运行那条命令' $'�\201�\206�\201' $'�\201�\206�\201'
++ '[' $'�\201�\206�\201' = $'�\201�\206�\201' ']'
++ say '0. 安装前运行那条命令：要密码 对'
++ echo '0. 安装前运行那条命令：要密码 对'
++ tee -a shots/result.txt
+0. 安装前运行那条命令：要密码 对
++ open build/LidAwake.app
++ sleep 4
++ read X Y
++++ pgrep -x LidAwake
+++ build/IconPos 1304
++ build/Mouse click 792 15
++ sleep 4
++ shot 01-password
++ screencapture -x shots/01-password.png
++ build/Mouse key 53 0 0
++ sleep 3
++ shot 02-cancelled
++ screencapture -x shots/02-cancelled.png
+++ state
+++ pmset -g
+++ awk '/SleepDisabled/{v=$2} END{print v+0}'
++ check '1. 取消密码框后的设置' 0 0
++ '[' 0 = 0 ']'
++ say '1. 取消密码框后的设置：0 对'
++ echo '1. 取消密码框后的设置：0 对'
++ tee -a shots/result.txt
+1. 取消密码框后的设置：0 对
++ LID_ZIP=shots/LidAwake.zip
++ bash install.sh
+请输入开机密码（只有这一次；输入时不显示字符）
+装好了：/Applications/LidAwake.app
++ sleep 4
+++ pgrep -x LidAwake
++ P=1433
++ ps -o command= -p 1433
+/Applications/LidAwake.app/Contents/MacOS/LidAwake
++ read X Y
+++ build/IconPos 1433
++ build/Mouse click 792 15
++ sleep 2
++ shot 03-sun
++ screencapture -x shots/03-sun.png
+++ state
+++ pmset -g
+++ awk '/SleepDisabled/{v=$2} END{print v+0}'
++ check '2a. 安装后左键点一次的设置' 1 1
++ '[' 1 = 1 ']'
++ say '2a. 安装后左键点一次的设置：1 对'
++ echo '2a. 安装后左键点一次的设置：1 对'
++ tee -a shots/result.txt
+2a. 安装后左键点一次的设置：1 对
++ build/Mouse click 792 15
++ sleep 2
++ shot 04-moon
++ screencapture -x shots/04-moon.png
+++ state
+++ pmset -g
+++ awk '/SleepDisabled/{v=$2} END{print v+0}'
++ check '2b. 再点一次的设置' 0 0
++ '[' 0 = 0 ']'
++ say '2b. 再点一次的设置：0 对'
++ echo '2b. 再点一次的设置：0 对'
++ tee -a shots/result.txt
+2b. 再点一次的设置：0 对
+++ free -a displaysleep 10
+++ sudo -n /usr/bin/pmset -a displaysleep 10
+++ echo $'�\201�\206�\201'
++ check '3. pmset 的别的用法' $'�\201�\206�\201' $'�\201�\206�\201'
++ '[' $'�\201�\206�\201' = $'�\201�\206�\201' ']'
++ say '3. pmset 的别的用法：要密码 对'
++ tee -a shots/result.txt
++ echo '3. pmset 的别的用法：要密码 对'
+3. pmset 的别的用法：要密码 对
++ build/Mouse click 792 15
++ sleep 2
++ LID_ZIP=shots/LidAwake.zip
++ bash install.sh
+装好了：/Applications/LidAwake.app
++ sleep 4
++ shot 05-updated
++ screencapture -x shots/05-updated.png
+++ pgrep -x LidAwake
++ P=1813
++ build/Mouse rclick 792 15
++ sleep 2
++ shot 06-menu
++ screencapture -x shots/06-menu.png
++ build/Mouse key 53 0 0
++ sleep 1
+++ state
+++ pmset -g
+++ awk '/SleepDisabled/{v=$2} END{print v+0}'
++ check '4. 更新、右键后的设置' 1 1
++ '[' 1 = 1 ']'
++ say '4. 更新、右键后的设置：1 对'
++ echo '4. 更新、右键后的设置：1 对'
++ tee -a shots/result.txt
+4. 更新、右键后的设置：1 对
++ kill 1813
++ sleep 1
+++ state
+++ pmset -g
+++ awk '/SleepDisabled/{v=$2} END{print v+0}'
++ check '5. 退出后的设置' 1 1
++ '[' 1 = 1 ']'
++ say '5. 退出后的设置：1 对'
++ echo '5. 退出后的设置：1 对'
++ tee -a shots/result.txt
+5. 退出后的设置：1 对
++ sudo -n /usr/bin/pmset -a disablesleep 0
