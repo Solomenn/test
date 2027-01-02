@@ -1,0 +1,37 @@
+name: lid-awake
+
+on:
+  push:
+    branches: [lid-awake]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: 编译
+        run: |
+          mkdir -p shots
+          { sw_vers; swiftc --version; bash ci/build.sh; } 2>&1 | tee shots/build.txt; exit ${PIPESTATUS[0]}
+      - name: 打包
+        run: ditto -c -k --keepParent build/LidAwake.app shots/LidAwake.zip
+      - name: 打开权限
+        run: sudo python3 ci/grant.py "$PWD" 2>&1 | tee shots/grant.txt
+      - name: 模拟点击并截图
+        run: |
+          bash ci/test.sh > shots/test-trace.txt 2>&1
+          cat shots/result.txt
+          ! grep -q 不对 shots/result.txt
+      - name: 安装包和截图推到 lid-awake-shots 分支
+        if: always()
+        run: |
+          echo "${GITHUB_SHA}" > shots/sha.txt
+          cd shots
+          git init -q -b lid-awake-shots
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="github-actions[bot]@users.noreply.github.com" commit -qm "shots ${GITHUB_SHA}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" lid-awake-shots
