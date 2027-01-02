@@ -1,0 +1,75 @@
+++ dirname ci/test.sh
++ cd ci/..
++ S=shots
++ B=build
++ LID_ZIP=shots/LidAwake.zip
++ bash install.sh
++ sleep 4
++ shot 01-first-open
++ screencapture -x shots/01-first-open.png
+++ pgrep -x LidAwake
++ P=1344
++ read X Y
+++ build/IconPos 1344
++ build/Mouse hover 792 15
++ sleep 3
++ shot 02-hover-moon
++ screencapture -x shots/02-hover-moon.png
++ build/Mouse click 27 15
++ sleep 2
++ shot 03-apple-menu-moon
++ screencapture -x shots/03-apple-menu-moon.png
++ build/Mouse key 53 0 0
++ sleep 1
++ build/CtrlClick 792 15
++ sleep 3
++ shot 04-ctrl-click
++ screencapture -x shots/04-ctrl-click.png
+++ state
+++ pmset -g
+++ awk '/SleepDisabled/{v=$2} END{print v+0}'
++ say '按住 Control 点左键后 SleepDisabled = 1'
++ echo '按住 Control 点左键后 SleepDisabled = 1'
++ tee -a shots/result.txt
+按住 Control 点左键后 SleepDisabled = 1
++ build/Mouse key 53 0 0
++ sleep 1
+++ state
+++ pmset -g
+++ awk '/SleepDisabled/{v=$2} END{print v+0}'
++ '[' 1 = 0 ']'
+++ state
+++ pmset -g
+++ awk '/SleepDisabled/{v=$2} END{print v+0}'
++ say '切到太阳后 SleepDisabled = 1'
++ echo '切到太阳后 SleepDisabled = 1'
++ tee -a shots/result.txt
+切到太阳后 SleepDisabled = 1
++ build/Mouse hover 792 15
++ sleep 3
++ shot 05-hover-sun
++ screencapture -x shots/05-hover-sun.png
++ build/Mouse click 27 15
++ sleep 2
++ shot 06-apple-menu-sun
++ screencapture -x shots/06-apple-menu-sun.png
++ build/Mouse key 53 0 0
++ sleep 1
++ open /Applications/LidAwake.app
++ sleep 3
++ shot 07-open-again
++ screencapture -x shots/07-open-again.png
++ build/Mouse rclick 792 15
++ sleep 2
++ build/Mouse click 812 46
++ sleep 3
++ shot 08-login-clicked
++ screencapture -x shots/08-login-clicked.png
++ build/Mouse rclick 792 15
++ sleep 2
++ shot 09-login-menu
++ screencapture -x shots/09-login-menu.png
++ build/Mouse key 53 0 0
++ sleep 1
+++ sfltool dumpbtm
+++ grep -ic lidawake

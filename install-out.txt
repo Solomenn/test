@@ -1,0 +1,2 @@
+请输入开机密码（只有这一次；输入时不显示字符）
+装好了：/Applications/LidAwake.app

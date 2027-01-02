@@ -1,0 +1,2 @@
+按住 Control 点左键后 SleepDisabled = 1
+切到太阳后 SleepDisabled = 1
