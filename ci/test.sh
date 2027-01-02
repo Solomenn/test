@@ -19,10 +19,8 @@ $B/Mouse click 27 15; sleep 2; shot 06-apple-menu-sun; $B/Mouse key 53 0 0; slee
 open /Applications/LidAwake.app; sleep 3; shot 07-open-again
 $B/Mouse rclick $X $Y; sleep 2; $B/Mouse click $((X+20)) 46; sleep 3; shot 08-login-clicked
 $B/Mouse rclick $X $Y; sleep 2; shot 09-login-menu; $B/Mouse key 53 0 0; sleep 1
-say "登录项：$(sfltool dumpbtm 2>/dev/null | grep -ic lidawake) 处"
 say "系统显示的名字：$(mdls -name kMDItemDisplayName /Applications/LidAwake.app)"
 open -R /Applications/LidAwake.app; sleep 4; shot 10-finder
-osascript -e 'tell application "System Events" to tell appearance preferences to set dark mode to true' & sleep 5; shot 11-dark
 $B/Mouse rclick $X $Y; sleep 2; $B/Mouse click $((X+20)) 71; sleep 3; shot 12-quit
 say "点退出后：进程 $(pgrep -x LidAwake || echo 没了)，SleepDisabled = $(state)"
 rm -rf /Applications/LidAwake.app; say "把 app 删掉后：SleepDisabled = $(state)，规则文件 $(ls /etc/sudoers.d/lidawake)"
