@@ -4,9 +4,9 @@
 // 1. 启动后在菜单栏放一个图标，图标显示这台 Mac 现在的睡眠设置：
 //    - 太阳 → 合盖不睡：合上盖子，程序照样运行
 //    - 月亮 → 正常睡眠：合上盖子，Mac 就睡眠
-// 2. 左键点图标：系统弹出密码框。
-//    - 输入开机密码 → 改掉睡眠设置，图标跟着换
-//    - 点"取消" → 设置不变，图标不变
+// 2. 左键点图标：install.sh 写的免密码规则（/etc/sudoers.d/lidawake）在不在？
+//    - 在 → 直接改掉睡眠设置，图标跟着换
+//    - 不在 → 系统弹出密码框：输入开机密码，设置就改掉；点"取消"，设置和图标都不变
 // 3. 右键点图标：出现菜单，有"开机启动""退出"两项。
 // 4. 每 2 秒读一次系统里的睡眠设置。在终端里用 pmset 命令改了设置，图标也会跟着换。
 // 退出这个程序不会改睡眠设置：退出时是"合盖不睡"，退出后仍然是"合盖不睡"。
@@ -63,9 +63,11 @@ final class LidAwake: NSObject, NSApplicationDelegate {
         if NSApp.currentEvent?.type == .rightMouseUp { showMenu() } else { toggle() }
     }
 
-    // 左键：把睡眠设置换成另一种。改这个设置要管理员权限，所以系统会弹出密码框
+    // 左键：把睡眠设置换成另一种。改这个设置要管理员权限：
+    // 先用免密码规则改；规则不在、没改成时，再让系统弹出密码框
     func toggle() {
         let awake = sleepDisabled()
+        if setWithoutPassword(!awake) { showState(); return }
         let prompt = awake ? "恢复成：合上盖子就睡眠。" : "改成：合上盖子也不睡眠。"
         let source = """
             do shell script "/usr/bin/pmset -a disablesleep \(awake ? 0 : 1)" \
@@ -82,6 +84,19 @@ final class LidAwake: NSObject, NSApplicationDelegate {
             alert.informativeText = error[NSAppleScript.errorMessage] as? String ?? ""
             alert.runModal()
         }
+    }
+
+    // 用免密码规则改睡眠设置：disabled 是 true 就改成合盖不睡，是 false 就恢复正常睡眠
+    // 返回 true 表示改成了；规则不在时 sudo -n 不会问密码，直接失败，返回 false
+    func setWithoutPassword(_ disabled: Bool) -> Bool {
+        let sudo = Process()
+        sudo.executableURL = URL(fileURLWithPath: "/usr/bin/sudo")
+        sudo.arguments = ["-n", "/usr/bin/pmset", "-a", "disablesleep", disabled ? "1" : "0"]
+        sudo.standardOutput = FileHandle.nullDevice
+        sudo.standardError = FileHandle.nullDevice
+        do { try sudo.run() } catch { return false }
+        sudo.waitUntilExit()
+        return sudo.terminationStatus == 0
     }
 
     // 右键：菜单
