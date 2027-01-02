@@ -14,3 +14,4 @@ cp AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"   # 图标
 codesign --force --deep -s - --identifier com.solomenn.lidawake "$APP"
 swiftc -O -parse-as-library ci/Mouse.swift -o build/Mouse
 swiftc -O -parse-as-library ci/IconPos.swift -o build/IconPos
+swiftc -O -parse-as-library ci/CtrlClick.swift -o build/CtrlClick

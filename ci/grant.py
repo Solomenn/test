@@ -11,7 +11,7 @@ clients = [
     f"{root}/build/LidAwake.app/Contents/MacOS/LidAwake",
     f"{root}/build/Mouse",
     f"{root}/build/IconPos",
-    "/bin/bash",
+    "/bin/bash", f"{root}/build/CtrlClick", "/usr/bin/osascript",
     "/bin/sh",
     "/usr/sbin/screencapture",
     "/usr/local/opt/runner/provisioner/provisioner",

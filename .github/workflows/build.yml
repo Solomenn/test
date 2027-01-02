@@ -1,8 +1,8 @@
-name: lid-awake
+name: lid-awake-check
 
 on:
   push:
-    branches: [lid-awake]
+    branches: [lid-awake-check]
 
 permissions:
   contents: write
@@ -26,12 +26,12 @@ jobs:
           bash ci/test.sh > shots/test-trace.txt 2>&1
           cat shots/result.txt
           ! grep -q 不对 shots/result.txt
-      - name: 安装包和截图推到 lid-awake-shots 分支
+      - name: 安装包和截图推到 lid-awake-check-shots 分支
         if: always()
         run: |
           echo "${GITHUB_SHA}" > shots/sha.txt
           cd shots
-          git init -q -b lid-awake-shots
+          git init -q -b lid-awake-check-shots
           git add -A
           git -c user.name="github-actions[bot]" -c user.email="github-actions[bot]@users.noreply.github.com" commit -qm "shots ${GITHUB_SHA}"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" lid-awake-shots
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" lid-awake-check-shots
